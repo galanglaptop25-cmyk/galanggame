@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLTFORGE: Electrical Engineering Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-chassis: #0b0f14;
+      --bg-panel: #121821;
+      --bg-bezel: #1a222e;
+      --border-metal: #2a3546;
+      --accent-gold: #eab308;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --lcd-bg: #0c1712;
+      --lcd-text: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-chassis);
+      color: #e2e8f0;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Brushed aluminum / dark anodized metal panels */
+    .metal-panel {
+      background: linear-gradient(180deg, #161e29 0%, #10161f 100%);
+      border: 1px solid #263244;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .instrument-bezel {
+      background: linear-gradient(145deg, #1a2330, #0f151d);
+      border: 1px solid #2c3a4f;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Realistic LCD Readout */
+    .lcd-screen {
+      background: radial-gradient(circle at 50% 30%, #10241b 0%, #07120d 100%);
+      border: 2px solid #1e293b;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85), 0 0 8px rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      text-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+    }
+
+    /* CRT Oscilloscope Bezel */
+    .crt-screen {
+      background: radial-gradient(circle at 50% 50%, #071b14 0%, #030b08 100%);
+      border: 2px solid #233042;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.95), 0 0 10px rgba(34, 211, 238, 0.1);
+    }
+
+    /* Tactile Buttons */
+    .btn-lab {
+      background: linear-gradient(180deg, #222d3d 0%, #17202c 100%);
+      border: 1px solid #334359;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: all 0.14s ease;
+    }
+    .btn-lab:hover {
+      background: linear-gradient(180deg, #2a384b 0%, #1d2836 100%);
+      border-color: #4b6180;
+    }
+    .btn-lab:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    .btn-lab.active {
+      background: linear-gradient(180deg, #0e7490 0%, #155e75 100%);
+      border-color: #22d3ee;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary-glow {
+      background: linear-gradient(180deg, #059669 0%, #047857 100%);
+      border: 1px solid #34d399;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.15s ease;
+    }
+    .btn-primary-glow:hover {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+    }
+
+    /* Custom Scrollbar for compact panels */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d121a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b3a4f;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3d5270;
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden text-slate-200">
+
+  <!-- TOP HEADER BAR -->
+  <header class="metal-panel h-12 shrink-0 px-3 flex items-center justify-between gap-2 z-20">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 border border-amber-300/40">
+        <svg class="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div class="leading-tight">
+        <div class="flex items-center gap-1.5">
+          <span class="font-bold tracking-wider text-sm text-white">VOLTFORGE</span>
+          <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">HD LAB v2.6</span>
+        </div>
+        <div class="text-[10px] text-slate-400 hidden sm:block" data-i18n="subtitle">Electrical Engineering Simulation & Circuit Lab</div>
+      </div>
+    </div>
+
+    <!-- Mission Selector & Controls -->
+    <div class="flex items-center gap-1.5 md:gap-2">
+      <select id="missionSelect" class="bg-slate-900 border border-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 text-slate-100 focus:outline-none focus:border-cyan-400 max-w-[190px] md:max-w-[260px]">
+      </select>
+
+      <button id="btnRunSim" class="btn-lab active px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5" title="Run / Pause Simulation">
+        <span id="simStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span data-i18n="btnSimOn">LIVE</span>
+      </button>
+
+      <button id="btnVerify" class="btn-primary-glow px-3 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span data-i18n="btnVerify">Verifikasi</span>
+      </button>
+
+      <button id="btnReset" class="btn-lab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white" data-i18n="btnReset">Reset</button>
+    </div>
+
+    <!-- Visual Toggles, Audio & Language -->
+    <div class="flex items-center gap-1.5">
+      <button id="btnCurrentFlow" class="btn-lab active px-2 py-1.5 rounded-lg text-[11px] font-medium flex items-center gap-1" title="Toggle Current Particles">
+        <span>⚡</span><span class="hidden lg:inline" data-i18n="toggleCurrent">Arus</span>
+      </button>
+      <button id="btnThermal" class="btn-lab px-2 py-1.5 rounded-lg text-[11px] font-medium flex items-center gap-1" title="Toggle Thermal Vision">
+        <span>🌡️</span><span class="hidden lg:inline" data-i18n="toggleThermal">Termal</span>
+      </button>
+      <button id="btnMute" class="btn-lab px-2 py-1.5 rounded-lg text-xs" title="Toggle Sound">🔊</button>
+      <button id="btnHelp" class="btn-lab px-2 py-1.5 rounded-lg text-xs font-bold text-cyan-300" title="Tutorial">?</button>
+
+      <!-- Language Toggle [ID | EN] -->
+      <div class="flex rounded-lg overflow-hidden border border-slate-700 bg-slate-900 text-[11px] font-bold">
+        <button id="langID" class="px-2 py-1 bg-cyan-600 text-white transition">ID</button>
+        <button id="langEN" class="px-2 py-1 text-slate-400 hover:text-white transition">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex overflow-hidden min-h-0">
+
+    <!-- LEFT COMPONENT PALETTE & TOOLS -->
+    <aside class="metal-panel w-48 lg:w-52 shrink-0 flex flex-col border-r border-slate-800 overflow-y-auto p-2 gap-2">
+      <!-- Tool Mode -->
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1" data-i18n="toolsTitle">Alat Workbench</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-tool="select" class="tool-btn btn-lab active py-1.5 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1">
+            <span>👆</span><span data-i18n="toolSelect">Pilih</span>
+          </button>
+          <button data-tool="wire" class="tool-btn btn-lab py-1.5 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1">
+            <span>〰️</span><span data-i18n="toolWire">Kabel</span>
+          </button>
+          <button id="btnRotate" class="btn-lab py-1.5 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1">
+            <span>↻</span><span data-i18n="toolRotate">Putar (R)</span>
+          </button>
+          <button data-tool="delete" class="tool-btn btn-lab py-1.5 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1 text-rose-300">
+            <span>🗑️</span><span data-i18n="toolDelete">Hapus</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Components List -->
+      <div class="flex-1">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1" data-i18n="componentsTitle">Komponen Elektronik</div>
+        <div id="componentPalette" class="grid grid-cols-1 gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Selected Component Inspector -->
+      <div id="inspectorPanel" class="instrument-bezel rounded-lg p-2.5 hidden">
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="inspTitle" class="text-xs font-bold text-cyan-300">Resistor</span>
+          <span id="inspStatus" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">OK</span>
+        </div>
+        <div id="inspControls" class="space-y-2 text-xs"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER PCB WORKBENCH CANVAS -->
+    <main class="flex-1 flex flex-col min-w-0 relative bg-[#080c11]">
+      <!-- Mission Objective Banner -->
+      <div id="missionBanner" class="bg-slate-900/90 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="missionBadge" class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">MISI 1</span>
+          <p id="missionDesc" class="text-xs text-slate-200 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="missionStars" class="text-xs tracking-tight text-amber-400">☆☆☆</div>
+          <button id="btnHint" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700" data-i18n="btnHint">Petunjuk</button>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="canvasWrapper" class="flex-1 relative overflow-hidden">
+        <canvas id="pcbCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+        <!-- Floating Status Toast -->
+        <div id="toastBox" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900/95 border border-cyan-500/40 text-xs font-medium text-white shadow-2xl opacity-0 transition-opacity duration-200 z-30 text-center max-w-md">
+        </div>
+
+        <!-- Short Circuit / Burnout Alert Pill -->
+        <div id="alertPill" class="hidden pointer-events-none absolute bottom-3 left-3 px-3 py-1.5 rounded-lg bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-mono-tech flex items-center gap-2 shadow-lg animate-pulse">
+          <span>⚠️</span>
+          <span id="alertPillText">OVERCURRENT DETECTED</span>
+        </div>
+
+        <!-- Quick Keyboard Hint -->
+        <div class="pointer-events-none absolute bottom-2.5 right-3 text-[10px] font-mono-tech text-slate-400/80 bg-slate-950/70 px-2 py-1 rounded border border-slate-800 hidden md:block" data-i18n="quickKeys">
+          Klik Pad: Kabel • R: Putar • Del: Hapus • Klik Saklar: Toggle
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT LAB INSTRUMENTS RACK -->
+    <aside class="metal-panel w-64 lg:w-72 shrink-0 border-l border-slate-800 flex flex-col p-2.5 gap-2.5 overflow-y-auto">
+
+      <!-- 1. DIGITAL MULTIMETER (DMM) -->
+      <div class="instrument-bezel rounded-xl p-2.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="text-[11px] font-bold tracking-wider uppercase text-slate-300" data-i18n="dmmTitle">Digital Multimeter</span>
+          </div>
+          <span id="dmmTarget" class="text-[10px] font-mono-tech text-cyan-400 truncate max-w-[110px]">--</span>
+        </div>
+
+        <div class="lcd-screen rounded-lg p-2.5 font-mono-tech">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="text-[9px] text-emerald-500/80 uppercase">VOLTAGE (V)</div>
+              <div id="dmmVolt" class="text-base font-bold">0.00 V</div>
+            </div>
+            <div>
+              <div class="text-[9px] text-emerald-500/80 uppercase">CURRENT (I)</div>
+              <div id="dmmCurr" class="text-base font-bold">0.0 mA</div>
+            </div>
+            <div>
+              <div class="text-[9px] text-emerald-500/80 uppercase">POWER (P)</div>
+              <div id="dmmPow" class="text-sm font-semibold">0.0 mW</div>
+            </div>
+            <div>
+              <div class="text-[9px] text-emerald-500/80 uppercase">RESIST / VAL</div>
+              <div id="dmmRes" class="text-sm font-semibold">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PHOSPHOR OSCILLOSCOPE -->
+      <div class="instrument-bezel rounded-xl p-2.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span class="text-[11px] font-bold tracking-wider uppercase text-slate-300" data-i18n="scopeTitle">Osiloskop Fosfor</span>
+          </div>
+          <span id="scopeProbeLabel" class="text-[10px] font-mono-tech text-emerald-400">CH1: AUTO</span>
+        </div>
+
+        <div class="crt-screen rounded-lg overflow-hidden relative h-36 w-full">
+          <canvas id="scopeCanvas" class="block w-full h-full"></canvas>
+          <div id="scopeMetrics" class="absolute bottom-1 left-1.5 right-1.5 flex justify-between text-[9px] font-mono-tech text-emerald-300/90 pointer-events-none">
+            <span id="scopeVpp">V: 0.00V</span>
+            <span id="scopeFreq">DC</span>
+          </div>
+        </div>
+
+        <!-- Scope Controls -->
+        <div class="grid grid-cols-2 gap-2 text-[10px]">
+          <div class="bg-slate-900/80 rounded p-1.5 border border-slate-800">
+            <div class="text-slate-400 mb-0.5 flex justify-between">
+              <span>V/DIV</span>
+              <span id="scopeVDivVal" class="font-mono-tech text-cyan-300">2.0V</span>
+            </div>
+            <input id="scopeVDiv" type="range" min="1" max="5" step="1" value="2" class="w-full">
+          </div>
+          <div class="bg-slate-900/80 rounded p-1.5 border border-slate-800">
+            <div class="text-slate-400 mb-0.5 flex justify-between">
+              <span>T/DIV</span>
+              <span id="scopeTDivVal" class="font-mono-tech text-cyan-300">10ms</span>
+            </div>
+            <input id="scopeTDiv" type="range" min="1" max="4" step="1" value="2" class="w-full">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. CIRCUIT TELEMETRY / MISSION CHECKLIST -->
+      <div class="instrument-bezel rounded-xl p-2.5 flex-1 flex flex-col min-h-[120px]">
+        <div class="text-[11px] font-bold tracking-wider uppercase text-slate-300 mb-1.5 flex items-center justify-between">
+          <span data-i18n="telemetryTitle">Status Misi & Telemetri</span>
+          <span id="totalPowerBadge" class="text-[10px] font-mono-tech text-amber-300">0.00 W</span>
+        </div>
+        <div id="missionChecklist" class="space-y-1.5 text-xs text-slate-300 flex-1 overflow-y-auto">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- MODAL OVERLAY (TUTORIAL / MISSION RESULT / HINT) -->
+  <div id="modalOverlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="metal-panel rounded-2xl max-w-lg w-full p-5 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="modalTitle" class="text-lg font-bold text-white flex items-center gap-2"></h2>
+        <button id="modalCloseX" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="modalBody" class="text-sm text-slate-300 space-y-2.5 leading-relaxed"></div>
+      <div id="modalFooter" class="mt-5 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * VOLTFORGE: ELECTRICAL ENGINEERING LAB (HD EDITION)
+     * Single-File High-DPI Circuit Simulator, Physics Solver & Puzzle Game
+     * ============================================================================
+     */
+
+    // ==========================================================================
+    // 1. INTERNATIONALIZATION (ID / EN)
+    // ==========================================================================
+    const I18N = {
+      id: {
+        subtitle: "Laboratorium Simulasi Teknik Elektro & Rangkaian PCB",
+        btnSimOn: "LIVE",
+        btnSimOff: "JEDA",
+        btnVerify: "Verifikasi",
+        btnReset: "Reset",
+        toggleCurrent: "Arus",
+        toggleThermal: "Termal",
+        toolsTitle: "Alat Workbench",
+        toolSelect: "Pilih",
+        toolWire: "Kabel",
+        toolRotate: "Putar (R)",
+        toolDelete: "Hapus",
+        componentsTitle: "Komponen Elektronik",
+        btnHint: "Petunjuk",
+        quickKeys: "Klik Pad: Kabel • R: Putar • Del: Hapus • Klik Saklar: Toggle",
+        dmmTitle: "Multimeter Digital",
+        scopeTitle: "Osiloskop Fosfor",
+        telemetryTitle: "Target Misi & Telemetri",
+        compNames: {
+          source: "Sumber Daya DC/AC",
+          resistor: "Resistor (4-Gelang)",
+          led: "LED Merah (2.0V)",
+          pot: "Potensiometer",
+          switch: "Saklar Toggle",
+          fuse: "Sekering Kaca",
+          capacitor: "Kapasitor",
+          motor: "Motor DC / Kipas",
+          mcu: "Sensor MCU (10kΩ)"
+        },
+        sandboxName: "Mode Bebas: Free Sandbox Lab",
+        sandboxDesc: "Bangun dan uji rangkaian elektronika apapun secara bebas dengan semua komponen & instrumen lab.",
+        missions: [
+          {
+            id: 1,
+            title: "Misi 1: Proteksi LED",
+            desc: "Nyalakan LED Merah (Vf=2V, target 15–25mA, maks 35mA) dari sumber 9V tanpa membakarnya.",
+            hint: "Gunakan Hukum Ohm: R = (Vs - Vf) / I = (9V - 2V) / 0.02A = 350Ω. Pasang Resistor (sekitar 330Ω–470Ω) secara seri dengan LED, lalu sambungkan kabel melingkar ke sumber 9V."
+          },
+          {
+            id: 2,
+            title: "Misi 2: Pembagi Tegangan Presisi",
+            desc: "Turunkan sumber 12V menjadi 3.3V (±0.25V) pada node Sensor MCU menggunakan pembagi tegangan.",
+            hint: "Rumus Pembagi Tegangan: Vout = Vin × R2 / (R1 + R2). Untuk 12V → 3.3V, gunakan R1 = 2700Ω (atas) dan R2 = 1000Ω (bawah) paralel dengan Sensor MCU."
+          },
+          {
+            id: 3,
+            title: "Misi 3: Beban Paralel & Sekering",
+            desc: "Jalankan LED (>12mA) dan Motor DC (>0.4W) secara paralel melewati sekering 250mA tanpa memutus sekering.",
+            hint: "Pasang sekering 250mA di jalur utama dari sumber 9V. Cabangkan ke dua jalur paralel: jalur LED wajib diberi resistor seri (~330Ω) dan jalur Motor bisa diberi resistor kecil (~15Ω–25Ω) agar total arus < 250mA."
+          },
+          {
+            id: 4,
+            title: "Misi 4: Kontrol Daya & Termal",
+            desc: "Atur Potensiometer agar Motor DC berjalan pada 0.4W–1.2W sambil menjaga daya setiap resistor/pot < 0.5W.",
+            hint: "Jika potensiometer diset terlalu rendah atau terlalu tinggi, daya pada komponen bisa melebihi 0.5W atau motor kurang tenaga. Aktifkan mode Termal (🌡️) dan atur slider Potensiometer di inspektor."
+          },
+          {
+            id: 5,
+            title: "Misi 5: Filter RC & Osiloskop",
+            desc: "Konfigurasikan Resistor + Kapasitor pada sumber AC/Pulsa agar konstanta waktu τ = R×C berada di 10ms–30ms.",
+            hint: "Konstanta waktu τ = R × C. Contoh: R = 1000Ω (1kΩ) dan C = 22µF menghasilkan τ = 22ms (fc ≈ 7.2Hz). Klik kapasitor untuk memantau gelombang terfilter di Osiloskop!"
+          }
+        ],
+        tutorialTitle: "Selamat Datang di VOLTFORGE Lab",
+        tutorialBody: `
+          <p><strong>VOLTFORGE</strong> adalah simulator teknik elektro berbasis fisika nyata (<em>Modified Nodal Analysis</em>).</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+            <li><strong>Pasang Komponen:</strong> Pilih komponen di panel kiri, lalu klik pada papan PCB hijau. Tekan <strong>R</strong> untuk memutar.</li>
+            <li><strong>Tarik Kabel Tembaga:</strong> Pilih alat <strong>Kabel</strong>, lalu klik satu pad emas ke pad emas lainnya.</li>
+            <li><strong>Ubah Nilai:</strong> Pilih alat <strong>Pilih</strong> lalu klik komponen untuk mengatur Ohm, Volt, Farad, atau posisi Potensiometer.</li>
+            <li><strong>Instrumen Lab:</strong> Arahkan kursor atau klik komponen untuk melihat pembacaan real-time di <strong>Multimeter Digital</strong> dan <strong>Osiloskop Fosfor</strong>.</li>
+          </ul>
+        `,
+        btnStartLab: "Mulai Eksperimen",
+        btnNextMission: "Misi Berikutnya →",
+        btnClose: "Tutup",
+        verifyPassTitle: "Misi Berhasil! Sertifikasi Lulus",
+        verifyFailTitle: "Verifikasi Belum Memenuhi Target",
+        toastWireStart: "Klik pad tujuan untuk menyambung kabel tembaga",
+        toastBurnout: "PERINGATAN: Komponen terbakar karena arus/daya berlebih!",
+        toastFuseBlown: "SEKERING PUTUS! Arus melebihi batas rating sekering.",
+        toastShort: "HUBUNG SINGKAT (SHORT CIRCUIT) TERDETEKSI!"
+      },
+      en: {
+        subtitle: "Realistic Electrical Engineering & PCB Simulation Lab",
+        btnSimOn: "LIVE",
+        btnSimOff: "PAUSED",
+        btnVerify: "Verify",
+        btnReset: "Reset",
+        toggleCurrent: "Current",
+        toggleThermal: "Thermal",
+        toolsTitle: "Workbench Tools",
+        toolSelect: "Select",
+        toolWire: "Wire",
+        toolRotate: "Rotate (R)",
+        toolDelete: "Delete",
+        componentsTitle: "Electronic Components",
+        btnHint: "Hint",
+        quickKeys: "Click Pads: Wire • R: Rotate • Del: Delete • Click Switch: Toggle",
+        dmmTitle: "Digital Multimeter",
+        scopeTitle: "Phosphor Oscilloscope",
+        telemetryTitle: "Mission Objectives & Telemetry",
+        compNames: {
+          source: "DC/AC Power Supply",
+          resistor: "Resistor (4-Band)",
+          led: "Red LED (2.0V)",
+          pot: "Potentiometer",
+          switch: "Toggle Switch",
+          fuse: "Glass Fuse",
+          capacitor: "Capacitor",
+          motor: "DC Motor / Fan",
+          mcu: "MCU Sensor (10kΩ)"
+        },
+        sandboxName: "Free Mode: Sandbox Lab",
+        sandboxDesc: "Freely design, wire, and test any electronic circuit with all lab components and instruments.",
+        missions: [
+          {
+            id: 1,
+            title: "Mission 1: LED Current Limiter",
+            desc: "Power the Red LED (Vf=2V, target 15–25mA, max 35mA) from a 9V supply without burning it out.",
+            hint: "Use Ohm's Law: R = (Vs - Vf) / I = (9V - 2V) / 0.02A = 350Ω. Place a Resistor (~330Ω–470Ω) in series with the LED and wire the loop to the 9V source."
+          },
+          {
+            id: 2,
+            title: "Mission 2: Precision Voltage Divider",
+            desc: "Step down a 12V supply to deliver 3.3V (±0.25V) to the sensitive MCU Sensor node.",
+            hint: "Voltage Divider formula: Vout = Vin × R2 / (R1 + R2). For 12V → 3.3V, try R1 = 2700Ω (top) and R2 = 1000Ω (bottom) in parallel with the MCU Sensor."
+          },
+          {
+            id: 3,
+            title: "Mission 3: Parallel Load & Fuse Safety",
+            desc: "Power both the LED (>12mA) and DC Motor (>0.4W) in parallel through a 250mA fuse without blowing it.",
+            hint: "Keep the 250mA fuse on the main 9V branch. Split into two parallel branches: put a ~330Ω resistor in series with the LED and a ~15Ω–25Ω resistor with the Motor so total current stays under 250mA."
+          },
+          {
+            id: 4,
+            title: "Mission 4: Power Control & Thermal Limit",
+            desc: "Tune the Potentiometer so the DC Motor runs at 0.4W–1.2W while keeping every resistor/pot under 0.5W.",
+            hint: "Toggle Thermal Vision (🌡️) to spot overheating parts. Adjust the Potentiometer slider in the inspector so motor power is in range and dissipation stays below 0.5W."
+          },
+          {
+            id: 5,
+            title: "Mission 5: RC Signal Conditioning",
+            desc: "Configure a Resistor + Capacitor on the AC/Pulse source to achieve RC time constant τ = R×C of 10ms–30ms.",
+            hint: "Time constant τ = R × C. For example, R = 1000Ω (1kΩ) and C = 22µF gives τ = 22ms (fc ≈ 7.2Hz). Click the capacitor to inspect the filtered waveform on the Oscilloscope!"
+          }
+        ],
+        tutorialTitle: "Welcome to VOLTFORGE Lab",
+        tutorialBody: `
+          <p><strong>VOLTFORGE</strong> is a realistic electrical engineering simulator powered by a live <em>Modified Nodal Analysis</em> solver.</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+            <li><strong>Place Components:</strong> Pick a component on the left, then click on the emerald PCB grid. Press <strong>R</strong> to rotate.</li>
+            <li><strong>Route Copper Wires:</strong> Select the <strong>Wire</strong> tool and click from one gold pad to another.</li>
+            <li><strong>Tune Values:</strong> Use the <strong>Select</strong> tool and click any part to adjust Ohms, Volts, Farads, or Potentiometer %.</li>
+            <li><strong>Lab Instruments:</strong> Hover or click components to inspect live Voltage, Current, Power on the <strong>DMM</strong> and waveforms on the <strong>Oscilloscope</strong>.</li>
+          </ul>
+        `,
+        btnStartLab: "Enter Lab",
+        btnNextMission: "Next Mission →",
+        btnClose: "Close",
+        verifyPassTitle: "Mission Accomplished!",
+        verifyFailTitle: "Objectives Not Yet Met",
+        toastWireStart: "Click destination gold pad to complete copper trace",
+        toastBurnout: "WARNING: Component burned out due to overcurrent/thermal overload!",
+        toastFuseBlown: "FUSE BLOWN! Current exceeded the glass fuse rating.",
+        toastShort: "SHORT CIRCUIT DETECTED!"
+      }
+    };
+
+    // ==========================================================================
+    // 2. WEB AUDIO API SYNTHESIZER (NO EXTERNAL FILES)
+    // ==========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playClick(pitch = 650) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      }
+      playSnap() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.06);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+      playBeep() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2200, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+      playSpark() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.22;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+      playSuccess() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.09;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        });
+      }
+    }
+    const sfx = new SoundEngine();
+
+    // ==========================================================================
+    // 3. STATE & CONFIGURATION
+    // ==========================================================================
+    const GRID_COLS = 15;
+    const GRID_ROWS = 9;
+
+    const state = {
+      lang: localStorage.getItem('vf_lang') || 'id',
+      currentMissionId: 1, // 1..5 or 0 for Sandbox
+      progress: JSON.parse(localStorage.getItem('vf_progress') || '{}'),
+      tool: 'select', // 'select', 'wire', 'delete', or 'place:<type>'
+      rotation: 0, // 0 = horizontal (span 2 cols), 1 = vertical (span 2 rows)
+      simRunning: true,
+      showCurrent: true,
+      showThermal: false,
+      components: [],
+      wires: [], // { id, x1, y1, x2, y2, current }
+      selectedCompId: null,
+      hoveredCompId: null,
+      hoveredPad: null,
+      wireStartPad: null,
+      simTime: 0,
+      particles: [], // sparks & smoke
+      scopeHistory: new Array(160).fill(0),
+      scopeVDiv: 2,
+      scopeTDiv: 2,
+      shortCircuit: false,
+      totalPower: 0,
+      nextId: 1
+    };
+
+    const COMP_DEFS = [
+      { type: 'source', icon: '🔋', color: '#f59e0b', defaults: { voltage: 9, acAmp: 0, freq: 10, mode: 'DC' } },
+      { type: 'resistor', icon: '⚡', color: '#d97706', defaults: { resistance: 330, maxPower: 0.5 } },
+      { type: 'led', icon: '🔴', color: '#ef4444', defaults: { vf: 2.0, maxCurrent: 0.035 } },
+      { type: 'pot', icon: '🎛️', color: '#38bdf8', defaults: { maxResistance: 100, wiper: 50, maxPower: 0.5 } },
+      { type: 'switch', icon: '🔘', color: '#94a3b8', defaults: { closed: true } },
+      { type: 'fuse', icon: '🧨', color: '#e2e8f0', defaults: { rating: 0.25 } },
+      { type: 'capacitor', icon: '🔋', color: '#3b82f6', defaults: { capacitance: 22e-6 } },
+      { type: 'motor', icon: '⚙️', color: '#10b981', defaults: { resistance: 25, angle: 0 } },
+      { type: 'mcu', icon: '🖥️', color: '#8b5cf6', defaults: { resistance: 10000 } }
+    ];
+
+    // ==========================================================================
+    // 4. COMPONENT HELPERS & IEC 4-BAND RESISTOR COLOR CODE
+    // ==========================================================================
+    function getCompTerminals(comp) {
+      if (comp.rot === 0) {
+        return [
+          { x: comp.x, y: comp.y },
+          { x: comp.x + 2, y: comp.y }
+        ];
+      } else {
+        return [
+          { x: comp.x, y: comp.y },
+          { x: comp.x, y: comp.y + 2 }
+        ];
+      }
+    }
+
+    function createComp(type, x, y, rot = 0, overrides = {}) {
+      const def = COMP_DEFS.find(d => d.type === type);
+      const comp = {
+        id: state.nextId++,
+        type,
+        x,
+        y,
+        rot,
+        ...JSON.parse(JSON.stringify(def.defaults)),
+        ...overrides,
+        // Runtime physics state
+        v1: 0,
+        v2: 0,
+        voltageDrop: 0,
+        current: 0,
+        power: 0,
+        temp: 25,
+        burned: false,
+        blown: false,
+        capV: 0,
+        motorAngle: 0
+      };
+      return comp;
+    }
+
+    function getResistorBands(ohms) {
+      const colors = ['#111827', '#78350f', '#dc2626', '#ea580c', '#eab308', '#16a34a', '#2563eb', '#9333ea', '#64748b', '#f8fafc'];
+      let val = Math.max(1, Math.round(ohms));
+      let mult = 0;
+      while (val >= 100) {
+        val = Math.round(val / 10);
+        mult++;
+      }
+      const d1 = Math.floor(val / 10) % 10;
+      const d2 = val % 10;
+      return [
+        colors[d1] || colors[1],
+        colors[d2] || colors[0],
+        colors[Math.min(mult, 9)] || colors[0],
+        '#d4af37' // 5% Gold tolerance band
+      ];
+    }
+
+    function formatOhms(r) {
+      if (r >= 1e6) return (r / 1e6).toFixed(2) + ' MΩ';
+      if (r >= 1e3) return (r / 1e3).toFixed(2) + ' kΩ';
+      return r.toFixed(0) + ' Ω';
+    }
+
+    function formatFarads(c) {
+      if (c >= 1e-3) return (c * 1e3).toFixed(1) + ' mF';
+      if (c >= 1e-6) return (c * 1e6).toFixed(1) + ' µF';
+      return (c * 1e9).toFixed(1) + ' nF';
+    }
+
+    // ==========================================================================
+    // 5. MODIFIED NODAL ANALYSIS (MNA) CIRCUIT SOLVER
+    // ==========================================================================
+    function solveCircuit(dt) {
+      state.shortCircuit = false;
+      state.totalPower = 0;
+
+      // 1. Build Union-Find of all grid pads connected by wires
+      const parent = new Map();
+      const padKey = (x, y) => `${x},${y}`;
+      function find(k) {
+        if (!parent.has(k)) parent.set(k, k);
+        if (parent.get(k) !== k) parent.set(k, find(parent.get(k)));
+        return parent.get(k);
+      }
+      function union(a, b) {
+        const ra = find(a), rb = find(b);
+        if (ra !== rb) parent.set(ra, rb);
+      }
+
+      // Register all component terminals and wire endpoints
+      state.components.forEach(c => {
+        const [t1, t2] = getCompTerminals(c);
+        find(padKey(t1.x, t1.y));
+        find(padKey(t2.x, t2.y));
+      });
+      state.wires.forEach(w => {
+        union(padKey(w.x1, w.y1), padKey(w.x2, w.y2));
+      });
+
+      // Map root pads to integer node indices
+      const rootToNode = new Map();
+      let nodeCount = 0;
+
+      // Pick reference ground (Node 0): negative terminal of first power source, or first pad
+      const sources = state.components.filter(c => c.type === 'source');
+      let groundRoot = null;
+      if (sources.length > 0) {
+        const [, t2] = getCompTerminals(sources[0]);
+        groundRoot = find(padKey(t2.x, t2.y));
+        rootToNode.set(groundRoot, 0);
+        nodeCount = 1;
+      }
+
+      for (const k of parent.keys()) {
+        const r = find(k);
+        if (!rootToNode.has(r)) {
+          rootToNode.set(r, nodeCount++);
+        }
+      }
+
+      if (nodeCount <= 1 || sources.length === 0) {
+        state.components.forEach(c => {
+          c.v1 = 0; c.v2 = 0; c.voltageDrop = 0; c.current = 0; c.power = 0;
+        });
+        state.wires.forEach(w => w.current = 0);
+        return;
+      }
+
+      // Track LED conduction state across 2 Newton/fixed-point iterations
+      const ledOn = new Map();
+      state.components.forEach(c => {
+        if (c.type === 'led') ledOn.set(c.id, !c.burned && (c.voltageDrop >= c.vf * 0.85));
+      });
+
+      const N = nodeCount - 1; // unknown node voltages (nodes 1..N)
+      const M = sources.length; // voltage source branch currents
+      const size = N + M;
+
+      let sol = new Float64Array(size);
+
+      for (let iter = 0; iter < 3; iter++) {
+        // Build A * x = z
+        const A = Array.from({ length: size }, () => new Float64Array(size));
+        const z = new Float64Array(size);
+
+        // Tiny conductance to ground to prevent singular matrices on floating islands
+        for (let i = 0; i < N; i++) {
+          A[i][i] += 1e-9;
+        }
+
+        const stampG = (n1, n2, g) => {
+          if (n1 > 0) A[n1 - 1][n1 - 1] += g;
+          if (n2 > 0) A[n2 - 1][n2 - 1] += g;
+          if (n1 > 0 && n2 > 0) {
+            A[n1 - 1][n2 - 1] -= g;
+            A[n2 - 1][n1 - 1] -= g;
+          }
+        };
+
+        const stampI = (n1, n2, cur) => {
+          // Current entering n1, leaving n2
+          if (n1 > 0) z[n1 - 1] += cur;
+          if (n2 > 0) z[n2 - 1] -= cur;
+        };
+
+        let srcIdx = 0;
+        state.components.forEach(c => {
+          const [t1, t2] = getCompTerminals(c);
+          const n1 = rootToNode.get(find(padKey(t1.x, t1.y)));
+          const n2 = rootToNode.get(find(padKey(t2.x, t2.y)));
+
+          if (c.type === 'source') {
+            const row = N + srcIdx;
+            if (n1 > 0) { A[n1 - 1][row] += 1; A[row][n1 - 1] += 1; }
+            if (n2 > 0) { A[n2 - 1][row] -= 1; A[row][n2 - 1] -= 1; }
+            // Internal tiny series resistance (0.05Ω) to avoid singular short-circuit
+            A[row][row] -= 0.05;
+            let vVal = c.voltage;
+            if (c.mode === 'AC') {
+              vVal = c.voltage + (c.acAmp || 3) * Math.sin(2 * Math.PI * (c.freq || 10) * state.simTime);
+            }
+            z[row] = vVal;
+            c._srcRow = row;
+            srcIdx++;
+          } else if (c.type === 'resistor') {
+            const r = c.burned ? 1e9 : Math.max(0.1, c.resistance);
+            stampG(n1, n2, 1 / r);
+          } else if (c.type === 'pot') {
+            const r = c.burned ? 1e9 : Math.max(1, (c.wiper / 100) * c.maxResistance);
+            stampG(n1, n2, 1 / r);
+          } else if (c.type === 'switch') {
+            const r = c.closed ? 0.02 : 1e9;
+            stampG(n1, n2, 1 / r);
+          } else if (c.type === 'fuse') {
+            const r = c.blown ? 1e9 : 0.05;
+            stampG(n1, n2, 1 / r);
+          } else if (c.type === 'motor') {
+            const r = c.burned ? 1e9 : c.resistance;
+            stampG(n1, n2, 1 / r);
+          } else if (c.type === 'mcu') {
+            stampG(n1, n2, 1 / c.resistance);
+          } else if (c.type === 'led') {
+            if (c.burned) {
+              stampG(n1, n2, 1e-9);
+            } else if (ledOn.get(c.id)) {
+              const rd = 15;
+              const g = 1 / rd;
+              stampG(n1, n2, g);
+              // Norton equivalent of Vf in series with rd: I_eq = Vf / rd from n2 to n1
+              stampI(n1, n2, c.vf * g);
+            } else {
+              stampG(n1, n2, 1e-7);
+            }
+          } else if (c.type === 'capacitor') {
+            // Backward Euler companion model: G_eq = C / dt, I_eq = G_eq * V_prev
+            const gEq = c.capacitance / Math.max(dt, 1e-4);
+            stampG(n1, n2, gEq);
+            stampI(n1, n2, gEq * c.capV);
+          }
+        });
+
+        sol = gaussianElimination(A, z);
+
+        // Update LED conduction guess for next iteration
+        let changed = false;
+        state.components.forEach(c => {
+          if (c.type === 'led' && !c.burned) {
+            const [t1, t2] = getCompTerminals(c);
+            const n1 = rootToNode.get(find(padKey(t1.x, t1.y)));
+            const n2 = rootToNode.get(find(padKey(t2.x, t2.y)));
+            const v1 = n1 > 0 ? sol[n1 - 1] : 0;
+            const v2 = n2 > 0 ? sol[n2 - 1] : 0;
+            const shouldBeOn = (v1 - v2) >= c.vf;
+            if (shouldBeOn !== ledOn.get(c.id)) {
+              ledOn.set(c.id, shouldBeOn);
+              changed = true;
+            }
+          }
+        });
+        if (!changed) break;
+      }
+
+      // Extract results & update physics (thermal, burnout, fuse, motor RPM, cap voltage)
+      let totalP = 0;
+      const nodeCurrentEstimate = new Map();
+
+      state.components.forEach(c => {
+        const [t1, t2] = getCompTerminals(c);
+        const n1 = rootToNode.get(find(padKey(t1.x, t1.y)));
+        const n2 = rootToNode.get(find(padKey(t2.x, t2.y)));
+        const v1 = n1 > 0 ? sol[n1 - 1] : 0;
+        const v2 = n2 > 0 ? sol[n2 - 1] : 0;
+        const vDrop = v1 - v2;
+        c.v1 = v1;
+        c.v2 = v2;
+        c.voltageDrop = vDrop;
+
+        let cur = 0;
+        if (c.type === 'source') {
+          cur = -(sol[c._srcRow] || 0);
+          if (Math.abs(cur) > 2.5) {
+            state.shortCircuit = true;
+          }
+        } else if (c.type === 'resistor') {
+          cur = c.burned ? 0 : vDrop / Math.max(0.1, c.resistance);
+        } else if (c.type === 'pot') {
+          cur = c.burned ? 0 : vDrop / Math.max(1, (c.wiper / 100) * c.maxResistance);
+        } else if (c.type === 'switch') {
+          cur = c.closed ? vDrop / 0.02 : 0;
+        } else if (c.type === 'fuse') {
+          cur = c.blown ? 0 : vDrop / 0.05;
+        } else if (c.type === 'motor') {
+          cur = c.burned ? 0 : vDrop / c.resistance;
+          c.motorAngle += cur * dt * 55;
+        } else if (c.type === 'mcu') {
+          cur = vDrop / c.resistance;
+        } else if (c.type === 'led') {
+          if (!c.burned && ledOn.get(c.id) && vDrop > c.vf) {
+            cur = (vDrop - c.vf) / 15;
+          } else {
+            cur = 0;
+          }
+        } else if (c.type === 'capacitor') {
+          cur = (c.capacitance / Math.max(dt, 1e-4)) * (vDrop - c.capV);
+          c.capV = vDrop;
+        }
+
+        c.current = cur;
+        c.power = Math.abs(vDrop * cur);
+        if (c.type !== 'source') totalP += c.power;
+
+        // Track node current magnitude for wire animation
+        nodeCurrentEstimate.set(n1, Math.max(nodeCurrentEstimate.get(n1) || 0, Math.abs(cur)));
+        nodeCurrentEstimate.set(n2, Math.max(nodeCurrentEstimate.get(n2) || 0, Math.abs(cur)));
+
+        // Thermal & Failure checks
+        const targetTemp = 25 + c.power * 140;
+        c.temp += (targetTemp - c.temp) * Math.min(1, dt * 4);
+
+        if (c.type === 'led' && !c.burned && cur > c.maxCurrent) {
+          c.burned = true;
+          spawnSparks(c, 22);
+          sfx.playSpark();
+          showToast(I18N[state.lang].toastBurnout, 'error');
+        }
+        if (c.type === 'fuse' && !c.blown && Math.abs(cur) > c.rating) {
+          c.blown = true;
+          spawnSparks(c, 18);
+          sfx.playSpark();
+          showToast(I18N[state.lang].toastFuseBlown, 'error');
+        }
+        if ((c.type === 'resistor' || c.type === 'pot') && !c.burned && c.power > c.maxPower * 1.6) {
+          c.burned = true;
+          spawnSparks(c, 20);
+          sfx.playSpark();
+          showToast(I18N[state.lang].toastBurnout, 'error');
+        }
+      });
+
+      state.totalPower = totalP;
+
+      // Assign visual current to wires based on their connected node
+      state.wires.forEach(w => {
+        const n = rootToNode.get(find(padKey(w.x1, w.y1)));
+        w.current = nodeCurrentEstimate.get(n) || 0;
+      });
+    }
+
+    function gaussianElimination(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => {
+        const r = new Float64Array(n + 1);
+        r.set(row);
+        r[n] = b[i];
+        return r;
+      });
+
+      for (let i = 0; i < n; i++) {
+        let maxRow = i;
+        let maxVal = Math.abs(M[i][i]);
+        for (let k = i + 1; k < n; k++) {
+          if (Math.abs(M[k][i]) > maxVal) {
+            maxVal = Math.abs(M[k][i]);
+            maxRow = k;
+          }
+        }
+        if (maxVal < 1e-12) continue;
+        [M[i], M[maxRow]] = [M[maxRow], M[i]];
+
+        const pivot = M[i][i];
+        for (let k = i + 1; k < n; k++) {
+          const factor = M[k][i] / pivot;
+          for (let j = i; j <= n; j++) {
+            M[k][j] -= factor * M[i][j];
+          }
+        }
+      }
+
+      const x = new Float64Array(n);
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = M[i][n];
+        for (let j = i + 1; j < n; j++) {
+          sum -= M[i][j] * x[j];
+        }
+        x[i] = Math.abs(M[i][i]) > 1e-12 ? sum / M[i][i] : 0;
+      }
+      return x;
+    }
+
+    // ==========================================================================
+    // 6. MISSIONS & VERIFICATION ENGINE
+    // ==========================================================================
+    function loadMission(id) {
+      state.currentMissionId = id;
+      state.components = [];
+      state.wires = [];
+      state.selectedCompId = null;
+      state.wireStartPad = null;
+      state.particles = [];
+      state.scopeHistory.fill(0);
+      state.simTime = 0;
+
+      if (id === 1) {
+        // Mission 1: LED Current Limiter (9V + Red LED pre-placed)
+        state.components.push(createComp('source', 3, 3, 1, { voltage: 9, mode: 'DC' }));
+        state.components.push(createComp('led', 9, 3, 1, {}));
+        state.wires.push({ id: state.nextId++, x1: 3, y1: 5, x2: 9, y2: 5, current: 0 });
+      } else if (id === 2) {
+        // Mission 2: Precision Voltage Divider (12V -> 3.3V on MCU)
+        state.components.push(createComp('source', 3, 3, 1, { voltage: 12, mode: 'DC' }));
+        state.components.push(createComp('resistor', 6, 2, 1, { resistance: 1000 }));
+        state.components.push(createComp('resistor', 6, 5, 1, { resistance: 1000 }));
+        state.components.push(createComp('mcu', 10, 5, 1, {}));
+        state.wires.push({ id: state.nextId++, x1: 3, y1: 3, x2: 6, y2: 2, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 6, y1: 4, x2: 6, y2: 5, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 6, y1: 5, x2: 10, y2: 5, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 3, y1: 5, x2: 6, y2: 7, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 6, y1: 7, x2: 10, y2: 7, current: 0 });
+      } else if (id === 3) {
+        // Mission 3: Parallel Load & Fuse Safety (9V + 250mA Fuse + LED + Motor)
+        state.components.push(createComp('source', 2, 3, 1, { voltage: 9, mode: 'DC' }));
+        state.components.push(createComp('fuse', 4, 2, 0, { rating: 0.25 }));
+        state.components.push(createComp('led', 8, 4, 1, {}));
+        state.components.push(createComp('motor', 11, 4, 1, {}));
+        state.wires.push({ id: state.nextId++, x1: 2, y1: 3, x2: 4, y2: 2, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 2, y1: 5, x2: 8, y2: 6, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 8, y1: 6, x2: 11, y2: 6, current: 0 });
+      } else if (id === 4) {
+        // Mission 4: Power Control & Thermal Limit
+        state.components.push(createComp('source', 3, 3, 1, { voltage: 12, mode: 'DC' }));
+        state.components.push(createComp('pot', 5, 2, 0, { maxResistance: 100, wiper: 15, maxPower: 0.5 }));
+        state.components.push(createComp('motor', 9, 3, 1, {}));
+        state.wires.push({ id: state.nextId++, x1: 3, y1: 3, x2: 5, y2: 2, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 7, y1: 2, x2: 9, y2: 3, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 3, y1: 5, x2: 9, y2: 5, current: 0 });
+      } else if (id === 5) {
+        // Mission 5: RC Filter & Oscilloscope
+        state.components.push(createComp('source', 3, 3, 1, { voltage: 5, acAmp: 3, freq: 12, mode: 'AC' }));
+        state.components.push(createComp('resistor', 5, 2, 0, { resistance: 220 }));
+        state.components.push(createComp('capacitor', 9, 3, 1, { capacitance: 10e-6 }));
+        state.wires.push({ id: state.nextId++, x1: 3, y1: 3, x2: 5, y2: 2, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 7, y1: 2, x2: 9, y2: 3, current: 0 });
+        state.wires.push({ id: state.nextId++, x1: 3, y1: 5, x2: 9, y2: 5, current: 0 });
+        state.selectedCompId = state.components[2].id;
+      } else {
+        // Sandbox Mode (0)
+        state.components.push(createComp('source', 3, 3, 1, { voltage: 9, mode: 'DC' }));
+      }
+
+      updateMissionUI();
+      updateInspector();
+    }
+
+    function evaluateMission() {
+      const id = state.currentMissionId;
+      const isID = state.lang === 'id';
+      const checks = [];
+
+      if (id === 0) {
+        return {
+          passed: true,
+          stars: 3,
+          checks: [{ ok: true, text: isID ? 'Mode Sandbox aktif — bereksperimen bebas!' : 'Sandbox Mode active — experiment freely!' }]
+        };
+      }
+
+      const anyBurned = state.components.some(c => c.burned || c.blown);
+
+      if (id === 1) {
+        const led = state.components.find(c => c.type === 'led');
+        const iMa = led ? led.current * 1000 : 0;
+        checks.push({ ok: !!led && !led.burned, text: isID ? `LED aman (tidak terbakar)` : `LED intact (not burned)` });
+        checks.push({ ok: iMa >= 15 && iMa <= 25, text: isID ? `Arus LED 15–25 mA (saat ini: ${iMa.toFixed(1)} mA)` : `LED Current 15–25 mA (now: ${iMa.toFixed(1)} mA)` });
+      } else if (id === 2) {
+        const mcu = state.components.find(c => c.type === 'mcu');
+        const vMcu = mcu ? Math.abs(mcu.voltageDrop) : 0;
+        checks.push({ ok: !anyBurned, text: isID ? `Semua komponen aman` : `All components safe` });
+        checks.push({ ok: vMcu >= 3.05 && vMcu <= 3.55, text: isID ? `Tegangan MCU 3.3V ± 0.25V (saat ini: ${vMcu.toFixed(2)}V)` : `MCU Voltage 3.3V ± 0.25V (now: ${vMcu.toFixed(2)}V)` });
+      } else if (id === 3) {
+        const fuse = state.components.find(c => c.type === 'fuse');
+        const led = state.components.find(c => c.type === 'led');
+        const motor = state.components.find(c => c.type === 'motor');
+        const ledMa = led ? led.current * 1000 : 0;
+        const motW = motor ? motor.power : 0;
+        checks.push({ ok: !!fuse && !fuse.blown, text: isID ? `Sekering 250mA utuh` : `250mA Fuse intact` });
+        checks.push({ ok: !!led && !led.burned && ledMa >= 12, text: isID ? `LED menyala > 12mA (${ledMa.toFixed(1)}mA)` : `LED lit > 12mA (${ledMa.toFixed(1)}mA)` });
+        checks.push({ ok: !!motor && motW >= 0.4, text: isID ? `Daya Motor > 0.4W (${motW.toFixed(2)}W)` : `Motor Power > 0.4W (${motW.toFixed(2)}W)` });
+      } else if (id === 4) {
+        const motor = state.components.find(c => c.type === 'motor');
+        const resistors = state.components.filter(c => c.type === 'resistor' || c.type === 'pot');
+        const maxResP = resistors.reduce((m, r) => Math.max(m, r.power), 0);
+        const motW = motor ? motor.power : 0;
+        checks.push({ ok: motW >= 0.4 && motW <= 1.2, text: isID ? `Daya Motor 0.4–1.2W (${motW.toFixed(2)}W)` : `Motor Power 0.4–1.2W (${motW.toFixed(2)}W)` });
+        checks.push({ ok: maxResP < 0.5 && !anyBurned, text: isID ? `Daya Resistor/Pot < 0.5W (maks: ${maxResP.toFixed(2)}W)` : `Resistor/Pot Power < 0.5W (max: ${maxResP.toFixed(2)}W)` });
+      } else if (id === 5) {
+        const res = state.components.find(c => c.type === 'resistor');
+        const cap = state.components.find(c => c.type === 'capacitor');
+        const tauMs = (res && cap) ? (res.resistance * cap.capacitance * 1000) : 0;
+        const fc = tauMs > 0 ? (1 / (2 * Math.PI * (tauMs / 1000))) : 0;
+        checks.push({ ok: !!res && !!cap && Math.abs(cap.voltageDrop) > 0.5, text: isID ? `Rangkaian RC terhubung aktif` : `RC circuit actively connected` });
+        checks.push({ ok: tauMs >= 10 && tauMs <= 30, text: isID ? `Konstanta τ = 10–30ms (saat ini: ${tauMs.toFixed(1)}ms, fc=${fc.toFixed(1)}Hz)` : `Time constant τ = 10–30ms (now: ${tauMs.toFixed(1)}ms, fc=${fc.toFixed(1)}Hz)` });
+      }
+
+      const passed = checks.every(c => c.ok);
+      const stars = passed ? (anyBurned ? 2 : 3) : 0;
+      return { passed, stars, checks };
+    }
+
+    // ==========================================================================
+    // 7. HIGH-DPI PCB RENDERER & PARTICLE SYSTEM
+    // ==========================================================================
+    const pcbCanvas = document.getElementById('pcbCanvas');
+    const ctx = pcbCanvas.getContext('2d');
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const sctx = scopeCanvas.getContext('2d');
+
+    let boardMetrics = { ox: 40, oy: 40, step: 48, w: 800, h: 500 };
+
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      const wrap = document.getElementById('canvasWrapper');
+      const rect = wrap.getBoundingClientRect();
+      pcbCanvas.width = rect.width * dpr;
+      pcbCanvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const padX = 48;
+      const padY = 44;
+      const stepX = (rect.width - padX * 2) / (GRID_COLS - 1);
+      const stepY = (rect.height - padY * 2) / (GRID_ROWS - 1);
+      const step = Math.max(26, Math.min(stepX, stepY, 64));
+      const boardW = step * (GRID_COLS - 1);
+      const boardH = step * (GRID_ROWS - 1);
+      boardMetrics = {
+        ox: (rect.width - boardW) / 2,
+        oy: (rect.height - boardH) / 2,
+        step,
+        w: rect.width,
+        h: rect.height
+      };
+
+      const sRect = scopeCanvas.parentElement.getBoundingClientRect();
+      scopeCanvas.width = sRect.width * dpr;
+      scopeCanvas.height = sRect.height * dpr;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function gridToPx(gx, gy) {
+      return {
+        x: boardMetrics.ox + gx * boardMetrics.step,
+        y: boardMetrics.oy + gy * boardMetrics.step
+      };
+    }
+
+    function pxToGrid(px, py) {
+      const gx = Math.round((px - boardMetrics.ox) / boardMetrics.step);
+      const gy = Math.round((py - boardMetrics.oy) / boardMetrics.step);
+      if (gx < 0 || gx >= GRID_COLS || gy < 0 || gy >= GRID_ROWS) return null;
+      return { x: gx, y: gy };
+    }
+
+    function spawnSparks(comp, count = 18) {
+      const [t1, t2] = getCompTerminals(comp);
+      const p1 = gridToPx(t1.x, t1.y);
+      const p2 = gridToPx(t2.x, t2.y);
+      const cx = (p1.x + p2.x) / 2;
+      const cy = (p1.y + p2.y) / 2;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 140;
+        state.particles.push({
+          type: 'spark',
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.35 + Math.random() * 0.35,
+          maxLife: 0.7,
+          color: Math.random() > 0.4 ? '#fbbf24' : '#38bdf8'
+        });
+      }
+      for (let i = 0; i < 8; i++) {
+        state.particles.push({
+          type: 'smoke',
+          x: cx + (Math.random() - 0.5) * 14,
+          y: cy + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 15,
+          vy: -20 - Math.random() * 25,
+          life: 1.0 + Math.random() * 0.8,
+          maxLife: 1.8,
+          r: 6 + Math.random() * 8
+        });
+      }
+    }
+
+    function drawPCB(timeSec) {
+      const { ox, oy, step, w, h } = boardMetrics;
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Matte Dark Workbench Background
+      const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, Math.max(w, h) * 0.75);
+      bgGrad.addColorStop(0, '#0f1722');
+      bgGrad.addColorStop(1, '#070a0f');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Emerald Matte PCB Substrate
+      const margin = step * 0.65;
+      const bx = ox - margin;
+      const by = oy - margin;
+      const bw = step * (GRID_COLS - 1) + margin * 2;
+      const bh = step * (GRID_ROWS - 1) + margin * 2;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.7)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 8;
+      const pcbGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      pcbGrad.addColorStop(0, '#0c2920');
+      pcbGrad.addColorStop(0.5, '#09221a');
+      pcbGrad.addColorStop(1, '#061a14');
+      ctx.fillStyle = pcbGrad;
+      roundRect(ctx, bx, by, bw, bh, 14);
+      ctx.fill();
+      ctx.restore();
+
+      // PCB Edge Silkscreen Border
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, bx + 4, by + 4, bw - 8, bh - 8, 11);
+      ctx.stroke();
+
+      // Subtle silkscreen label
+      ctx.fillStyle = 'rgba(167, 243, 208, 0.25)';
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillText('VOLTFORGE LAB REV 2.6  //  ENIG-GOLD FR4', bx + 16, by + bh - 10);
+
+      // 3. Subtle Grid Lines & Gold ENIG Pads
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < GRID_COLS; gx++) {
+        const p = gridToPx(gx, 0);
+        ctx.beginPath();
+        ctx.moveTo(p.x, oy);
+        ctx.lineTo(p.x, oy + (GRID_ROWS - 1) * step);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < GRID_ROWS; gy++) {
+        const p = gridToPx(0, gy);
+        ctx.beginPath();
+        ctx.moveTo(ox, p.y);
+        ctx.lineTo(ox + (GRID_COLS - 1) * step, p.y);
+        ctx.stroke();
+      }
+
+      for (let gx = 0; gx < GRID_COLS; gx++) {
+        for (let gy = 0; gy < GRID_ROWS; gy++) {
+          const p = gridToPx(gx, gy);
+          const isHovered = state.hoveredPad && state.hoveredPad.x === gx && state.hoveredPad.y === gy;
+          const isWireStart = state.wireStartPad && state.wireStartPad.x === gx && state.wireStartPad.y === gy;
+
+          // Gold pad ring
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isHovered || isWireStart ? 6.5 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = isWireStart ? '#22d3ee' : (isHovered ? '#fde047' : '#b48a3e');
+          ctx.fill();
+
+          // Drill hole
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+          ctx.fillStyle = '#07130f';
+          ctx.fill();
+        }
+      }
+
+      // 4. Copper Wires & Animated Current Flow Particles
+      state.wires.forEach(w => {
+        const p1 = gridToPx(w.x1, w.y1);
+        const p2 = gridToPx(w.x2, w.y2);
+
+        // Outer copper trace
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Inner highlight
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Current flow particles
+        if (state.showCurrent && state.simRunning && w.current > 0.0005) {
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          const speed = Math.min(260, 25 + w.current * 450);
+          const spacing = 24;
+          const offset = (timeSec * speed) % spacing;
+          const dx = (p2.x - p1.x) / dist;
+          const dy = (p2.y - p1.y) / dist;
+          const alpha = Math.min(1, 0.35 + w.current * 6);
+
+          ctx.save();
+          ctx.fillStyle = `rgba(34, 211, 238, ${alpha})`;
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 8;
+          for (let d = offset; d < dist; d += spacing) {
+            ctx.beginPath();
+            ctx.arc(p1.x + dx * d, p1.y + dy * d, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      });
+
+      // Active wire preview
+      if (state.tool === 'wire' && state.wireStartPad && state.hoveredPad) {
+        const p1 = gridToPx(state.wireStartPad.x, state.wireStartPad.y);
+        const p2 = gridToPx(state.hoveredPad.x, state.hoveredPad.y);
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5. Realistic Electronic Components
+      state.components.forEach(c => drawComponent(c, timeSec));
+
+      // Ghost placement preview
+      if (state.tool.startsWith('place:') && state.hoveredPad) {
+        const type = state.tool.split(':')[1];
+        const ghost = createComp(type, state.hoveredPad.x, state.hoveredPad.y, state.rotation);
+        const [t1, t2] = getCompTerminals(ghost);
+        if (t2.x < GRID_COLS && t2.y < GRID_ROWS) {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          drawComponent(ghost, timeSec, true);
+          ctx.restore();
+        }
+      }
+
+      // 6. Thermal Vision Overlay
+      if (state.showThermal) {
+        state.components.forEach(c => {
+          if (c.power < 0.005) return;
+          const [t1, t2] = getCompTerminals(c);
+          const p1 = gridToPx(t1.x, t1.y);
+          const p2 = gridToPx(t2.x, t2.y);
+          const cx = (p1.x + p2.x) / 2;
+          const cy = (p1.y + p2.y) / 2;
+          const heat = Math.min(1, c.power / 0.6);
+          const rad = step * (0.7 + heat * 0.9);
+          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+          if (heat > 0.75) {
+            grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+            grad.addColorStop(0.3, 'rgba(239, 68, 68, 0.75)');
+            grad.addColorStop(0.7, 'rgba(245, 158, 11, 0.35)');
+            grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          } else {
+            grad.addColorStop(0, `rgba(250, 204, 21, ${0.35 + heat * 0.45})`);
+            grad.addColorStop(0.6, `rgba(16, 185, 129, ${0.25})`);
+            grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 7. Sparks & Smoke Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * 0.016;
+        pt.y += pt.vy * 0.016;
+        pt.life -= 0.016;
+        if (pt.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        const a = Math.max(0, pt.life / pt.maxLife);
+        if (pt.type === 'spark') {
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = a;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(148, 163, 184, ${a * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r * (1.4 - a * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function drawComponent(c, timeSec, isGhost = false) {
+      const [t1, t2] = getCompTerminals(c);
+      const p1 = gridToPx(t1.x, t1.y);
+      const p2 = gridToPx(t2.x, t2.y);
+      const cx = (p1.x + p2.x) / 2;
+      const cy = (p1.y + p2.y) / 2;
+      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      const len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const isSelected = !isGhost && state.selectedCompId === c.id;
+      const isHovered = !isGhost && state.hoveredCompId === c.id;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      // Selection / Hover Glow
+      if (isSelected || isHovered) {
+        ctx.strokeStyle = isSelected ? '#22d3ee' : 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = isSelected ? 2 : 1.5;
+        ctx.setLineDash([4, 3]);
+        roundRect(ctx, -len / 2 - 4, -22, len + 8, 44, 8);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Metallic Leads
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-len / 2, 0);
+      ctx.lineTo(len / 2, 0);
+      ctx.stroke();
+
+      // Soldered terminal caps
+      [-len / 2, len / 2].forEach(lx => {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(lx, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Component Body Rendering
+      if (c.type === 'resistor') {
+        const bw = len * 0.56;
+        const bh = 18;
+        ctx.fillStyle = c.burned ? '#1f2937' : '#d6b485';
+        ctx.strokeStyle = '#785a32';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // 4-band IEC color code
+        if (!c.burned) {
+          const bands = getResistorBands(c.resistance);
+          const xs = [-bw * 0.32, -bw * 0.12, bw * 0.08, bw * 0.30];
+          bands.forEach((col, idx) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(xs[idx], -bh / 2 + 1, 5, bh - 2);
+          });
+        }
+      } else if (c.type === 'source') {
+        const bw = len * 0.64;
+        const bh = 30;
+        const grad = ctx.createLinearGradient(0, -bh / 2, 0, bh / 2);
+        grad.addColorStop(0, '#334155');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Polarity markers (+ on left/t1, - on right/t2)
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+', -bw / 2 + 9, 0);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('−', bw / 2 - 9, 0);
+
+        // Digital voltage readout
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillText(c.mode === 'AC' ? `${c.voltage}V~` : `${c.voltage}V`, 0, 0);
+      } else if (c.type === 'led') {
+        const brightness = c.burned ? 0 : Math.min(1, Math.max(0, c.current / 0.022));
+        if (brightness > 0.02) {
+          const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 32 * brightness + 10);
+          glow.addColorStop(0, `rgba(255, 80, 80, ${0.9 * brightness})`);
+          glow.addColorStop(0.5, `rgba(239, 68, 68, ${0.45 * brightness})`);
+          glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, 32 * brightness + 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Translucent dome
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fillStyle = c.burned ? '#1c1917' : (brightness > 0.05 ? `rgb(${180 + 75 * brightness}, ${30 + 60 * brightness}, ${30 + 40 * brightness})` : '#7f1d1d');
+        ctx.fill();
+        ctx.strokeStyle = c.burned ? '#44403c' : '#fca5a5';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Specular highlight
+        if (!c.burned) {
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath();
+          ctx.arc(-4, -4, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (c.type === 'pot') {
+        const bw = len * 0.58;
+        const bh = 24;
+        ctx.fillStyle = c.burned ? '#1f2937' : '#0369a1';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rotary knob
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.stroke();
+
+        const knobAng = -Math.PI * 0.75 + (c.wiper / 100) * Math.PI * 1.5;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(knobAng) * 7, Math.sin(knobAng) * 7);
+        ctx.stroke();
+      } else if (c.type === 'switch') {
+        const bw = len * 0.5;
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, -bw / 2, -11, bw, 22, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Lever
+        ctx.strokeStyle = c.closed ? '#34d399' : '#f87171';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-bw * 0.28, 0);
+        ctx.lineTo(bw * 0.28, c.closed ? 0 : -11);
+        ctx.stroke();
+      } else if (c.type === 'fuse') {
+        const bw = len * 0.58;
+        // Glass cylinder
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.2)';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, -bw / 2, -9, bw, 18, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Metallic end caps
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(-bw / 2, -9, 8, 18);
+        ctx.fillRect(bw / 2 - 8, -9, 8, 18);
+
+        // Internal filament
+        if (!c.blown) {
+          ctx.strokeStyle = Math.abs(c.current) > c.rating * 0.7 ? '#fb923c' : '#e2e8f0';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-bw / 2 + 8, 0);
+          ctx.lineTo(bw / 2 - 8, 0);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-bw / 2 + 8, 0);
+          ctx.lineTo(-4, -3);
+          ctx.moveTo(4, 3);
+          ctx.lineTo(bw / 2 - 8, 0);
+          ctx.stroke();
+        }
+      } else if (c.type === 'capacitor') {
+        // Electrolytic cylinder look
+        ctx.fillStyle = '#1d4ed8';
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Aluminum top vent cross
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
+        ctx.moveTo(0, -6); ctx.lineTo(0, 6);
+        ctx.stroke();
+      } else if (c.type === 'motor') {
+        // Brushed steel motor housing
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Spinning rotor blades
+        ctx.save();
+        ctx.rotate(c.motorAngle);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 3;
+        for (let b = 0; b < 3; b++) {
+          ctx.rotate((Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(12, 0);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (c.type === 'mcu') {
+        const bw = len * 0.56;
+        ctx.fillStyle = '#1e1b4b';
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, -bw / 2, -14, bw, 28, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ddd6fe';
+        ctx.font = 'bold 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('MCU', 0, -3);
+        ctx.fillStyle = '#34d399';
+        ctx.font = '8px "JetBrains Mono", monospace';
+        ctx.fillText(`${Math.abs(c.voltageDrop).toFixed(2)}V`, 0, 7);
+      }
+
+      ctx.restore();
+
+      // Label below component (upright)
+      if (!isGhost) {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        let lbl = '';
+        if (c.type === 'resistor') lbl = formatOhms(c.resistance);
+        else if (c.type === 'pot') lbl = `${c.wiper}% (${formatOhms((c.wiper / 100) * c.maxResistance)})`;
+        else if (c.type === 'capacitor') lbl = formatFarads(c.capacitance);
+        else if (c.type === 'fuse') lbl = c.blown ? 'BLOWN' : `${(c.rating * 1000).toFixed(0)}mA`;
+        else if (c.type === 'led') lbl = c.burned ? 'BURNED' : `${(c.current * 1000).toFixed(1)}mA`;
+        if (lbl) {
+          ctx.fillText(lbl, cx, cy + (c.rot === 0 ? 24 : 28));
+        }
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // ==========================================================================
+    // 8. PHOSPHOR OSCILLOSCOPE & DMM RENDERING
+    // ==========================================================================
+    function drawOscilloscope() {
+      const rect = scopeCanvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      sctx.clearRect(0, 0, w, h);
+
+      // Graticule grid
+      sctx.strokeStyle = 'rgba(16, 185, 129, 0.18)';
+      sctx.lineWidth = 1;
+      for (let i = 1; i < 8; i++) {
+        const x = (w / 8) * i;
+        sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, h); sctx.stroke();
+      }
+      for (let j = 1; j < 4; j++) {
+        const y = (h / 4) * j;
+        sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke();
+      }
+      // Center axis
+      sctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+      sctx.beginPath(); sctx.moveTo(0, h / 2); sctx.lineTo(w, h / 2); sctx.stroke();
+
+      // Waveform trace
+      const vDiv = state.scopeVDiv; // Volts per vertical division (2 divs = half height)
+      const scaleY = (h / 4) / vDiv;
+
+      sctx.save();
+      sctx.strokeStyle = '#34d399';
+      sctx.lineWidth = 2;
+      sctx.shadowColor = '#10b981';
+      sctx.shadowBlur = 8;
+      sctx.beginPath();
+      const len = state.scopeHistory.length;
+      for (let i = 0; i < len; i++) {
+        const x = (i / (len - 1)) * w;
+        const y = h / 2 - state.scopeHistory[i] * scaleY;
+        const clampedY = Math.max(4, Math.min(h - 4, y));
+        if (i === 0) sctx.moveTo(x, clampedY);
+        else sctx.lineTo(x, clampedY);
+      }
+      sctx.stroke();
+      sctx.restore();
+    }
+
+    function updateInstruments() {
+      const target = state.components.find(c => c.id === state.hoveredCompId)
+        || state.components.find(c => c.id === state.selectedCompId)
+        || state.components.find(c => c.type === 'capacitor' || c.type === 'led' || c.type === 'mcu' || c.type === 'motor')
+        || state.components[0];
+
+      if (target) {
+        const name = I18N[state.lang].compNames[target.type] || target.type;
+        document.getElementById('dmmTarget').textContent = name;
+        document.getElementById('dmmVolt').textContent = `${Math.abs(target.voltageDrop).toFixed(2)} V`;
+        document.getElementById('dmmCurr').textContent = `${(Math.abs(target.current) * 1000).toFixed(1)} mA`;
+        document.getElementById('dmmPow').textContent = target.power >= 1 ? `${target.power.toFixed(2)} W` : `${(target.power * 1000).toFixed(1)} mW`;
+
+        let valStr = '--';
+        if (target.type === 'resistor') valStr = formatOhms(target.resistance);
+        else if (target.type === 'pot') valStr = formatOhms((target.wiper / 100) * target.maxResistance);
+        else if (target.type === 'capacitor') valStr = formatFarads(target.capacitance);
+        else if (target.type === 'source') valStr = `${target.voltage}V ${target.mode}`;
+        else if (target.type === 'fuse') valStr = `${(target.rating * 1000).toFixed(0)}mA`;
+        document.getElementById('dmmRes').textContent = valStr;
+
+        // Push to oscilloscope
+        state.scopeHistory.shift();
+        state.scopeHistory.push(target.voltageDrop);
+        document.getElementById('scopeProbeLabel').textContent = `CH1: ${target.type.toUpperCase()}`;
+        document.getElementById('scopeVpp').textContent = `V: ${target.voltageDrop.toFixed(2)}V`;
+        const hasAC = state.components.some(c => c.type === 'source' && c.mode === 'AC');
+        document.getElementById('scopeFreq').textContent = hasAC ? 'AC 12Hz' : 'DC STEADY';
+      } else {
+        document.getElementById('dmmTarget').textContent = '--';
+        document.getElementById('dmmVolt').textContent = '0.00 V';
+        document.getElementById('dmmCurr').textContent = '0.0 mA';
+        document.getElementById('dmmPow').textContent = '0.0 mW';
+        document.getElementById('dmmRes').textContent = '--';
+      }
+
+      document.getElementById('totalPowerBadge').textContent = `${state.totalPower.toFixed(2)} W`;
+
+      // Short circuit alert pill
+      const pill = document.getElementById('alertPill');
+      if (state.shortCircuit) {
+        pill.classList.remove('hidden');
+        document.getElementById('alertPillText').textContent = I18N[state.lang].toastShort;
+      } else {
+        pill.classList.add('hidden');
+      }
+
+      // Live checklist update
+      const evalRes = evaluateMission();
+      const listEl = document.getElementById('missionChecklist');
+      listEl.innerHTML = evalRes.checks.map(ch => `
+        <div class="flex items-start gap-2 p-1.5 rounded-lg ${ch.ok ? 'bg-emerald-950/50 border border-emerald-500/30 text-emerald-200' : 'bg-slate-900/70 border border-slate-800 text-slate-300'}">
+          <span class="shrink-0">${ch.ok ? '✅' : '⬜'}</span>
+          <span class="leading-snug">${ch.text}</span>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================================================
+    // 9. INTERACTION HANDLERS (CANVAS, PALETTE, INSPECTOR)
+    // ==========================================================================
+    function findComponentAt(px, py) {
+      for (let i = state.components.length - 1; i >= 0; i--) {
+        const c = state.components[i];
+        const [t1, t2] = getCompTerminals(c);
+        const p1 = gridToPx(t1.x, t1.y);
+        const p2 = gridToPx(t2.x, t2.y);
+        const cx = (p1.x + p2.x) / 2;
+        const cy = (p1.y + p2.y) / 2;
+        if (Math.hypot(px - cx, py - cy) < boardMetrics.step * 0.65) {
+          return c;
+        }
+      }
+      return null;
+    }
+
+    function findWireAt(px, py) {
+      for (let i = state.wires.length - 1; i >= 0; i--) {
+        const w = state.wires[i];
+        const p1 = gridToPx(w.x1, w.y1);
+        const p2 = gridToPx(w.x2, w.y2);
+        const d = pointToSegDist(px, py, p1.x, p1.y, p2.x, p2.y);
+        if (d < 9) return w;
+      }
+      return null;
+    }
+
+    function pointToSegDist(px, py, x1, y1, x2, y2) {
+      const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+      if (l2 === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+    }
+
+    pcbCanvas.addEventListener('mousemove', (e) => {
+      const rect = pcbCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      state.hoveredPad = pxToGrid(px, py);
+      const comp = findComponentAt(px, py);
+      state.hoveredCompId = comp ? comp.id : null;
+    });
+
+    pcbCanvas.addEventListener('click', (e) => {
+      const rect = pcbCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const pad = pxToGrid(px, py);
+      const comp = findComponentAt(px, py);
+
+      if (state.tool === 'delete') {
+        if (comp) {
+          state.components = state.components.filter(c => c.id !== comp.id);
+          if (state.selectedCompId === comp.id) state.selectedCompId = null;
+          sfx.playClick(300);
+          updateInspector();
+          return;
+        }
+        const wire = findWireAt(px, py);
+        if (wire) {
+          state.wires = state.wires.filter(w => w.id !== wire.id);
+          sfx.playClick(300);
+        }
+        return;
+      }
+
+      if (state.tool === 'wire') {
+        if (!pad) return;
+        if (!state.wireStartPad) {
+          state.wireStartPad = pad;
+          sfx.playClick(750);
+          showToast(I18N[state.lang].toastWireStart);
+        } else {
+          if (state.wireStartPad.x !== pad.x || state.wireStartPad.y !== pad.y) {
+            state.wires.push({
+              id: state.nextId++,
+              x1: state.wireStartPad.x,
+              y1: state.wireStartPad.y,
+              x2: pad.x,
+              y2: pad.y,
+              current: 0
+            });
+            sfx.playSnap();
+          }
+          state.wireStartPad = null;
+        }
+        return;
+      }
+
+      if (state.tool.startsWith('place:')) {
+        if (!pad) return;
+        const type = state.tool.split(':')[1];
+        const nc = createComp(type, pad.x, pad.y, state.rotation);
+        const [, t2] = getCompTerminals(nc);
+        if (t2.x >= GRID_COLS || t2.y >= GRID_ROWS) return;
+        state.components.push(nc);
+        state.selectedCompId = nc.id;
+        sfx.playSnap();
+        updateInspector();
+        return;
+      }
+
+      // Select tool
+      if (comp) {
+        if (comp.type === 'switch') {
+          comp.closed = !comp.closed;
+          sfx.playClick(comp.closed ? 820 : 520);
+        } else {
+          sfx.playBeep();
+        }
+        state.selectedCompId = comp.id;
+        updateInspector();
+      } else {
+        state.selectedCompId = null;
+        updateInspector();
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'r' || e.key === 'R') {
+        rotateAction();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (state.selectedCompId) {
+          state.components = state.components.filter(c => c.id !== state.selectedCompId);
+          state.selectedCompId = null;
+          sfx.playClick(300);
+          updateInspector();
+        }
+      } else if (e.key === 'Escape') {
+        state.wireStartPad = null;
+        setTool('select');
+      }
+    });
+
+    function rotateAction() {
+      if (state.selectedCompId) {
+        const c = state.components.find(x => x.id === state.selectedCompId);
+        if (c) {
+          const newRot = c.rot === 0 ? 1 : 0;
+          if ((newRot === 0 && c.x + 2 < GRID_COLS) || (newRot === 1 && c.y + 2 < GRID_ROWS)) {
+            c.rot = newRot;
+            sfx.playClick(680);
+          }
+        }
+      } else {
+        state.rotation = state.rotation === 0 ? 1 : 0;
+        sfx.playClick(680);
+      }
+    }
+
+    // ==========================================================================
+    // 10. UI BUILDERS & CONTROLS
+    // ==========================================================================
+    function setTool(toolName) {
+      state.tool = toolName;
+      state.wireStartPad = null;
+      document.querySelectorAll('.tool-btn, .comp-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.querySelector(`[data-tool="${toolName}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    function buildPalette() {
+      const container = document.getElementById('componentPalette');
+      container.innerHTML = COMP_DEFS.map(def => `
+        <button data-tool="place:${def.type}" class="comp-btn btn-lab w-full py-1.5 px-2.5 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:text-white">
+          <span class="text-sm">${def.icon}</span>
+          <span class="truncate">${I18N[state.lang].compNames[def.type]}</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.comp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.playClick(600);
+          setTool(btn.dataset.tool);
+        });
+      });
+    }
+
+    function updateInspector() {
+      const panel = document.getElementById('inspectorPanel');
+      const c = state.components.find(x => x.id === state.selectedCompId);
+      if (!c) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      document.getElementById('inspTitle').textContent = I18N[state.lang].compNames[c.type];
+      const statusEl = document.getElementById('inspStatus');
+      if (c.burned || c.blown) {
+        statusEl.textContent = c.blown ? 'BLOWN' : 'BURNED';
+        statusEl.className = 'text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300';
+      } else {
+        statusEl.textContent = 'OK';
+        statusEl.className = 'text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+      }
+
+      const ctrl = document.getElementById('inspControls');
+      ctrl.innerHTML = '';
+
+      if (c.type === 'resistor') {
+        ctrl.innerHTML = `
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span>Resistance</span><span id="valR" class="font-mono-tech text-amber-300">${formatOhms(c.resistance)}</span></div>
+            <input id="inpR" type="range" min="10" max="5000" step="10" value="${c.resistance}" class="w-full">
+            <div class="grid grid-cols-4 gap-1 mt-1.5">
+              ${[100, 330, 1000, 2700].map(v => `<button class="preset-r btn-lab py-0.5 rounded text-[10px] font-mono-tech" data-v="${v}">${v >= 1000 ? (v/1000)+'k' : v}</button>`).join('')}
+            </div>
+          </div>`;
+        ctrl.querySelector('#inpR').addEventListener('input', (e) => {
+          c.resistance = Number(e.target.value);
+          ctrl.querySelector('#valR').textContent = formatOhms(c.resistance);
+        });
+        ctrl.querySelectorAll('.preset-r').forEach(b => b.addEventListener('click', () => {
+          c.resistance = Number(b.dataset.v);
+          ctrl.querySelector('#inpR').value = c.resistance;
+          ctrl.querySelector('#valR').textContent = formatOhms(c.resistance);
+          sfx.playClick(700);
+        }));
+      } else if (c.type === 'pot') {
+        ctrl.innerHTML = `
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span>Wiper Position</span><span id="valW" class="font-mono-tech text-cyan-300">${c.wiper}%</span></div>
+            <input id="inpW" type="range" min="5" max="100" step="1" value="${c.wiper}" class="w-full">
+          </div>`;
+        ctrl.querySelector('#inpW').addEventListener('input', (e) => {
+          c.wiper = Number(e.target.value);
+          ctrl.querySelector('#valW').textContent = `${c.wiper}%`;
+        });
+      } else if (c.type === 'source') {
+        ctrl.innerHTML = `
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span>Voltage</span><span id="valV" class="font-mono-tech text-amber-300">${c.voltage} V</span></div>
+            <input id="inpV" type="range" min="1" max="24" step="0.5" value="${c.voltage}" class="w-full">
+          </div>
+          <div class="flex gap-1.5 pt-1">
+            <button id="btnDC" class="btn-lab flex-1 py-1 rounded text-[11px] ${c.mode === 'DC' ? 'active' : ''}">DC</button>
+            <button id="btnAC" class="btn-lab flex-1 py-1 rounded text-[11px] ${c.mode === 'AC' ? 'active' : ''}">AC Wave</button>
+          </div>`;
+        ctrl.querySelector('#inpV').addEventListener('input', (e) => {
+          c.voltage = Number(e.target.value);
+          ctrl.querySelector('#valV').textContent = `${c.voltage} V`;
+        });
+        ctrl.querySelector('#btnDC').addEventListener('click', () => { c.mode = 'DC'; updateInspector(); });
+        ctrl.querySelector('#btnAC').addEventListener('click', () => { c.mode = 'AC'; c.acAmp = 3; c.freq = 12; updateInspector(); });
+      } else if (c.type === 'capacitor') {
+        const uF = Math.round(c.capacitance * 1e6);
+        ctrl.innerHTML = `
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span>Capacitance</span><span id="valC" class="font-mono-tech text-cyan-300">${uF} µF</span></div>
+            <input id="inpC" type="range" min="1" max="100" step="1" value="${uF}" class="w-full">
+          </div>`;
+        ctrl.querySelector('#inpC').addEventListener('input', (e) => {
+          c.capacitance = Number(e.target.value) * 1e-6;
+          ctrl.querySelector('#valC').textContent = `${e.target.value} µF`;
+        });
+      } else if (c.type === 'switch') {
+        ctrl.innerHTML = `<button id="btnToggleSw" class="btn-lab w-full py-1.5 rounded text-xs font-semibold">${c.closed ? 'ON (Closed)' : 'OFF (Open)'}</button>`;
+        ctrl.querySelector('#btnToggleSw').addEventListener('click', () => {
+          c.closed = !c.closed;
+          sfx.playClick(c.closed ? 820 : 520);
+          updateInspector();
+        });
+      }
+
+      if (c.burned || c.blown) {
+        const repBtn = document.createElement('button');
+        repBtn.className = 'btn-primary-glow w-full py-1.5 rounded text-xs font-bold text-white mt-2';
+        repBtn.textContent = state.lang === 'id' ? 'Ganti Komponen Baru' : 'Replace Component';
+        repBtn.addEventListener('click', () => {
+          c.burned = false;
+          c.blown = false;
+          sfx.playSnap();
+          updateInspector();
+        });
+        ctrl.appendChild(repBtn);
+      }
+    }
+
+    function updateMissionUI() {
+      const sel = document.getElementById('missionSelect');
+      const dict = I18N[state.lang];
+      sel.innerHTML = dict.missions.map(m => {
+        const stars = state.progress[m.id] || 0;
+        const starTxt = stars > 0 ? ' ★'.repeat(stars) : '';
+        return `<option value="${m.id}" ${state.currentMissionId === m.id ? 'selected' : ''}>${m.title}${starTxt}</option>`;
+      }).join('') + `<option value="0" ${state.currentMissionId === 0 ? 'selected' : ''}>${dict.sandboxName}</option>`;
+
+      if (state.currentMissionId === 0) {
+        document.getElementById('missionBadge').textContent = 'SANDBOX';
+        document.getElementById('missionDesc').textContent = dict.sandboxDesc;
+        document.getElementById('missionStars').textContent = '★★★';
+      } else {
+        const m = dict.missions.find(x => x.id === state.currentMissionId);
+        document.getElementById('missionBadge').textContent = `MISI ${m.id}`;
+        document.getElementById('missionDesc').textContent = m.desc;
+        const st = state.progress[m.id] || 0;
+        document.getElementById('missionStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+      }
+    }
+
+    function applyLanguage() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('langID').className = state.lang === 'id' ? 'px-2 py-1 bg-cyan-600 text-white transition' : 'px-2 py-1 text-slate-400 hover:text-white transition';
+      document.getElementById('langEN').className = state.lang === 'en' ? 'px-2 py-1 bg-cyan-600 text-white transition' : 'px-2 py-1 text-slate-400 hover:text-white transition';
+      buildPalette();
+      updateMissionUI();
+      updateInspector();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.className = `pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl text-xs font-medium shadow-2xl transition-opacity duration-200 z-30 text-center max-w-md ${
+        type === 'error' ? 'bg-rose-950/95 border border-rose-500 text-rose-100' : 'bg-slate-900/95 border border-cyan-500/40 text-white'
+      }`;
+      box.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.style.opacity = '0'; }, 2800);
+    }
+
+    function showModal(title, bodyHTML, footerHTML) {
+      document.getElementById('modalTitle').innerHTML = title;
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+      document.getElementById('modalFooter').innerHTML = footerHTML;
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    }
+
+    function closeModal() {
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    // ==========================================================================
+    // 11. EVENT LISTENERS & MAIN LOOP
+    // ==========================================================================
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.playClick(600);
+        setTool(btn.dataset.tool);
+      });
+    });
+
+    document.getElementById('btnRotate').addEventListener('click', rotateAction);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      sfx.playClick(450);
+      loadMission(state.currentMissionId);
+    });
+
+    document.getElementById('btnRunSim').addEventListener('click', () => {
+      state.simRunning = !state.simRunning;
+      const btn = document.getElementById('btnRunSim');
+      const dot = document.getElementById('simStatusDot');
+      btn.classList.toggle('active', state.simRunning);
+      dot.className = state.simRunning ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-500';
+      btn.querySelector('span[data-i18n]').textContent = state.simRunning ? I18N[state.lang].btnSimOn : I18N[state.lang].btnSimOff;
+      sfx.playClick(state.simRunning ? 750 : 400);
+    });
+
+    document.getElementById('btnCurrentFlow').addEventListener('click', (e) => {
+      state.showCurrent = !state.showCurrent;
+      e.currentTarget.classList.toggle('active', state.showCurrent);
+      sfx.playClick(640);
+    });
+
+    document.getElementById('btnThermal').addEventListener('click', (e) => {
+      state.showThermal = !state.showThermal;
+      e.currentTarget.classList.toggle('active', state.showThermal);
+      sfx.playClick(640);
+    });
+
+    document.getElementById('btnMute').addEventListener('click', (e) => {
+      sfx.muted = !sfx.muted;
+      e.currentTarget.textContent = sfx.muted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('langID').addEventListener('click', () => {
+      state.lang = 'id';
+      localStorage.setItem('vf_lang', 'id');
+      applyLanguage();
+    });
+
+    document.getElementById('langEN').addEventListener('click', () => {
+      state.lang = 'en';
+      localStorage.setItem('vf_lang', 'en');
+      applyLanguage();
+    });
+
+    document.getElementById('missionSelect').addEventListener('change', (e) => {
+      loadMission(Number(e.target.value));
+    });
+
+    document.getElementById('btnHint').addEventListener('click', () => {
+      const dict = I18N[state.lang];
+      const m = dict.missions.find(x => x.id === state.currentMissionId);
+      const hintText = m ? m.hint : dict.sandboxDesc;
+      showModal(`💡 ${dict.btnHint}`, `<p>${hintText}</p>`, `<button onclick="closeModal()" class="btn-lab px-4 py-1.5 rounded-lg text-xs font-semibold">${dict.btnClose}</button>`);
+    });
+
+    document.getElementById('btnHelp').addEventListener('click', () => {
+      const dict = I18N[state.lang];
+      showModal(`⚡ ${dict.tutorialTitle}`, dict.tutorialBody, `<button onclick="closeModal()" class="btn-primary-glow px-4 py-1.5 rounded-lg text-xs font-bold text-white">${dict.btnStartLab}</button>`);
+    });
+
+    document.getElementById('btnVerify').addEventListener('click', () => {
+      const res = evaluateMission();
+      const dict = I18N[state.lang];
+      const listHTML = res.checks.map(c => `<div class="flex items-center gap-2">${c.ok ? '✅' : '❌'} <span>${c.text}</span></div>`).join('');
+
+      if (res.passed && state.currentMissionId > 0) {
+        sfx.playSuccess();
+        state.progress[state.currentMissionId] = Math.max(state.progress[state.currentMissionId] || 0, res.stars);
+        localStorage.setItem('vf_progress', JSON.stringify(state.progress));
+        updateMissionUI();
+
+        const nextId = state.currentMissionId < 5 ? state.currentMissionId + 1 : 0;
+        showModal(
+          `🏆 ${dict.verifyPassTitle}`,
+          `<div class="text-2xl text-amber-400 tracking-widest mb-2">${'★'.repeat(res.stars)}</div><div class="space-y-1.5">${listHTML}</div>`,
+          `<button onclick="closeModal()" class="btn-lab px-3 py-1.5 rounded-lg text-xs">${dict.btnClose}</button>
+           <button onclick="closeModal(); loadMission(${nextId});" class="btn-primary-glow px-4 py-1.5 rounded-lg text-xs font-bold text-white">${dict.btnNextMission}</button>`
+        );
+      } else {
+        sfx.playClick(320);
+        showModal(
+          `⚠️ ${dict.verifyFailTitle}`,
+          `<div class="space-y-1.5">${listHTML}</div>`,
+          `<button onclick="closeModal()" class="btn-lab px-4 py-1.5 rounded-lg text-xs font-semibold">${dict.btnClose}</button>`
+        );
+      }
+    });
+
+    document.getElementById('modalCloseX').addEventListener('click', closeModal);
+
+    // Scope sliders
+    document.getElementById('scopeVDiv').addEventListener('input', (e) => {
+      const vals = [1, 2, 5, 10, 20];
+      state.scopeVDiv = vals[Number(e.target.value) - 1];
+      document.getElementById('scopeVDivVal').textContent = `${state.scopeVDiv}.0V`;
+    });
+    document.getElementById('scopeTDiv').addEventListener('input', (e) => {
+      const vals = ['5ms', '10ms', '25ms', '50ms'];
+      state.scopeTDiv = Number(e.target.value);
+      document.getElementById('scopeTDivVal').textContent = vals[state.scopeTDiv - 1];
+    });
+
+    // Animation Loop
+    let lastTime = 0;
+    function loop(ts) {
+      const dt = Math.min(0.033, (ts - lastTime) / 1000 || 0.016);
+      lastTime = ts;
+
+      if (state.simRunning) {
+        state.simTime += dt;
+        solveCircuit(dt);
+        updateInstruments();
+      }
+      drawPCB(ts / 1000);
+      drawOscilloscope();
+      requestAnimationFrame(loop);
+    }
+
+    // Boot
+    window.addEventListener('resize', resizeCanvases);
+    window.onload = function () {
+      resizeCanvases();
+      applyLanguage();
+      loadMission(1);
+
+      if (!localStorage.getItem('vf_seen_tutorial')) {
+        localStorage.setItem('vf_seen_tutorial', '1');
+        const dict = I18N[state.lang];
+        showModal(`⚡ ${dict.tutorialTitle}`, dict.tutorialBody, `<button onclick="closeModal()" class="btn-primary-glow px-4 py-1.5 rounded-lg text-xs font-bold text-white">${dict.btnStartLab}</button>`);
+      }
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
