@@ -2,558 +2,547 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VOLTFORGE: MASTER TECHNICIAN</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VOLTFORGE 3D: Master Technician</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-chassis: #0a0e14;
-      --bg-esd: #13222c;
-      --panel-dark: #111720;
-      --border-metal: #263244;
-      --oled-amber: #fbbf24;
-      --oled-cyan: #22d3ee;
-      --oled-green: #34d399;
-      --oled-red: #f43f5e;
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #070b12; font-family: 'Inter', system-ui, sans-serif; color: #e2e8f0;
     }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    #glCanvas { display: block; width: 100%; height: 100%; cursor: default; }
 
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
+    /* Glassmorphism Tech Panels */
+    .glass-panel {
+      background: rgba(11, 17, 27, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-chassis);
-      color: #e2e8f0;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
+    .glass-dark {
+      background: rgba(8, 13, 21, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
     }
-
-    .font-mono-tech {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    }
-
-    /* Brushed dark aluminum panels */
-    .metal-panel {
-      background: linear-gradient(180deg, #161f2b 0%, #0f151e 100%);
-      border: 1px solid #253345;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.5);
-    }
-
-    .instrument-bezel {
-      background: linear-gradient(145deg, #192330, #0d131b);
-      border: 1px solid #2b3a4f;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-
-    /* OLED Instrument Screens */
-    .oled-screen {
-      background: radial-gradient(circle at 50% 35%, #0a1914 0%, #040b09 100%);
+    .lcd-display {
+      background: radial-gradient(circle at 50% 25%, #0e291e 0%, #05120c 100%);
       border: 2px solid #1e293b;
-      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), 0 0 8px rgba(34, 211, 238, 0.08);
-    }
-
-    .oled-amber {
-      color: #fbbf24;
-      text-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
-    }
-    .oled-cyan {
-      color: #22d3ee;
-      text-shadow: 0 0 8px rgba(34, 211, 238, 0.55);
-    }
-    .oled-green {
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), 0 0 10px rgba(16, 185, 129, 0.15);
       color: #34d399;
       text-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
     }
-    .oled-red {
-      color: #fb7185;
-      text-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
+
+    /* Tool Dock Buttons */
+    .tool-btn {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(100, 116, 139, 0.35);
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tool-btn:hover {
+      border-color: rgba(56, 189, 248, 0.7);
+      transform: translateY(-2px);
+    }
+    .tool-btn.active {
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transform: translateY(-3px);
+      color: #fff;
     }
 
-    /* Tactile Workshop Buttons */
-    .btn-lab {
-      background: linear-gradient(180deg, #212d3d 0%, #161f2b 100%);
-      border: 1px solid #324359;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.14s ease;
-    }
-    .btn-lab:hover:not(:disabled) {
-      background: linear-gradient(180deg, #2a394d 0%, #1d2938 100%);
-      border-color: #4b6382;
-    }
-    .btn-lab:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-    .btn-lab.active {
-      background: linear-gradient(180deg, #0e7490 0%, #155e75 100%);
-      border-color: #22d3ee;
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    }
-    .btn-lab.active-thermal {
-      background: linear-gradient(180deg, #b45309 0%, #92400e 100%);
-      border-color: #fbbf24;
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
-    }
-
-    .btn-primary-glow {
-      background: linear-gradient(180deg, #059669 0%, #047857 100%);
+    .btn-emerald {
+      background: linear-gradient(180deg, #10b981, #059669);
       border: 1px solid #34d399;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      transition: all 0.15s ease;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+      transition: all 0.16s ease;
     }
-    .btn-primary-glow:hover:not(:disabled) {
-      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+    .btn-emerald:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      border: 1px solid #fbbf24;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+      transition: all 0.16s ease;
+    }
+    .btn-amber:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    /* Circular Solder Progress Ring */
+    #solderRingWrap {
+      pointer-events: none;
+      position: fixed;
+      transform: translate(-50%, -50%);
+      z-index: 45;
+      display: none;
     }
 
-    .btn-power-on {
-      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-      border: 1px solid #6ee7b7;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
-      color: #022c22;
+    /* Thermal Vignette Overlay */
+    #thermalOverlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(circle at center, transparent 52%, rgba(30, 10, 60, 0.55) 100%);
+      border: 3px solid rgba(251, 146, 60, 0.35);
     }
-    .btn-power-off {
-      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-      border: 1px solid #475569;
-      color: #cbd5e1;
+    #thermalOverlay.active { opacity: 1; }
+
+    /* Floating 3D Tooltip */
+    #hoverTooltip {
+      pointer-events: none;
+      position: fixed;
+      z-index: 40;
+      transform: translate(-50%, -125%);
+      transition: opacity 0.1s ease;
+      opacity: 0;
     }
 
-    /* Scrollbar */
+    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #0c1118; }
-    ::-webkit-scrollbar-thumb { background: #2a394e; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3e5472; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
   </style>
 </head>
-<body class="flex flex-col h-screen w-screen overflow-hidden text-slate-200">
+<body>
+  <!-- 3D WEBGL CANVAS -->
+  <canvas id="glCanvas"></canvas>
+
+  <!-- THERMAL CAMERA OVERLAY -->
+  <div id="thermalOverlay">
+    <div class="absolute top-16 left-4 glass-panel px-3 py-1.5 rounded-lg text-xs font-mono-tech text-orange-300 flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+      <span>FLIR THERMAL IR-CAM // AUTO-RANGE</span>
+      <span id="thermalTempReadout" class="text-white font-bold ml-2">28.4°C</span>
+    </div>
+  </div>
+
+  <!-- FLOATING 3D COMPONENT TOOLTIP -->
+  <div id="hoverTooltip" class="glass-dark px-3 py-1.5 rounded-lg text-xs shadow-xl border border-cyan-400/40 whitespace-nowrap">
+    <div id="ttTitle" class="font-bold text-cyan-300">Capacitor C1</div>
+    <div id="ttSub" class="text-[11px] text-slate-300 font-mono-tech">Click to inspect</div>
+  </div>
+
+  <!-- CIRCULAR SOLDERING PROGRESS RING -->
+  <div id="solderRingWrap">
+    <svg width="72" height="72" viewBox="0 0 72 72">
+      <circle cx="36" cy="36" r="28" fill="rgba(15,23,42,0.7)" stroke="rgba(255,255,255,0.18)" stroke-width="5"></circle>
+      <circle id="solderRingArc" cx="36" cy="36" r="28" fill="none" stroke="#fb923c" stroke-width="5"
+              stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="175.9"
+              transform="rotate(-90 36 36)"></circle>
+    </svg>
+    <div id="solderRingText" class="absolute inset-0 flex items-center justify-center text-[10px] font-mono-tech font-bold text-orange-300">0%</div>
+  </div>
 
   <!-- TOP HUD BAR -->
-  <header class="metal-panel h-14 shrink-0 px-3 flex items-center justify-between gap-2 z-20">
-    <!-- Technician Profile & Rank -->
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-slate-900 border border-cyan-500/40 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
-        <!-- Custom SVG Technician Portrait -->
-        <svg viewBox="0 0 48 48" class="w-9 h-9">
-          <rect width="48" height="48" rx="10" fill="#0f172a"/>
-          <circle cx="24" cy="19" r="9" fill="#f1c27d"/>
-          <path d="M15 16c1-6 17-6 18 0-2-3-16-3-18 0z" fill="#1e293b"/>
-          <!-- Safety Glasses -->
-          <rect x="16" y="16" width="7" height="4.5" rx="1.5" fill="rgba(34,211,238,0.35)" stroke="#22d3ee" stroke-width="1.2"/>
-          <rect x="25" y="16" width="7" height="4.5" rx="1.5" fill="rgba(34,211,238,0.35)" stroke="#22d3ee" stroke-width="1.2"/>
-          <line x1="23" y1="18" x2="25" y2="18" stroke="#22d3ee" stroke-width="1.2"/>
-          <!-- Shirt + ESD Collar -->
-          <path d="M10 46c1-10 7-14 14-14s13 4 14 14" fill="#1e3a5f"/>
-          <path d="M20 32l4 5 4-5" fill="#fbbf24"/>
-        </svg>
-      </div>
-      <div class="leading-tight min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span class="font-extrabold tracking-wider text-xs sm:text-sm text-white truncate">VOLTFORGE</span>
-          <span id="hudRankBadge" class="text-[10px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">MAGANG</span>
+  <header id="topHud" class="fixed top-0 left-0 right-0 z-30 px-3 py-2 flex items-center justify-between gap-2 pointer-events-none hidden">
+    <!-- Left: Brand & Day/Cash -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-black text-sm shadow">⚡</div>
+        <div class="leading-tight">
+          <div class="text-xs font-extrabold tracking-wider text-white">VOLTFORGE 3D</div>
+          <div id="hudDayInfo" class="text-[10px] font-mono-tech text-cyan-300">HARI 1 • PELANGGAN 1/3</div>
         </div>
-        <div class="flex items-center gap-2 mt-0.5">
-          <div class="w-20 sm:w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-            <div id="hudXpBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 15%"></div>
-          </div>
-          <span id="hudXpText" class="text-[10px] font-mono-tech text-slate-400">Lv.1</span>
+      </div>
+
+      <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs font-mono-tech">
+        <div class="flex items-center gap-1.5 text-emerald-400 font-bold">
+          <span>💵</span><span id="hudCash">$250</span>
+        </div>
+        <div class="w-px h-4 bg-slate-700"></div>
+        <div class="flex items-center gap-1 text-amber-400 font-bold">
+          <span>★</span><span id="hudRep">4.8</span>
         </div>
       </div>
     </div>
 
-    <!-- Day, Queue, Cash, Rating -->
-    <div class="flex items-center gap-2 md:gap-3">
-      <div class="instrument-bezel px-2.5 py-1 rounded-lg flex items-center gap-2 text-xs">
-        <span class="text-cyan-400 font-bold" id="hudDay">Hari 1</span>
-        <span class="text-slate-600">|</span>
-        <span class="font-mono-tech text-slate-300" id="hudQueue">1/3</span>
-      </div>
-
-      <div class="instrument-bezel px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-xs">
-        <span class="text-emerald-400">💵</span>
-        <span id="hudCash" class="font-mono-tech font-bold text-emerald-300">Rp 250.000</span>
-      </div>
-
-      <div class="instrument-bezel px-2.5 py-1 rounded-lg hidden sm:flex items-center gap-1 text-xs">
-        <span class="text-amber-400">★</span>
-        <span id="hudRating" class="font-mono-tech font-bold text-amber-300">4.2</span>
-      </div>
+    <!-- Center: Camera Mode Indicator & Quick Switch -->
+    <div class="hidden md:flex items-center gap-1.5 pointer-events-auto glass-panel rounded-xl p-1">
+      <button id="btnCamShop" class="px-3 py-1 rounded-lg text-xs font-semibold transition bg-cyan-600 text-white" data-i18n="camShop">🏠 Ruang Ruko</button>
+      <button id="btnCamBench" class="px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="camBench">🔬 Meja Servis 3D</button>
     </div>
 
-    <!-- Right Controls: Upgrades, Audio, Language -->
-    <div class="flex items-center gap-1.5">
-      <button id="btnOpenUpgrades" class="btn-lab px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 flex items-center gap-1.5">
-        <span>🛠️</span><span class="hidden md:inline" data-i18n="btnUpgrades">Skill & Bengkel</span>
+    <!-- Right: Audio, Help, Language -->
+    <div class="flex items-center gap-1.5 pointer-events-auto">
+      <button id="btnShopUpgrades" class="glass-panel hover:border-amber-400/70 px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-300 flex items-center gap-1">
+        <span>🛠️</span><span class="hidden sm:inline" data-i18n="btnUpgrade">Upgrade</span>
       </button>
-
-      <button id="btnMute" class="btn-lab px-2 py-1.5 rounded-lg text-xs" title="Sound">🔊</button>
-      <button id="btnHelp" class="btn-lab px-2 py-1.5 rounded-lg text-xs font-bold text-cyan-300" title="Guide">?</button>
-
-      <div class="flex rounded-lg overflow-hidden border border-slate-700 bg-slate-900 text-[11px] font-bold">
-        <button id="langID" class="px-2 py-1 bg-cyan-600 text-white">ID</button>
-        <button id="langEN" class="px-2 py-1 text-slate-400 hover:text-white">EN</button>
+      <button id="btnMute" class="glass-panel px-2.5 py-1.5 rounded-xl text-xs" title="Mute/Unmute">🔊</button>
+      <div class="glass-panel flex rounded-xl overflow-hidden text-[11px] font-bold">
+        <button id="langID" class="px-2.5 py-1.5 bg-cyan-600 text-white transition">ID</button>
+        <button id="langEN" class="px-2.5 py-1.5 text-slate-400 hover:text-white transition">EN</button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
-  <div class="flex-1 flex overflow-hidden min-h-0">
-
-    <!-- LEFT PANEL: CUSTOMER DESK & DIAGNOSTIC TICKET -->
-    <aside class="metal-panel w-64 lg:w-72 shrink-0 flex flex-col border-r border-slate-800 p-2.5 gap-2.5 overflow-y-auto">
-      <!-- Customer Card -->
-      <div class="instrument-bezel rounded-xl p-3 flex flex-col gap-2">
-        <div class="flex items-center gap-2.5">
-          <div id="customerAvatar" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 shrink-0 overflow-hidden flex items-center justify-center"></div>
-          <div class="min-w-0">
-            <div id="customerName" class="text-sm font-bold text-white truncate">Pak Budi</div>
-            <div id="deviceName" class="text-[11px] font-semibold text-cyan-300 truncate">Amplifier Audio Hi-Fi</div>
-            <div class="flex items-center gap-2 mt-0.5 text-[10px] font-mono-tech">
-              <span class="text-emerald-400" id="ticketPayout">Rp 150.000</span>
-              <span class="text-slate-500">•</span>
-              <span class="text-amber-300" id="ticketBonus">+Bonus</span>
-            </div>
+  <!-- SHOP VIEW: CUSTOMER DIALOGUE & JOB CARD -->
+  <div id="customerCard" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-xl glass-panel rounded-2xl p-4 hidden">
+    <div class="flex items-start justify-between gap-3 mb-2">
+      <div class="flex items-center gap-2.5">
+        <div id="custAvatarBadge" class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-lg shadow-lg">👤</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="custName" class="text-sm font-bold text-white">Budi Santoso</h3>
+            <span id="custDeviceBadge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">SMARTPHONE</span>
           </div>
-        </div>
-
-        <!-- Symptom Speech Bubble -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-300 italic leading-relaxed relative">
-          "<span id="customerSymptom">Mati total setelah listrik rumah jeglek kemarin malam.</span>"
+          <div id="custRewardLine" class="text-[11px] text-emerald-400 font-mono-tech">Est. Bayaran: $120 + Tip</div>
         </div>
       </div>
+      <div id="custStatePill" class="text-[10px] font-mono-tech px-2 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700">MENUNGGU</div>
+    </div>
 
-      <!-- Diagnostic & Repair Log -->
-      <div class="instrument-bezel rounded-xl p-2.5 flex-1 flex flex-col min-h-[140px]">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300" data-i18n="diagLogTitle">Log Diagnosa & Servis</span>
-          <span id="faultProgressBadge" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">0/?</span>
-        </div>
-        <div id="diagLogList" class="space-y-1.5 text-xs flex-1 overflow-y-auto pr-0.5">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
+    <p id="custDialogue" class="text-xs sm:text-sm text-slate-200 bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 leading-relaxed mb-3">
+      "Mas teknisi, HP saya tiba-tiba mati total waktu dicas, bagian bawahnya terasa panas!"
+    </p>
 
-      <!-- Deliver Device Action -->
-      <div class="space-y-1.5">
-        <div class="flex justify-between text-[11px] px-1 text-slate-400">
-          <span data-i18n="partsSpentLabel">Biaya Komponen:</span>
-          <span id="ticketPartsCost" class="font-mono-tech text-rose-300">Rp 0</span>
-        </div>
-        <button id="btnDeliver" class="btn-primary-glow w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-2">
-          <span>📦</span>
-          <span data-i18n="btnDeliver">Serahkan ke Pelanggan</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- CENTER STAGE: HD PCB WORKBENCH + INSTRUMENTS DOCK -->
-    <main class="flex-1 flex flex-col min-w-0 bg-[#080d12] relative">
-
-      <!-- Quick Onboarding Banner (Day 1 Customer 1) -->
-      <div id="onboardingBanner" class="hidden bg-cyan-950/90 border-b border-cyan-500/40 px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-cyan-100 shrink-0">
-        <div class="flex items-center gap-2 truncate">
-          <span>💡</span>
-          <span id="onboardingText" class="truncate"></span>
-        </div>
-        <button id="btnDismissGuide" class="text-[11px] px-2 py-0.5 rounded bg-cyan-800/80 hover:bg-cyan-700 text-white shrink-0">OK</button>
-      </div>
-
-      <!-- Interactive HD PCB Canvas -->
-      <div id="canvasWrapper" class="flex-1 relative overflow-hidden">
-        <canvas id="pcbCanvas" class="block w-full h-full"></canvas>
-
-        <!-- Floating Inspection / Probe Tooltip -->
-        <div id="probeTooltip" class="pointer-events-none absolute hidden bg-slate-950/95 border border-cyan-500/50 rounded-xl px-3 py-2 text-xs shadow-2xl z-30 max-w-[230px]">
-          <div id="ttTitle" class="font-bold text-cyan-300 font-mono-tech"></div>
-          <div id="ttDesc" class="text-slate-300 mt-0.5 leading-snug"></div>
-        </div>
-
-        <!-- Floating Toast Notification -->
-        <div id="toastBox" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900/95 border border-cyan-500/40 text-xs font-semibold text-white shadow-2xl opacity-0 transition-opacity duration-200 z-30 text-center max-w-md"></div>
-
-        <!-- Thermal Mode Indicator Pill -->
-        <div id="thermalPill" class="hidden pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-amber-950/90 border border-amber-500/60 text-amber-200 text-[11px] font-mono-tech flex items-center gap-1.5 shadow-lg">
-          <span>🌡️</span><span data-i18n="thermalActive">FLIR THERMAL ACTIVE</span>
-        </div>
-      </div>
-
-      <!-- BOTTOM INSTRUMENTS DOCK (BENCH PSU + MULTIMETER + MINI SCOPE) -->
-      <div class="metal-panel h-32 shrink-0 border-t border-slate-800 px-3 py-2 grid grid-cols-12 gap-2.5 items-stretch">
-
-        <!-- 1. BENCH POWER SUPPLY (PSU) -->
-        <div class="col-span-5 instrument-bezel rounded-xl p-2 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">BENCH PSU</span>
-            <div class="flex items-center gap-2">
-              <span id="psuLedOcp" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-900 text-slate-600 border border-slate-800">OCP TRIP</span>
-              <span id="psuLedOk" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-900 text-slate-600 border border-slate-800">STABLE</span>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 mt-1">
-            <button id="btnPsuPower" class="btn-power-off h-14 w-16 rounded-lg font-mono-tech text-xs font-extrabold flex flex-col items-center justify-center shrink-0 transition">
-              <span class="text-base leading-none">⏻</span>
-              <span id="psuBtnText" class="text-[10px] mt-0.5">OFF</span>
-            </button>
-
-            <div class="oled-screen flex-1 h-14 rounded-lg px-2.5 py-1 flex items-center justify-around font-mono-tech">
-              <div class="text-center">
-                <div class="text-[9px] text-slate-500">VOLTAGE</div>
-                <div id="psuVolt" class="text-lg font-extrabold oled-amber">0.00V</div>
-              </div>
-              <div class="w-px h-8 bg-slate-800"></div>
-              <div class="text-center">
-                <div class="text-[9px] text-slate-500">CURRENT</div>
-                <div id="psuCurr" class="text-lg font-extrabold oled-cyan">0.00A</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. DIGITAL MULTIMETER (DMM) -->
-        <div class="col-span-4 instrument-bezel rounded-xl p-2 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">MULTIMETER</span>
-            <div class="flex gap-1">
-              <button data-dmm="V" class="dmm-mode-btn btn-lab active px-1.5 py-0.5 rounded text-[9px] font-mono-tech">V DC</button>
-              <button data-dmm="OHM" class="dmm-mode-btn btn-lab px-1.5 py-0.5 rounded text-[9px] font-mono-tech">Ω</button>
-              <button data-dmm="CONT" class="dmm-mode-btn btn-lab px-1.5 py-0.5 rounded text-[9px] font-mono-tech">)))</button>
-            </div>
-          </div>
-
-          <div class="oled-screen flex-1 mt-1 rounded-lg px-2.5 py-1 flex flex-col justify-center font-mono-tech">
-            <div class="flex items-baseline justify-between">
-              <span id="dmmReading" class="text-base font-extrabold oled-green">0.00 V</span>
-              <span id="dmmProbeRef" class="text-[10px] text-slate-400">--</span>
-            </div>
-            <div id="dmmHint" class="text-[10px] text-cyan-300/90 truncate mt-0.5" data-i18n="dmmIdle">Pilih Multimeter (2) & klik komponen</div>
-          </div>
-        </div>
-
-        <!-- 3. MINI OSCILLOSCOPE -->
-        <div class="col-span-3 instrument-bezel rounded-xl p-2 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">SCOPE OUT</span>
-            <span id="scopeStatus" class="text-[9px] font-mono-tech text-slate-500">NO SIGNAL</span>
-          </div>
-          <div class="oled-screen flex-1 mt-1 rounded-lg overflow-hidden relative">
-            <canvas id="scopeCanvas" class="block w-full h-full"></canvas>
-          </div>
-        </div>
-
-      </div>
-    </main>
-
-    <!-- RIGHT PANEL: WORKSHOP TOOLS & PARTS DRAWER -->
-    <aside class="metal-panel w-56 lg:w-60 shrink-0 border-l border-slate-800 p-2.5 flex flex-col gap-2.5 overflow-y-auto">
-      <!-- Tools -->
-      <div>
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1" data-i18n="toolsTitle">Alat Teknisi (1-5)</div>
-        <div class="grid grid-cols-1 gap-1.5">
-          <button data-tool="inspect" class="tool-btn btn-lab active py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-between">
-            <span class="flex items-center gap-2"><span>🔍</span><span data-i18n="toolInspect">Inspeksi Visual</span></span>
-            <span class="text-[10px] font-mono-tech text-slate-400">1</span>
-          </button>
-          <button data-tool="dmm" class="tool-btn btn-lab py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-between">
-            <span class="flex items-center gap-2"><span>📟</span><span data-i18n="toolDmm">Multimeter</span></span>
-            <span class="text-[10px] font-mono-tech text-slate-400">2</span>
-          </button>
-          <button data-tool="thermal" class="tool-btn btn-lab py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-between">
-            <span class="flex items-center gap-2"><span>🌡️</span><span data-i18n="toolThermal">Kamera Termal</span></span>
-            <span class="text-[10px] font-mono-tech text-slate-400">3</span>
-          </button>
-          <button data-tool="solder" class="tool-btn btn-lab py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-between">
-            <span class="flex items-center gap-2"><span>🔥</span><span data-i18n="toolSolder">Solder / Desolder</span></span>
-            <span class="text-[10px] font-mono-tech text-slate-400">4</span>
-          </button>
-          <button data-tool="parts" class="tool-btn btn-lab py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-between">
-            <span class="flex items-center gap-2"><span>📦</span><span data-i18n="toolParts">Laci Komponen</span></span>
-            <span class="text-[10px] font-mono-tech text-slate-400">5</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Parts Drawer -->
-      <div class="flex-1 flex flex-col min-h-0">
-        <div class="flex items-center justify-between mb-1.5 px-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400" data-i18n="partsDrawerTitle">Stok Komponen</span>
-          <span id="discountBadge" class="hidden text-[9px] font-mono-tech text-emerald-400">-15%</span>
-        </div>
-        <div id="partsDrawerList" class="space-y-1.5 overflow-y-auto pr-0.5 flex-1">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </aside>
-
+    <div class="flex items-center justify-end gap-2">
+      <button id="btnStartRepair" class="btn-emerald px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+        <span>🔧</span><span data-i18n="btnAcceptRepair">Terima & Mulai Servis</span>
+      </button>
+    </div>
   </div>
 
-  <!-- MODAL OVERLAY (END OF DAY / UPGRADES / DELIVERY RESULT / GUIDE) -->
-  <div id="modalOverlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="metal-panel rounded-2xl max-w-lg w-full p-5 border border-slate-700 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h2 id="modalTitle" class="text-base sm:text-lg font-bold text-white flex items-center gap-2"></h2>
+  <!-- WORKBENCH VIEW: LEFT DMM & PSU READOUT + ORBIT SLIDER -->
+  <div id="benchSidePanel" class="fixed top-16 right-3 z-30 w-56 sm:w-64 flex flex-col gap-2 hidden">
+    <!-- Bench PSU & Board Status -->
+    <div class="glass-panel rounded-xl p-2.5">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300" data-i18n="psuTitle">Bench PSU & Status PCB</span>
+        <span id="psuStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+      </div>
+      <div class="lcd-display rounded-lg p-2 font-mono-tech grid grid-cols-2 gap-1.5 text-center">
+        <div>
+          <div class="text-[9px] text-emerald-500/80">VOLTAGE</div>
+          <div id="psuVolt" class="text-sm font-bold">0.00 V</div>
+        </div>
+        <div>
+          <div class="text-[9px] text-emerald-500/80">CURRENT</div>
+          <div id="psuCurr" class="text-sm font-bold">0.00 A</div>
+        </div>
+      </div>
+      <div class="mt-2 flex gap-1.5">
+        <button id="btnTestPSU" class="btn-amber flex-1 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 flex items-center justify-center gap-1">
+          <span>⚡</span><span data-i18n="btnTestPSU">Uji Daya (Space)</span>
+        </button>
+        <button id="btnDeliver" class="btn-emerald px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white" data-i18n="btnDeliver">Serahkan</button>
+      </div>
+    </div>
+
+    <!-- Digital Multimeter Floating LCD (shown when Tool 2 is active) -->
+    <div id="dmmPanel" class="glass-panel rounded-xl p-2.5 hidden">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">📟 DIGITAL MULTIMETER</span>
+        <span id="dmmModeBadge" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">AUTO Ω/V</span>
+      </div>
+      <div class="lcd-display rounded-lg p-2 font-mono-tech space-y-1">
+        <div class="flex justify-between text-xs">
+          <span class="text-emerald-500/80">RESIST:</span>
+          <span id="dmmOhms" class="font-bold">-- Ω</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-emerald-500/80">VOLT:</span>
+          <span id="dmmVolts" class="font-bold">0.00 V</span>
+        </div>
+        <div id="dmmDiag" class="text-[10px] text-cyan-300 pt-1 border-t border-emerald-900/60 truncate">Sentuh komponen pada PCB</div>
+      </div>
+    </div>
+
+    <!-- Guided Tutorial / Fault Checklist -->
+    <div class="glass-panel rounded-xl p-2.5">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300" data-i18n="diagNotes">Catatan Teknisi</span>
+        <span id="faultProgressBadge" class="text-[10px] font-mono-tech text-amber-300">? / ?</span>
+      </div>
+      <div id="benchHintText" class="text-[11px] text-slate-300 leading-snug">
+        Gunakan Inspeksi (1), Multimeter (2), atau Termal FLIR (3) untuk menemukan komponen rusak.
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKBENCH VIEW: BOTTOM 5-TOOL DOCK & SPARE PARTS DRAWER -->
+  <div id="benchToolDock" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 w-[96%] max-w-2xl hidden">
+    <!-- Spare Parts Drawer (shown when Tool 5 is active) -->
+    <div id="partsDrawer" class="glass-panel rounded-xl px-2.5 py-2 flex items-center gap-1.5 overflow-x-auto max-w-full hidden">
+      <span class="text-[10px] font-bold text-slate-400 uppercase px-1 shrink-0" data-i18n="selectPart">Pilih Part:</span>
+      <button data-part="capacitor" class="part-btn tool-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🔋 Cap ($8)</button>
+      <button data-part="mosfet" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🔲 MOSFET ($14)</button>
+      <button data-part="ic" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🖥️ IC Chip ($18)</button>
+      <button data-part="resistor" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">⚡ Resistor ($4)</button>
+      <button data-part="fuse" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🧨 Fuse ($5)</button>
+      <button data-part="inductor" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🌀 Inductor ($10)</button>
+    </div>
+
+    <!-- 5 Main Tools -->
+    <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1.5 shadow-2xl">
+      <button data-tool="1" class="dock-btn tool-btn active px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+        <span class="text-base leading-none mb-1">🔍</span>
+        <span class="text-[10px] font-bold" data-i18n="tool1">1. Inspeksi</span>
+      </button>
+      <button data-tool="2" class="dock-btn tool-btn px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+        <span class="text-base leading-none mb-1">📟</span>
+        <span class="text-[10px] font-bold" data-i18n="tool2">2. Multimeter</span>
+      </button>
+      <button data-tool="3" class="dock-btn tool-btn px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+        <span class="text-base leading-none mb-1">🌡️</span>
+        <span class="text-[10px] font-bold" data-i18n="tool3">3. Termal</span>
+      </button>
+      <button data-tool="4" class="dock-btn tool-btn px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+        <span class="text-base leading-none mb-1">🔥</span>
+        <span class="text-[10px] font-bold" data-i18n="tool4">4. Solder</span>
+      </button>
+      <button data-tool="5" class="dock-btn tool-btn px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+        <span class="text-base leading-none mb-1">🧰</span>
+        <span class="text-[10px] font-bold" data-i18n="tool5">5. Spare Part</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl glass-dark border border-cyan-400/50 text-xs font-semibold text-white shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 text-center max-w-md"></div>
+
+  <!-- START SCREEN OVERLAY (FLOATING OVER LIVE 3D RUKO) -->
+  <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-slate-950/60">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center border border-cyan-400/30 shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-mono-tech font-bold mb-4">
+        <span>⚡ 3D ELECTRONICS REPAIR SIMULATOR</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+        VOLTFORGE <span class="text-cyan-400">3D</span>
+      </h1>
+      <p class="text-sm text-amber-300 font-semibold mb-4" data-i18n="startSubtitle">Master Technician — Bengkel Servis Ruko HD</p>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6" data-i18n="startDesc">
+        Jadilah Master Teknisi di ruko servis elektronik Anda sendiri! Terima pelanggan setiap hari, diagnosa PCB 3D dengan Multimeter & Kamera Termal FLIR, solder komponen rusak, dan bangun reputasi bengkel terbaik.
+      </p>
+
+      <div class="grid grid-cols-3 gap-2 mb-6 text-[11px] text-slate-300">
+        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+          <div class="text-lg mb-0.5">🔍📟🌡️</div>
+          <div data-i18n="feat1">Diagnosa Realistis</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+          <div class="text-lg mb-0.5">🔥🧰⚡</div>
+          <div data-i18n="feat2">Solder & Uji PSU</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+          <div class="text-lg mb-0.5">🏪⭐🛠️</div>
+          <div data-i18n="feat3">Upgrade Ruko 3D</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btnPlayGame" class="btn-emerald w-full sm:w-auto px-8 py-3 rounded-2xl text-sm font-extrabold text-white tracking-wide shadow-xl">
+          ▶ <span data-i18n="btnPlay">MULAI SERVIS</span>
+        </button>
+        <div class="flex rounded-xl overflow-hidden border border-slate-700 bg-slate-900 text-xs font-bold">
+          <button id="startLangID" class="px-3 py-2.5 bg-cyan-600 text-white">🇮🇩 ID</button>
+          <button id="startLangEN" class="px-3 py-2.5 text-slate-400 hover:text-white">🇬🇧 EN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL OVERLAY (DELIVERY RESULT / END OF DAY / UPGRADES) -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-xl w-full p-5 border border-slate-700 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <h2 id="modalTitle" class="text-lg font-extrabold text-white"></h2>
         <button id="modalCloseX" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
       </div>
-      <div id="modalBody" class="text-sm text-slate-300 space-y-3 leading-relaxed"></div>
-      <div id="modalFooter" class="mt-5 flex justify-end gap-2"></div>
+      <div id="modalBody" class="text-xs sm:text-sm text-slate-300 space-y-3 overflow-y-auto pr-1 flex-1"></div>
+      <div id="modalFooter" class="mt-4 pt-3 border-t border-slate-800 flex justify-end gap-2 shrink-0"></div>
     </div>
   </div>
 
   <script>
     /**
      * ============================================================================
-     * VOLTFORGE: MASTER TECHNICIAN (HD ELECTRONICS REPAIR WORKSHOP SIMULATOR)
-     * Single-File High-DPI Canvas + Procedural Audio + Bilingual (ID | EN)
+     * VOLTFORGE 3D: MASTER TECHNICIAN
+     * Single-File HD 3D Electronics Repair Shop Simulator (Three.js + Web Audio)
      * ============================================================================
      */
 
     // ==========================================================================
-    // 1. INTERNATIONALIZATION (ID | EN)
+    // 1. BILINGUAL DICTIONARY (ID | EN)
     // ==========================================================================
     const I18N = {
       id: {
-        ranks: ['MAGANG', 'TEKNISI', 'AHLI PCB', 'MASTER ELEKTRO'],
-        dayLabel: 'Hari',
-        btnUpgrades: 'Skill & Bengkel',
-        diagLogTitle: 'Log Diagnosa & Servis',
-        partsSpentLabel: 'Biaya Komponen:',
-        btnDeliver: 'Serahkan ke Pelanggan',
-        thermalActive: 'KAMERA TERMAL FLIR AKTIF',
-        dmmIdle: 'Pilih Multimeter (2) & klik komponen',
-        toolsTitle: 'Alat Teknisi (1-5)',
-        toolInspect: 'Inspeksi Visual',
-        toolDmm: 'Multimeter',
-        toolThermal: 'Kamera Termal',
-        toolSolder: 'Solder / Desolder',
-        toolParts: 'Laci Komponen',
-        partsDrawerTitle: 'Stok Komponen',
-        onboarding: 'Alur Servis: 1) Cek komponen dgn Inspeksi/Multimeter/Termal → 2) Tahan klik dgn Solder untuk cabut/reflow → 3) Pasang part baru dari Laci → 4) Nyalakan Bench PSU (Space) & Serahkan!',
-        guideTitle: 'Panduan Teknisi VOLTFORGE',
-        guideBody: `
-          <p>Selamat datang di bengkel servis elektronik Anda! Setiap hari pelanggan datang membawa perangkat rusak dengan gejala nyata.</p>
-          <ol class="list-decimal pl-5 space-y-1.5 text-slate-300">
-            <li><strong>Diagnosa (1, 2, 3):</strong> Gunakan <em>Inspeksi Visual</em> untuk melihat kerusakan fisik, <em>Multimeter</em> untuk ukur Ohm/Volt/Kontinuitas, atau nyalakan <strong>Bench PSU</strong> + <em>Kamera Termal</em> untuk melacak komponen korslet (panas menyala!).</li>
-            <li><strong>Solder & Desolder (4):</strong> <strong>Klik & tahan</strong> pada komponen rusak untuk mencabutnya. Untuk <em>Solderan Retak (Cold Solder)</em> atau <em>Jalur Putus (Burnt Trace)</em>, cukup tahan solder untuk memperbaikinya langsung!</li>
-            <li><strong>Pasang Pengganti (5):</strong> Pilih komponen pengganti yang sesuai spesifikasi di <em>Laci Komponen</em>, lalu klik pad kosong di PCB.</li>
-            <li><strong>Uji & Serahkan:</strong> Nyalakan <strong>Bench PSU</strong>. Jika lampu <em>STABLE</em> menyala hijau & gelombang Osiloskop bersih, klik <strong>Serahkan ke Pelanggan</strong>!</li>
-          </ol>
-        `,
-        btnClose: 'Tutup',
-        btnNextCustomer: 'Pelanggan Berikutnya →',
-        btnStartNextDay: 'Mulai Hari Berikutnya →',
-        upgradesTitle: 'Upgrade Skill & Peralatan Bengkel',
-        skills: {
-          diagnostic: { name: 'Keahlian Diagnosa', desc: 'Multimeter otomatis menandai toleransi & menampilkan spesifikasi part pengganti.' },
-          soldering: { name: 'Presisi Micro-Solder', desc: 'Proses solder/desolder jauh lebih cepat + tambahan tip kerapian pelanggan.' },
-          thermal: { name: 'Kamera Termal FLIR Pro', desc: 'Resolusi termal lebih tajam dengan pembacaan suhu °C akurat pada IC.' },
-          workshop: { name: 'Reputasi & Bengkel', desc: 'Diskon grosir komponen (-10%/Lv) & meningkatkan bayaran jasa servis.' }
+        startSubtitle: "Master Technician — Bengkel Servis Ruko HD",
+        startDesc: "Jadilah Master Teknisi di ruko servis elektronik Anda sendiri! Terima pelanggan setiap hari, diagnosa PCB 3D dengan Multimeter & Kamera Termal FLIR, solder komponen rusak, dan bangun reputasi bengkel terbaik.",
+        feat1: "Diagnosa Realistis",
+        feat2: "Solder & Uji PSU",
+        feat3: "Upgrade Ruko 3D",
+        btnPlay: "MULAI SERVIS",
+        camShop: "🏠 Ruang Ruko",
+        camBench: "🔬 Meja Servis 3D",
+        btnUpgrade: "Upgrade",
+        btnAcceptRepair: "Terima & Mulai Servis",
+        psuTitle: "Bench PSU & Status PCB",
+        btnTestPSU: "Uji Daya (Space)",
+        btnDeliver: "Serahkan",
+        diagNotes: "Catatan Teknisi",
+        selectPart: "Pilih Part:",
+        tool1: "1. Inspeksi",
+        tool2: "2. Multimeter",
+        tool3: "3. Termal",
+        tool4: "4. Solder",
+        tool5: "5. Spare Part",
+        dayLabel: "HARI",
+        custLabel: "PELANGGAN",
+        estPay: "Est. Bayaran",
+        waiting: "MENUNGGU",
+        repairing: "DISERVIS",
+        fixed: "SELESAI",
+        hintStart: "Langkah 1: Gunakan Inspeksi (1), Multimeter (2), atau Termal FLIR (3) untuk mencari komponen rusak. Tahan klik dengan Solder (4) untuk melepas/reflow, lalu pasang part baru (5) & Uji Daya (Space)!",
+        partNames: {
+          capacitor: "Kapasitor Elektrolit",
+          mosfet: "Power MOSFET",
+          ic: "IC Microchip",
+          resistor: "Resistor Daya",
+          fuse: "Sekering Keramik",
+          inductor: "Induktor Tembaga"
         },
-        eodTitle: 'Laporan Harian Bengkel',
-        deliverSuccessTitle: 'Servis Berhasil! Pelanggan Puas',
-        deliverFailTitle: 'Perangkat Belum Normal!',
-        deliverFailHint: 'Pelanggan menguji perangkat dan masih bermasalah. Pastikan semua kerusakan diperbaiki dan uji dengan Bench PSU hingga STABLE!',
-        toastDesoldered: 'Komponen dicabut! Pilih pengganti dari Laci Komponen (5).',
-        toastReflowed: 'Solderan dingin berhasil di-reflow dengan mulus!',
-        toastTraceFixed: 'Jalur tembaga putus berhasil disambung dengan kabel jumper!',
-        toastInstalled: 'Komponen baru terpasang!',
-        toastWrongPart: 'Spesifikasi komponen salah! Cabut dengan Solder lalu pasang yang sesuai.',
-        toastNoCash: 'Uang kas tidak cukup!',
-        toastOcp: 'OCP TRIP! Terdeteksi hubung singkat (short circuit) — cek dengan Kamera Termal (3)!',
-        logEmpty: 'Belum ada diagnosa. Gunakan Inspeksi (1), Multimeter (2), atau Termal (3).',
-        faultNames: {
-          BLOWN_FUSE: 'Sekering Putus (Open)',
-          SHORTED_CAP: 'Kapasitor Korslet (Short)',
-          BULGED_CAP: 'Kapasitor Kembung / Bocor',
-          BURNT_RESISTOR: 'Resistor Gosong (Open)',
-          SHORTED_DIODE: 'Dioda Korslet (0.01Ω)',
-          BLOWN_MOSFET: 'MOSFET Power Jebol',
-          DEAD_IC: 'IC Driver/Kontrol Mati',
-          COLD_SOLDER: 'Solderan Retak (Cold Joint)',
-          BURNT_TRACE: 'Jalur PCB Tembaga Putus'
+        faultDesc: {
+          ok: "Kondisi fisik normal & baik.",
+          short: "KORSLET (SHORT)! Terdeteksi panas berlebih & resistansi 0Ω.",
+          burnt: "TERBAKAR! Terlihat bekas gosong & bau hangus.",
+          bulging: "MENGGEMBUNG! Kapasitor bocor/kembung, wajib diganti.",
+          cold_solder: "SOLDERAN RETAK! Cukup tahan klik dengan Solder (4) untuk Reflow.",
+          blown: "PUTUS (OPEN)! Tidak ada kontinuitas arus, wajib diganti."
         },
-        resetSave: 'Reset Progres'
+        devices: [
+          { id: 'phone', name: 'Mainboard Smartphone', color: 0x0b3b5c, v: 5.0, iNorm: 0.45, reward: 95,
+            symptom: '"Mas, HP saya mati total pas dicas, bagian bawahnya terasa panas sekali!"' },
+          { id: 'laptop', name: 'Motherboard Laptop Gaming', color: 0x161b22, v: 19.0, iNorm: 1.85, reward: 165,
+            symptom: '"Laptop gaming saya tiba-tiba mati saat main game berat, lampu charger ikut padam."' },
+          { id: 'tv', name: 'Power Supply TV LED 50"', color: 0x0f4c2e, v: 12.0, iNorm: 1.20, reward: 130,
+            symptom: '"TV LED di rumah cuma kedip-kedip lampu standby, layarnya tidak mau menyala."' },
+          { id: 'amp', name: 'Amplifier Audio Hi-Fi', color: 0x14532d, v: 24.0, iNorm: 1.50, reward: 145,
+            symptom: '"Suara amplifier saya kresek-kresek lalu mati, sempat keluar sedikit asap."' },
+          { id: 'drone', name: 'Flight Controller Drone', color: 0x1e1b2e, v: 11.1, iNorm: 0.85, reward: 140,
+            symptom: '"Habis mendarat keras, drone tidak mau arming dan ESC-nya tidak merespons."' },
+          { id: 'gpu', name: 'PCB Kartu Grafis GPU', color: 0x111827, v: 12.0, iNorm: 2.10, reward: 210,
+            symptom: '"PC saya tidak mau tampil gambar, kipas GPU cuma berputar sebentar lalu berhenti."' },
+          { id: 'ac', name: 'Modul Smart Inverter AC', color: 0x0d4a42, v: 15.0, iNorm: 0.95, reward: 155,
+            symptom: '"AC inverter di kantor muncul kode error E5 setelah listrik sempat jeglek."' }
+        ],
+        toastReflowed: "✅ Solderan berhasil di-Reflow dengan rapi!",
+        toastRemoved: "🔥 Komponen rusak dilepas! Gunakan Spare Part (5) untuk memasang pengganti.",
+        toastInstalled: "🧰 Komponen baru terpasang & tersolder sempurna!",
+        toastWrongPart: "⚠️ Jenis komponen tidak cocok dengan pad ini!",
+        toastNoCash: "⚠️ Uang tidak cukup untuk membeli komponen ini!",
+        toastPsuPass: "⚡ UJI DAYA SUKSES! Tegangan & arus normal, LED indikator hijau menyala!",
+        toastPsuFail: "💥 PERINGATAN! Masih ada kerusakan/korslet pada PCB!",
+        reviewPerfect: "Luar biasa! Cepat, rapi, dan alat kembali normal seperti baru!",
+        reviewGood: "Bagus sekali, alat sudah menyala normal. Terima kasih Mas Teknisi!",
+        reviewBad: "Waduh, alatnya masih belum normal nih... semoga lain kali lebih teliti.",
+        deliveryTitle: "Laporan Servis Pelanggan",
+        btnNextCust: "Pelanggan Berikutnya →",
+        btnEndDay: "Tutup Ruko & Rekap Harian →",
+        daySummaryTitle: "Rekap Harian Ruko VOLTFORGE",
+        btnNextDay: "Buka Ruko Hari Berikutnya ☀",
+        upgradeTitle: "Upgrade Skill & Bengkel Ruko",
+        btnClose: "Tutup"
       },
       en: {
-        ranks: ['APPRENTICE', 'TECHNICIAN', 'PCB SPECIALIST', 'MASTER ENGINEER'],
-        dayLabel: 'Day',
-        btnUpgrades: 'Skills & Shop',
-        diagLogTitle: 'Diagnostic & Repair Log',
-        partsSpentLabel: 'Parts Cost:',
-        btnDeliver: 'Deliver to Customer',
-        thermalActive: 'FLIR THERMAL CAMERA ACTIVE',
-        dmmIdle: 'Select Multimeter (2) & click a part',
-        toolsTitle: 'Technician Tools (1-5)',
-        toolInspect: 'Visual Inspect',
-        toolDmm: 'Multimeter',
-        toolThermal: 'Thermal Camera',
-        toolSolder: 'Solder / Desolder',
-        toolParts: 'Parts Drawer',
-        partsDrawerTitle: 'Spare Parts Stock',
-        onboarding: 'Workflow: 1) Diagnose with Inspect/Multimeter/Thermal → 2) Click & hold Solder to remove/reflow → 3) Install matching part → 4) Turn ON Bench PSU (Space) & Deliver!',
-        guideTitle: 'VOLTFORGE Technician Guide',
-        guideBody: `
-          <p>Welcome to your electronics repair workshop! Every day customers arrive with broken devices and real-world symptoms.</p>
-          <ol class="list-decimal pl-5 space-y-1.5 text-slate-300">
-            <li><strong>Diagnose (1, 2, 3):</strong> Use <em>Visual Inspect</em> for physical damage, <em>Multimeter</em> for Ohms/Volts/Continuity, or power ON the <strong>Bench PSU</strong> + <em>Thermal Camera</em> to spot glowing hot shorted parts!</li>
-            <li><strong>Solder & Desolder (4):</strong> <strong>Click & hold</strong> a broken part to desolder it. For <em>Cold Solder Joints</em> or <em>Burnt Traces</em>, simply hold the soldering iron to repair them directly!</li>
-            <li><strong>Install Replacement (5):</strong> Pick the matching replacement from the <em>Parts Drawer</em> and click the empty pads.</li>
-            <li><strong>Test & Deliver:</strong> Power ON the <strong>Bench PSU</strong>. When <em>STABLE</em> lights green & Oscilloscope is clean, click <strong>Deliver to Customer</strong>!</li>
-          </ol>
-        `,
-        btnClose: 'Close',
-        btnNextCustomer: 'Next Customer →',
-        btnStartNextDay: 'Start Next Day →',
-        upgradesTitle: 'Technician Skills & Workshop Upgrades',
-        skills: {
-          diagnostic: { name: 'Diagnostic Mastery', desc: 'Multimeter auto-flags tolerances & reveals exact replacement part specs.' },
-          soldering: { name: 'Micro-Soldering Precision', desc: 'Faster desoldering/reflow speed + extra craftsmanship tips from customers.' },
-          thermal: { name: 'FLIR Thermal Pro', desc: 'Sharper thermal imaging with exact °C readouts even on subtle IC leaks.' },
-          workshop: { name: 'Workshop & Reputation', desc: 'Wholesale parts discount (-10%/Lv) & higher service payouts.' }
+        startSubtitle: "Master Technician — 3D Shophouse Repair Simulator",
+        startDesc: "Run your own 3D electronics repair shophouse! Welcome daily customers, diagnose 3D PCBs with a Digital Multimeter & FLIR Thermal Camera, solder faulty parts, and grow your reputation.",
+        feat1: "Realistic Diagnostics",
+        feat2: "3D Soldering & PSU",
+        feat3: "Ruko Shop Upgrades",
+        btnPlay: "START SHIFT",
+        camShop: "🏠 Shop Counter",
+        camBench: "🔬 3D Workbench",
+        btnUpgrade: "Upgrades",
+        btnAcceptRepair: "Accept & Start Repair",
+        psuTitle: "Bench PSU & PCB Status",
+        btnTestPSU: "Power Test (Space)",
+        btnDeliver: "Deliver",
+        diagNotes: "Technician Notes",
+        selectPart: "Select Part:",
+        tool1: "1. Inspect",
+        tool2: "2. Multimeter",
+        tool3: "3. Thermal",
+        tool4: "4. Solder",
+        tool5: "5. Spare Parts",
+        dayLabel: "DAY",
+        custLabel: "CUSTOMER",
+        estPay: "Est. Payout",
+        waiting: "WAITING",
+        repairing: "REPAIRING",
+        fixed: "READY",
+        hintStart: "Step 1: Use Inspect (1), Multimeter (2), or FLIR Thermal (3) to locate faulty parts. Hold click with Solder (4) to desolder/reflow, install new parts (5), and run Power Test (Space)!",
+        partNames: {
+          capacitor: "Electrolytic Capacitor",
+          mosfet: "Power MOSFET",
+          ic: "IC Microchip",
+          resistor: "Power Resistor",
+          fuse: "Ceramic Fuse",
+          inductor: "Copper Inductor"
         },
-        eodTitle: 'End-of-Day Workshop Summary',
-        deliverSuccessTitle: 'Repair Successful! Happy Customer',
-        deliverFailTitle: 'Device Still Faulty!',
-        deliverFailHint: 'The customer tested the device and it still has issues. Make sure all faults are fixed and verify STABLE output on the Bench PSU!',
-        toastDesoldered: 'Component desoldered! Pick a replacement from the Parts Drawer (5).',
-        toastReflowed: 'Cold solder joint reflowed cleanly!',
-        toastTraceFixed: 'Burnt copper trace bridged with jumper wire!',
-        toastInstalled: 'Replacement component soldered in!',
-        toastWrongPart: 'Wrong component spec! Desolder it and install the matching part.',
-        toastNoCash: 'Insufficient workshop funds!',
-        toastOcp: 'OCP TRIP! Short circuit detected — inspect with Thermal Camera (3)!',
-        logEmpty: 'No diagnostics yet. Use Visual Inspect (1), Multimeter (2), or Thermal (3).',
-        faultNames: {
-          BLOWN_FUSE: 'Blown Glass Fuse (Open)',
-          SHORTED_CAP: 'Shorted Capacitor',
-          BULGED_CAP: 'Bulged / Leaking Capacitor',
-          BURNT_RESISTOR: 'Burnt Resistor (Open)',
-          SHORTED_DIODE: 'Shorted Diode (0.01Ω)',
-          BLOWN_MOSFET: 'Blown Power MOSFET',
-          DEAD_IC: 'Dead Driver/Control IC',
-          COLD_SOLDER: 'Cold Solder Joint',
-          BURNT_TRACE: 'Burnt Copper Trace'
+        faultDesc: {
+          ok: "Physical condition looks clean & healthy.",
+          short: "DEAD SHORT! Overheating hotspot & ~0Ω resistance.",
+          burnt: "BURNT! Visible scorch marks on package.",
+          bulging: "BULGING TOP! Leaking electrolytic cap, must replace.",
+          cold_solder: "CRACKED JOINT! Hold Solder (4) to Reflow.",
+          blown: "OPEN CIRCUIT! Blown fuse/path, must replace."
         },
-        resetSave: 'Reset Save'
+        devices: [
+          { id: 'phone', name: 'Smartphone Mainboard', color: 0x0b3b5c, v: 5.0, iNorm: 0.45, reward: 95,
+            symptom: '"Hey tech, my phone died while charging and the bottom got super hot!"' },
+          { id: 'laptop', name: 'Gaming Laptop Motherboard', color: 0x161b22, v: 19.0, iNorm: 1.85, reward: 165,
+            symptom: '"My gaming laptop shut off mid-match and now the charger light goes out."' },
+          { id: 'tv', name: '50" LED TV Power Supply', color: 0x0f4c2e, v: 12.0, iNorm: 1.20, reward: 130,
+            symptom: '"Our living room TV only blinks the standby LED and refuses to power on."' },
+          { id: 'amp', name: 'Hi-Fi Audio Amplifier', color: 0x14532d, v: 24.0, iNorm: 1.50, reward: 145,
+            symptom: '"The amplifier crackled loudly, smelled slightly burnt, and lost all output."' },
+          { id: 'drone', name: 'Drone Flight Controller', color: 0x1e1b2e, v: 11.1, iNorm: 0.85, reward: 140,
+            symptom: '"After a hard landing, my drone refuses to arm and the ESC won\'t chime."' },
+          { id: 'gpu', name: 'GPU Graphics Card PCB', color: 0x111827, v: 12.0, iNorm: 2.10, reward: 210,
+            symptom: '"No display output on my PC—the GPU fans spin for a second then stop."' },
+          { id: 'ac', name: 'Smart Inverter AC Board', color: 0x0d4a42, v: 15.0, iNorm: 0.95, reward: 155,
+            symptom: '"Our office inverter AC threw an E5 board fault right after a power surge."' }
+        ],
+        toastReflowed: "✅ Cold solder joint cleanly reflowed!",
+        toastRemoved: "🔥 Faulty component desoldered! Use Spare Parts (5) to install a new one.",
+        toastInstalled: "🧰 Brand-new component installed & soldered!",
+        toastWrongPart: "⚠️ Component type does not match this footprint!",
+        toastNoCash: "⚠️ Not enough cash to buy this spare part!",
+        toastPsuPass: "⚡ POWER TEST PASSED! Stable voltage & current, green status LED ON!",
+        toastPsuFail: "💥 WARNING! Fault/short still present on the PCB!",
+        reviewPerfect: "Incredible work! Fast, clean, and works like brand new!",
+        reviewGood: "Great repair, everything powers on smoothly. Thank you!",
+        reviewBad: "Hmm, it still doesn't work properly... I expected better.",
+        deliveryTitle: "Customer Service Report",
+        btnNextCust: "Next Customer →",
+        btnEndDay: "Close Shop & Daily Summary →",
+        daySummaryTitle: "VOLTFORGE Daily Shift Summary",
+        btnNextDay: "Open Shop Next Morning ☀",
+        upgradeTitle: "Technician Skills & Ruko Upgrades",
+        btnClose: "Close"
       }
     };
 
+    const PART_COSTS = { capacitor: 8, mosfet: 14, ic: 18, resistor: 4, fuse: 5, inductor: 10 };
+    const CUSTOMER_NAMES = [
+      "Budi Santoso", "Siti Rahma", "Andi Pratama", "Maya Putri",
+      "Rizky Hidayat", "Dewi Lestari", "Kevin Wijaya", "Nadia Kusuma",
+      "Alex Rivera", "Elena Chen", "Marcus Vance"
+    ];
+
     // ==========================================================================
-    // 2. WEB AUDIO API PROCEDURAL SOUND ENGINE
+    // 2. WEB AUDIO API SYNTHESIZER
     // ==========================================================================
     class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.muted = false;
-      }
+      constructor() { this.ctx = null; this.muted = false; }
       init() {
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -561,1478 +550,1237 @@
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       }
-      playClick(freq = 680) {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const t = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, t);
-        osc.frequency.exponentialRampToValueAtTime(160, t + 0.04);
-        g.gain.setValueAtTime(0.14, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-        osc.connect(g); g.connect(this.ctx.destination);
-        osc.start(t); osc.stop(t + 0.05);
+      playDoorChime() {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        [659.25, 523.25].forEach((f, i) => {
+          const now = this.ctx.currentTime + i * 0.16;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.46);
+        });
       }
-      playBeep(freq = 2200, dur = 0.09) {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const t = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, t);
-        g.gain.setValueAtTime(0.08, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        osc.connect(g); g.connect(this.ctx.destination);
-        osc.start(t); osc.stop(t + dur + 0.01);
+      playClick(pitch = 680) {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(pitch, now);
+        o.frequency.exponentialRampToValueAtTime(220, now + 0.04);
+        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.05);
+      }
+      playBeep(freq = 2400, dur = 0.14) {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + dur + 0.01);
       }
       playSizzle() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const t = this.ctx.currentTime;
-        const len = Math.floor(this.ctx.sampleRate * 0.12);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-        const filt = this.ctx.createBiquadFilter();
-        filt.type = 'highpass';
-        filt.frequency.setValueAtTime(2800, t);
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.08, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-        src.connect(filt); filt.connect(g); g.connect(this.ctx.destination);
-        src.start(t);
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.12, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.4;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 2600;
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        src.connect(flt); flt.connect(g); g.connect(this.ctx.destination); src.start(now);
       }
-      playSpark() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const t = this.ctx.currentTime;
-        const len = Math.floor(this.ctx.sampleRate * 0.25);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.4));
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-        const filt = this.ctx.createBiquadFilter();
-        filt.type = 'bandpass';
-        filt.frequency.setValueAtTime(1400, t);
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.24, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-        src.connect(filt); filt.connect(g); g.connect(this.ctx.destination);
-        src.start(t);
-        // OCP alarm beep
-        this.playBeep(950, 0.18);
-      }
-      playDoorbell() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        [659.25, 523.25].forEach((f, i) => {
-          const t = this.ctx.currentTime + i * 0.16;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, t);
-          g.gain.setValueAtTime(0.11, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.38);
+      playSuccess() {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const now = this.ctx.currentTime + i * 0.08;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.13, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.36);
         });
       }
-      playCash() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        [880, 1174.66, 1567.98].forEach((f, i) => {
-          const t = this.ctx.currentTime + i * 0.08;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, t);
-          g.gain.setValueAtTime(0.13, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.32);
-        });
+      playBuzz() {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(140, now);
+        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.3);
       }
     }
     const sfx = new SoundEngine();
 
     // ==========================================================================
-    // 3. SPARE PARTS CATALOG & 7 AUTHENTIC ELECTRONIC DEVICES
+    // 3. GAME STATE
     // ==========================================================================
-    const PARTS_CATALOG = [
-      { id: 'fuse_2a', name: 'Glass Fuse 2A', cost: 8000, icon: '🧨', type: 'fuse' },
-      { id: 'res_220', name: 'Resistor 220Ω', cost: 5000, icon: '⚡', type: 'resistor' },
-      { id: 'res_1k', name: 'Resistor 1kΩ', cost: 5000, icon: '⚡', type: 'resistor' },
-      { id: 'cap_470', name: 'Elco Cap 470µF', cost: 12000, icon: '🔋', type: 'cap' },
-      { id: 'cap_1000', name: 'Elco Cap 1000µF', cost: 15000, icon: '🔋', type: 'cap' },
-      { id: 'diode_4007', name: 'Diode 1N4007', cost: 7000, icon: '▶|', type: 'diode' },
-      { id: 'mosfet_540', name: 'MOSFET IRF540', cost: 22000, icon: '🔲', type: 'mosfet' },
-      { id: 'reg_7805', name: 'Regulator LM7805', cost: 18000, icon: '🔲', type: 'mosfet' },
-      { id: 'ic_5532', name: 'Op-Amp / IC DIP8', cost: 25000, icon: '🖥️', type: 'ic' }
-    ];
-
-    const DEVICES = [
-      {
-        id: 'amp_hifi',
-        name: { id: 'Amplifier Audio Hi-Fi Retro', en: 'Retro Hi-Fi Audio Amplifier' },
-        pcbTheme: { bg1: '#0e3625', bg2: '#072116', border: 'rgba(52,211,153,0.35)' },
-        nominalV: 12.0, nominalA: 0.85, waveType: 'audio', payoutBase: 140000,
-        traces: [
-          [[0.12,0.28],[0.30,0.28],[0.50,0.28],[0.72,0.28],[0.86,0.28]],
-          [[0.30,0.28],[0.30,0.68],[0.52,0.68],[0.72,0.68]],
-          [[0.12,0.72],[0.30,0.72],[0.86,0.72]]
-        ],
-        components: [
-          { ref: 'F1', type: 'fuse', partId: 'fuse_2a', x: 0.21, y: 0.28, spec: '2A 250V', ohms: 0.2, v: 12.0, faults: ['BLOWN_FUSE'] },
-          { ref: 'D1', type: 'diode', partId: 'diode_4007', x: 0.40, y: 0.28, spec: '1N4007', ohms: 520, v: 11.3, faults: ['SHORTED_DIODE'] },
-          { ref: 'C1', type: 'cap', partId: 'cap_1000', x: 0.30, y: 0.50, spec: '1000µF 25V', ohms: 4800, v: 11.3, faults: ['BULGED_CAP', 'SHORTED_CAP'] },
-          { ref: 'R1', type: 'resistor', partId: 'res_220', x: 0.61, y: 0.28, spec: '220Ω 1W', ohms: 220, v: 11.3, faults: ['BURNT_RESISTOR'] },
-          { ref: 'U1', type: 'ic', partId: 'ic_5532', x: 0.62, y: 0.58, spec: 'NE5532 Audio', ohms: 1850, v: 10.8, faults: ['DEAD_IC'] },
-          { ref: 'J1', type: 'joint', partId: null, x: 0.14, y: 0.72, spec: 'GND Input', ohms: 0.1, v: 0.0, faults: ['COLD_SOLDER'] },
-          { ref: 'LED1', type: 'led', partId: null, x: 0.85, y: 0.45, spec: 'Power LED', ohms: 650, v: 2.1, faults: [] }
-        ]
-      },
-      {
-        id: 'psu_gaming',
-        name: { id: 'Adaptor Power Supply Gaming', en: 'Gaming PSU Power Adapter' },
-        pcbTheme: { bg1: '#1a202c', bg2: '#0d1117', border: 'rgba(148,163,184,0.3)' },
-        nominalV: 19.5, nominalA: 1.45, waveType: 'dc', payoutBase: 175000,
-        traces: [
-          [[0.12,0.30],[0.32,0.30],[0.55,0.30],[0.84,0.30]],
-          [[0.32,0.30],[0.32,0.70],[0.68,0.70],[0.84,0.70]],
-          [[0.55,0.30],[0.55,0.70]]
-        ],
-        components: [
-          { ref: 'F1', type: 'fuse', partId: 'fuse_2a', x: 0.22, y: 0.30, spec: '2A Fast', ohms: 0.2, v: 19.5, faults: ['BLOWN_FUSE'] },
-          { ref: 'D1', type: 'diode', partId: 'diode_4007', x: 0.43, y: 0.30, spec: '1N4007', ohms: 540, v: 18.8, faults: ['SHORTED_DIODE'] },
-          { ref: 'Q1', type: 'mosfet', partId: 'mosfet_540', x: 0.68, y: 0.32, spec: 'IRF540N', ohms: 1200, v: 18.5, faults: ['BLOWN_MOSFET'] },
-          { ref: 'C1', type: 'cap', partId: 'cap_1000', x: 0.32, y: 0.52, spec: '1000µF 35V', ohms: 5200, v: 18.8, faults: ['SHORTED_CAP', 'BULGED_CAP'] },
-          { ref: 'R1', type: 'resistor', partId: 'res_1k', x: 0.55, y: 0.54, spec: '1kΩ Bleeder', ohms: 1000, v: 18.5, faults: ['BURNT_RESISTOR'] },
-          { ref: 'T1', type: 'trace', partId: null, x: 0.45, y: 0.70, spec: '19V Rail', ohms: 0.1, v: 19.5, faults: ['BURNT_TRACE'] },
-          { ref: 'LED1', type: 'led', partId: null, x: 0.85, y: 0.50, spec: 'PWR GOOD', ohms: 650, v: 2.1, faults: [] }
-        ]
-      },
-      {
-        id: 'led_lamp',
-        name: { id: 'Driver Lampu Meja LED Pintar', en: 'Smart LED Desk Lamp Driver' },
-        pcbTheme: { bg1: '#0f294a', bg2: '#08182e', border: 'rgba(56,189,248,0.35)' },
-        nominalV: 12.0, nominalA: 0.55, waveType: 'pwm', payoutBase: 125000,
-        traces: [
-          [[0.14,0.32],[0.38,0.32],[0.64,0.32],[0.86,0.32]],
-          [[0.14,0.68],[0.86,0.68]],
-          [[0.38,0.32],[0.38,0.68]]
-        ],
-        components: [
-          { ref: 'F1', type: 'fuse', partId: 'fuse_2a', x: 0.24, y: 0.32, spec: '2A Fuse', ohms: 0.2, v: 12.0, faults: ['BLOWN_FUSE'] },
-          { ref: 'R1', type: 'resistor', partId: 'res_220', x: 0.50, y: 0.32, spec: '220Ω Limit', ohms: 220, v: 11.5, faults: ['BURNT_RESISTOR'] },
-          { ref: 'C1', type: 'cap', partId: 'cap_470', x: 0.38, y: 0.50, spec: '470µF 16V', ohms: 3900, v: 11.8, faults: ['BULGED_CAP'] },
-          { ref: 'U1', type: 'ic', partId: 'ic_5532', x: 0.66, y: 0.50, spec: 'PWM Driver', ohms: 2100, v: 11.2, faults: ['DEAD_IC'] },
-          { ref: 'J1', type: 'joint', partId: null, x: 0.26, y: 0.68, spec: 'DC Jack Pin', ohms: 0.1, v: 0.0, faults: ['COLD_SOLDER'] },
-          { ref: 'T1', type: 'trace', partId: null, x: 0.56, y: 0.68, spec: 'LED- Trace', ohms: 0.1, v: 0.0, faults: ['BURNT_TRACE'] },
-          { ref: 'LED1', type: 'led', partId: null, x: 0.85, y: 0.48, spec: 'LED Array', ohms: 650, v: 3.1, faults: [] }
-        ]
-      },
-      {
-        id: 'retro_console',
-        name: { id: 'Mainboard Konsol Game Klasik', en: 'Classic Game Console Board' },
-        pcbTheme: { bg1: '#0a3d2e', bg2: '#05241b', border: 'rgba(16,185,129,0.4)' },
-        nominalV: 9.0, nominalA: 0.65, waveType: 'pwm', payoutBase: 190000,
-        traces: [
-          [[0.12,0.26],[0.36,0.26],[0.66,0.26],[0.86,0.26]],
-          [[0.36,0.26],[0.36,0.72],[0.66,0.72]],
-          [[0.12,0.72],[0.86,0.72]]
-        ],
-        components: [
-          { ref: 'F1', type: 'fuse', partId: 'fuse_2a', x: 0.22, y: 0.26, spec: '2A PicoFuse', ohms: 0.2, v: 9.0, faults: ['BLOWN_FUSE'] },
-          { ref: 'Q1', type: 'mosfet', partId: 'reg_7805', x: 0.48, y: 0.28, spec: 'LM7805 5V', ohms: 980, v: 5.0, faults: ['BLOWN_MOSFET'] },
-          { ref: 'C1', type: 'cap', partId: 'cap_470', x: 0.36, y: 0.50, spec: '470µF Decoupl', ohms: 4100, v: 5.0, faults: ['SHORTED_CAP', 'BULGED_CAP'] },
-          { ref: 'U1', type: 'ic', partId: 'ic_5532', x: 0.68, y: 0.48, spec: 'Logic MCU', ohms: 2400, v: 5.0, faults: ['DEAD_IC'] },
-          { ref: 'J1', type: 'joint', partId: null, x: 0.16, y: 0.72, spec: 'Power Jack', ohms: 0.1, v: 0.0, faults: ['COLD_SOLDER'] },
-          { ref: 'LED1', type: 'led', partId: null, x: 0.85, y: 0.45, spec: '5V Ready', ohms: 650, v: 2.0, faults: [] }
-        ]
-      },
-      {
-        id: 'espresso_ctrl',
-        name: { id: 'Modul Kontrol Mesin Espresso', en: 'Espresso Machine Control Board' },
-        pcbTheme: { bg1: '#4a121b', bg2: '#29090e', border: 'rgba(244,63,94,0.35)' },
-        nominalV: 12.0, nominalA: 1.15, waveType: 'dc', payoutBase: 210000,
-        traces: [
-          [[0.12,0.28],[0.40,0.28],[0.72,0.28],[0.86,0.28]],
-          [[0.40,0.28],[0.40,0.70],[0.72,0.70]],
-          [[0.12,0.70],[0.86,0.70]]
-        ],
-        components: [
-          { ref: 'F1', type: 'fuse', partId: 'fuse_2a', x: 0.24, y: 0.28, spec: '2A Surge', ohms: 0.2, v: 12.0, faults: ['BLOWN_FUSE'] },
-          { ref: 'Q1', type: 'mosfet', partId: 'mosfet_540', x: 0.56, y: 0.30, spec: 'IRF540 Pump', ohms: 1150, v: 11.8, faults: ['BLOWN_MOSFET'] },
-          { ref: 'C1', type: 'cap', partId: 'cap_1000', x: 0.40, y: 0.50, spec: '1000µF 25V', ohms: 4900, v: 12.0, faults: ['BULGED_CAP', 'SHORTED_CAP'] },
-          { ref: 'U1', type: 'ic', partId: 'ic_5532', x: 0.72, y: 0.50, spec: 'Temp Ctrl IC', ohms: 1950, v: 5.0, faults: ['DEAD_IC'] },
-          { ref: 'T1', type: 'trace', partId: null, x: 0.28, y: 0.70, spec: 'Heater Bus', ohms: 0.1, v: 0.0, faults: ['BURNT_TRACE'] },
-          { ref: 'LED1', type: 'led', partId: null, x: 0.86, y: 0.48, spec: 'Boiler OK', ohms: 650, v: 2.1, faults: [] }
-        ]
-      },
-      {
-        id: 'guitar_pedal',
-        name: { id: 'Pedal Efek Gitar Overdrive', en: 'Overdrive Guitar Effect Pedal' },
-        pcbTheme: { bg1: '#152b54', bg2: '#0b1833', border: 'rgba(96,165,250,0.4)' },
-        nominalV: 9.0, nominalA: 0.18, waveType: 'audio', payoutBase: 160000,
-        traces: [
-          [[0.14,0.30],[0.36,0.30],[0.62,0.30],[0.84,0.30]],
-          [[0.36,0.30],[0.36,0.68],[0.62,0.68]],
-          [[0.14,0.68],[0.84,0.68]]
-        ],
-        components: [
-          { ref: 'D1', type: 'diode', partId: 'diode_4007', x: 0.24, y: 0.30, spec: '1N4007 Prot', ohms: 530, v: 8.4, faults: ['SHORTED_DIODE'] },
-          { ref: 'R1', type: 'resistor', partId: 'res_1k', x: 0.48, y: 0.30, spec: '1kΩ Bias', ohms: 1000, v: 4.5, faults: ['BURNT_RESISTOR'] },
-          { ref: 'C1', type: 'cap', partId: 'cap_470', x: 0.36, y: 0.50, spec: '470µF Filter', ohms: 4400, v: 8.4, faults: ['BULGED_CAP'] },
-          { ref: 'U1', type: 'ic', partId: 'ic_5532', x: 0.64, y: 0.50, spec: 'NE5532 Gain', ohms: 2200, v: 8.4, faults: ['DEAD_IC'] },
-          { ref: 'J1', type: 'joint', partId: null, x: 0.22, y: 0.68, spec: 'Input Jack', ohms: 0.1, v: 0.0, faults: ['COLD_SOLDER'] },
-          { ref: 'LED1', type: 'led', partId: null, x: 0.84, y: 0.48, spec: 'FX Active', ohms: 650, v: 2.0, faults: [] }
-        ]
-      },
-      {
-        id: 'drone_esc',
-        name: { id: 'ESC Power Board Drone Balap', en: 'Racing Drone ESC Power Board' },
-        pcbTheme: { bg1: '#181c24', bg2: '#0b0d12', border: 'rgba(251,191,36,0.35)' },
-        nominalV: 14.8, nominalA: 1.80, waveType: 'pwm', payoutBase: 240000,
-        traces: [
-          [[0.12,0.28],[0.38,0.28],[0.68,0.28],[0.86,0.28]],
-          [[0.38,0.28],[0.38,0.70],[0.68,0.70]],
-          [[0.12,0.70],[0.86,0.70]]
-        ],
-        components: [
-          { ref: 'D1', type: 'diode', partId: 'diode_4007', x: 0.24, y: 0.28, spec: 'TVS / 1N4007', ohms: 550, v: 14.8, faults: ['SHORTED_DIODE'] },
-          { ref: 'Q1', type: 'mosfet', partId: 'mosfet_540', x: 0.52, y: 0.28, spec: 'IRF540 ESC', ohms: 1100, v: 14.5, faults: ['BLOWN_MOSFET'] },
-          { ref: 'C1', type: 'cap', partId: 'cap_1000', x: 0.38, y: 0.50, spec: '1000µF Bulk', ohms: 5000, v: 14.8, faults: ['SHORTED_CAP', 'BULGED_CAP'] },
-          { ref: 'Q2', type: 'mosfet', partId: 'reg_7805', x: 0.70, y: 0.50, spec: 'LM7805 BEC', ohms: 960, v: 5.0, faults: ['BLOWN_MOSFET'] },
-          { ref: 'T1', type: 'trace', partId: null, x: 0.50, y: 0.70, spec: 'LiPo Main Bus', ohms: 0.1, v: 0.0, faults: ['BURNT_TRACE'] },
-          { ref: 'LED1', type: 'led', partId: null, x: 0.86, y: 0.48, spec: 'ESC Armed', ohms: 650, v: 2.1, faults: [] }
-        ]
-      }
-    ];
-
-    const CUSTOMERS_POOL = [
-      { name: 'Pak Budi Santoso', hair: '#1e293b', shirt: '#0f766e', skin: '#e0ac69' },
-      { name: 'Ibu Sari Wulandari', hair: '#451a03', shirt: '#7e22ce', skin: '#f1c27d' },
-      { name: 'Mas Dimas Pratama', hair: '#0f172a', shirt: '#1d4ed8', skin: '#c68642' },
-      { name: 'Mbak Rina Kusuma', hair: '#3b0764', shirt: '#be123c', skin: '#f1c27d' },
-      { name: 'Ko Hendra Wijaya', hair: '#334155', shirt: '#b45309', skin: '#ffdbac' },
-      { name: 'Mas Bagas Audio', hair: '#1c1917', shirt: '#047857', skin: '#e0ac69' },
-      { name: 'Kak Nadia FPV', hair: '#7c2d12', shirt: '#0369a1', skin: '#f1c27d' }
-    ];
-
-    const SYMPTOMS = {
-      BLOWN_FUSE: {
-        id: 'Mati total setelah listrik rumah sempat jeglek kemarin malam.',
-        en: 'Completely dead after a sudden power surge at home last night.'
-      },
-      SHORTED_CAP: {
-        id: 'Begitu dicolok langsung bau gosong dan adaptor proteksi mati!',
-        en: 'Smells burnt immediately on power-up and trips the power protection!'
-      },
-      BULGED_CAP: {
-        id: 'Kadang hidup tapi suara mendengung keras lalu mati sendiri.',
-        en: 'Turns on intermittently with a loud hum, then shuts off randomly.'
-      },
-      BURNT_RESISTOR: {
-        id: 'Sempat keluar asap tipis dari dalam casing, sekarang tidak mau menyala.',
-        en: 'Saw a wisp of smoke from inside the case, now it refuses to power on.'
-      },
-      SHORTED_DIODE: {
-        id: 'Adaptornya jadi sangat panas saat dicolokkan ke alat ini.',
-        en: 'The power adapter gets extremely hot as soon as I plug this in.'
-      },
-      BLOWN_MOSFET: {
-        id: 'Tiba-tiba mati saat dipakai beban berat, bagian dalamnya sempat panas.',
-        en: 'Suddenly died under heavy load; the inside felt very hot.'
-      },
-      DEAD_IC: {
-        id: 'Lampu indikator redup/mati dan tidak ada sinyal output sama sekali.',
-        en: 'Indicator is dead and there is zero output signal on the board.'
-      },
-      COLD_SOLDER: {
-        id: 'Harus digoyang-goyang kabel powernya baru mau nyala sebentar.',
-        en: 'I have to wiggle the power connector just to get it to blink on.'
-      },
-      BURNT_TRACE: {
-        id: 'Habis kena lonjakan listrik, jalur di papan sepertinya ada yang putus.',
-        en: 'After a voltage spike, it completely lost power to the main circuit.'
-      }
-    };
-
-    // ==========================================================================
-    // 4. GAME STATE & PERSISTENCE
-    // ==========================================================================
-    const DEFAULT_SAVE = {
-      lang: 'id',
+    const game = {
+      lang: localStorage.getItem('vf3d_lang') || 'id',
+      started: false,
       day: 1,
-      cash: 250000,
-      xp: 0,
-      level: 1,
-      rating: 4.3,
-      skills: { diagnostic: 1, soldering: 1, thermal: 1, workshop: 1 },
-      seenGuide: false
-    };
-
-    let save = Object.assign({}, DEFAULT_SAVE, JSON.parse(localStorage.getItem('vf_tech_save') || '{}'));
-    if (!save.skills) save.skills = { diagnostic: 1, soldering: 1, thermal: 1, workshop: 1 };
-
-    const state = {
-      customersPerDay: 3,
-      customerIdx: 0,
-      dayStats: { served: 0, perfect: 0, revenue: 0, partsCost: 0, xpGained: 0 },
-      currentTicket: null,
-      tool: 'inspect', // 'inspect', 'dmm', 'thermal', 'solder', 'parts'
-      dmmMode: 'V', // 'V', 'OHM', 'CONT'
-      selectedPartId: 'fuse_2a',
-      psuOn: false,
+      custIndex: 0,
+      custPerDay: 3,
+      cash: 250,
+      rep: 4.8,
+      dayEarned: 0,
+      dayFixed: 0,
+      camMode: 'intro', // 'intro', 'shop', 'bench'
+      activeTool: 1, // 1..5
+      selectedPart: 'capacitor',
+      thermalActive: false,
+      psuPowered: false,
+      psuPassed: false,
+      // Upgrades
+      upgrades: {
+        solderSpeed: 1,
+        tipBonus: 1,
+        partDiscount: 1,
+        shopLights: 1
+      },
+      // Current Job
+      job: null,
       hoveredComp: null,
-      solderTarget: null,
-      solderProgress: 0,
-      particles: [],
-      simTime: 0,
-      scopePhase: 0,
-      boardHealth: { hasShort: false, hasOpen: false, isHealthy: false, vOut: 0, aOut: 0 }
+      soldering: { active: false, comp: null, progress: 0 },
+      benchOrbitYaw: 0,
+      benchOrbitPitch: 0
     };
 
-    function persistSave() {
-      localStorage.setItem('vf_tech_save', JSON.stringify(save));
-    }
+    // ==========================================================================
+    // 4. THREE.JS SCENE, RENDERER & PROCEDURAL TEXTURES
+    // ==========================================================================
+    const canvas = document.getElementById('glCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
 
-    function formatMoney(idr) {
-      if (save.lang === 'en') {
-        const usd = Math.round(idr / 1000);
-        return `$${usd.toLocaleString('en-US')}`;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c1322);
+    scene.fog = new THREE.FogExp2(0x0c1322, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.05, 60);
+    camera.position.set(2.8, 2.35, 3.6);
+    const camTarget = new THREE.Vector3(0, 1.25, -0.3);
+    const desiredCamPos = new THREE.Vector3(2.8, 2.35, 3.6);
+    const desiredCamLook = new THREE.Vector3(0, 1.25, -0.3);
+
+    // Procedural Textures Helper
+    function makeTileTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#cbd5e1'; g.fillRect(0, 0, 512, 512);
+      g.strokeStyle = '#94a3b8'; g.lineWidth = 4;
+      for (let i = 0; i <= 512; i += 128) {
+        g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+        g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
       }
-      return `Rp ${Math.round(idr).toLocaleString('id-ID')}`;
+      // Subtle ceramic speckle
+      g.fillStyle = 'rgba(255,255,255,0.18)';
+      for (let i = 0; i < 600; i++) g.fillRect(Math.random()*512, Math.random()*512, 3, 3);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 6);
+      return tex;
     }
 
-    function getPartCost(baseCost) {
-      const disc = (save.skills.workshop - 1) * 0.10;
-      return Math.round(baseCost * (1 - disc));
+    function makeEsdMatTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 320;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0f4c5c'; g.fillRect(0, 0, 512, 320);
+      g.strokeStyle = 'rgba(56, 189, 248, 0.28)'; g.lineWidth = 1.5;
+      for (let x = 24; x < 512; x += 24) { g.beginPath(); g.moveTo(x, 12); g.lineTo(x, 308); g.stroke(); }
+      for (let y = 24; y < 320; y += 24) { g.beginPath(); g.moveTo(12, y); g.lineTo(500, y); g.stroke(); }
+      g.strokeStyle = '#38bdf8'; g.lineWidth = 4; g.strokeRect(10, 10, 492, 300);
+      g.fillStyle = 'rgba(224, 242, 254, 0.55)'; g.font = 'bold 16px monospace';
+      g.fillText('VOLTFORGE ESD SAFE WORKSTATION // 10^6 OHM', 24, 294);
+      return new THREE.CanvasTexture(c);
     }
 
-    // ==========================================================================
-    // 5. PROCEDURAL TICKET & FAULT GENERATOR
-    // ==========================================================================
-    function generateCustomerTicket() {
-      state.psuOn = false;
-      state.solderTarget = null;
-      state.solderProgress = 0;
-      state.particles = [];
+    function makeSignTexture(text, sub, bg, fg) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = bg; g.fillRect(0, 0, 512, 128);
+      g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(8, 8, 496, 112);
+      g.fillStyle = fg; g.font = 'bold 42px Inter, sans-serif'; g.textAlign = 'center';
+      g.fillText(text, 256, 66);
+      g.fillStyle = '#e2e8f0'; g.font = 'bold 18px monospace';
+      g.fillText(sub, 256, 100);
+      return new THREE.CanvasTexture(c);
+    }
 
-      const devIdx = (save.day * 3 + state.customerIdx + Math.floor(Math.random() * DEVICES.length)) % DEVICES.length;
-      const devTemplate = DEVICES[devIdx];
-      const cust = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
-
-      // Clone components
-      const comps = devTemplate.components.map((c, idx) => ({
-        ...c,
-        id: idx + 1,
-        fault: null,
-        discovered: false,
-        removed: false,
-        installedPartId: c.partId,
-        repaired: false,
-        temp: 26
-      }));
-
-      // Determine number of faults based on Day (Day 1: 1 fault, Day 2-3: 1-2 faults, Day 4+: 2-3 faults)
-      const faultable = comps.filter(c => c.faults && c.faults.length > 0);
-      const maxFaults = save.day === 1 ? 1 : (save.day <= 3 ? 2 : Math.min(3, faultable.length));
-      const numFaults = save.day === 1 ? 1 : Math.min(faultable.length, 1 + Math.floor(Math.random() * maxFaults));
-
-      // Shuffle faultable and pick
-      const shuffled = [...faultable].sort(() => Math.random() - 0.5);
-      const chosen = shuffled.slice(0, numFaults);
-      chosen.forEach(c => {
-        c.fault = c.faults[Math.floor(Math.random() * c.faults.length)];
-      });
-
-      const primaryFault = chosen[0].fault;
-      const workshopMult = 1 + (save.skills.workshop - 1) * 0.18;
-      const payout = Math.round((devTemplate.payoutBase + (numFaults - 1) * 45000) * workshopMult);
-      const bonus = Math.round(payout * 0.25);
-
-      state.currentTicket = {
-        customer: cust,
-        device: devTemplate,
-        components: comps,
-        primaryFault,
-        payout,
-        bonus,
-        partsCost: 0,
-        wastedParts: 0,
-        totalFaults: numFaults
-      };
-
-      evaluateBoardState();
-      updateTicketUI();
-      updatePsuUI();
-      sfx.playDoorbell();
-
-      // Show onboarding banner on Day 1 Customer 1
-      const ob = document.getElementById('onboardingBanner');
-      if (save.day === 1 && state.customerIdx === 0 && !save.seenGuide) {
-        ob.classList.remove('hidden');
-        document.getElementById('onboardingText').textContent = I18N[save.lang].onboarding;
-      } else {
-        ob.classList.add('hidden');
+    function makePcbTexture(hexColor) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+      const g = c.getContext('2d');
+      const col = '#' + hexColor.toString(16).padStart(6, '0');
+      g.fillStyle = col; g.fillRect(0, 0, 512, 384);
+      // Copper traces
+      g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 3;
+      for (let i = 0; i < 28; i++) {
+        const x1 = Math.floor(Math.random()*16)*32;
+        const y1 = Math.floor(Math.random()*12)*32;
+        g.beginPath(); g.moveTo(x1, y1);
+        g.lineTo(x1 + (Math.random()>0.5?64:-64), y1);
+        g.lineTo(x1 + (Math.random()>0.5?64:-64), y1 + (Math.random()>0.5?64:-64));
+        g.stroke();
       }
+      // Gold mounting holes
+      [[24,24],[488,24],[24,360],[488,360]].forEach(([x,y]) => {
+        g.fillStyle = '#eab308'; g.beginPath(); g.arc(x,y,10,0,Math.PI*2); g.fill();
+        g.fillStyle = '#090d16'; g.beginPath(); g.arc(x,y,5,0,Math.PI*2); g.fill();
+      });
+      g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; g.strokeRect(10, 10, 492, 364);
+      g.fillStyle = 'rgba(255,255,255,0.45)'; g.font = 'bold 12px monospace';
+      g.fillText('REV 4.2 HD-PCB // LEAD-FREE ROHS', 44, 366);
+      return new THREE.CanvasTexture(c);
     }
 
-    // ==========================================================================
-    // 6. CIRCUIT & FAULT PHYSICS EVALUATION
-    // ==========================================================================
-    function evaluateBoardState() {
-      const tk = state.currentTicket;
-      if (!tk) return;
+    // Dynamic Oscilloscope Canvas Texture
+    const scopeCanvas = document.createElement('canvas');
+    scopeCanvas.width = 256; scopeCanvas.height = 160;
+    const scopeCtx = scopeCanvas.getContext('2d');
+    const scopeTex = new THREE.CanvasTexture(scopeCanvas);
 
-      let hasShort = false;
-      let hasOpen = false;
-      let hasWrongPart = false;
-      let hasDeadIC = false;
-
-      tk.components.forEach(c => {
-        if (c.removed) {
-          hasOpen = true;
-          return;
-        }
-        if (c.partId && c.installedPartId !== c.partId) {
-          hasWrongPart = true;
-        }
-        if (c.fault) {
-          if (c.fault === 'SHORTED_CAP' || c.fault === 'SHORTED_DIODE' || c.fault === 'BLOWN_MOSFET') {
-            hasShort = true;
-          } else if (c.fault === 'BLOWN_FUSE' || c.fault === 'BURNT_RESISTOR' || c.fault === 'BURNT_TRACE' || c.fault === 'COLD_SOLDER') {
-            hasOpen = true;
-          } else if (c.fault === 'DEAD_IC' || c.fault === 'BULGED_CAP') {
-            hasDeadIC = true;
-          }
-        }
-      });
-
-      const isHealthy = !hasShort && !hasOpen && !hasWrongPart && !hasDeadIC;
-      let vOut = 0;
-      let aOut = 0;
-
-      if (state.psuOn) {
-        if (hasShort) {
-          vOut = 0.42; // Voltage collapses under OCP
-          aOut = 5.00; // Over-current protection limit
-        } else if (hasOpen) {
-          vOut = tk.device.nominalV;
-          aOut = 0.01;
-        } else if (hasDeadIC || hasWrongPart) {
-          vOut = tk.device.nominalV;
-          aOut = tk.device.nominalA * 0.35;
+    function updateScopeTexture(t) {
+      scopeCtx.fillStyle = '#04140d'; scopeCtx.fillRect(0, 0, 256, 160);
+      scopeCtx.strokeStyle = 'rgba(16,185,129,0.22)'; scopeCtx.lineWidth = 1;
+      for (let x = 32; x < 256; x += 32) { scopeCtx.beginPath(); scopeCtx.moveTo(x,0); scopeCtx.lineTo(x,160); scopeCtx.stroke(); }
+      for (let y = 32; y < 160; y += 32) { scopeCtx.beginPath(); scopeCtx.moveTo(0,y); scopeCtx.lineTo(256,y); scopeCtx.stroke(); }
+      scopeCtx.strokeStyle = game.psuPowered ? (game.psuPassed ? '#34d399' : '#f87171') : '#22d3ee';
+      scopeCtx.lineWidth = 2.5;
+      scopeCtx.beginPath();
+      for (let x = 0; x < 256; x += 4) {
+        let y = 80;
+        if (game.psuPowered) {
+          y = game.psuPassed
+            ? 80 + Math.sin(x * 0.08 + t * 8) * 32
+            : 80 + (Math.random() - 0.5) * 70;
         } else {
-          vOut = tk.device.nominalV;
-          aOut = tk.device.nominalA;
+          y = 80 + Math.sin(x * 0.05 + t * 3) * 4;
+        }
+        if (x === 0) scopeCtx.moveTo(x, y); else scopeCtx.lineTo(x, y);
+      }
+      scopeCtx.stroke();
+      scopeTex.needsUpdate = true;
+    }
+
+    // ==========================================================================
+    // 5. BUILD 3D RUKO SHOPHOUSE ENVIRONMENT
+    // ==========================================================================
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.55);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1d6, 0.95);
+    sunLight.position.set(2.5, 4.8, 5.5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 0.5;
+    sunLight.shadow.camera.far = 16;
+    scene.add(sunLight);
+
+    const benchLampLight = new THREE.PointLight(0xffe4b5, 1.35, 5.5);
+    benchLampLight.position.set(-0.35, 1.85, -0.55);
+    benchLampLight.castShadow = true;
+    scene.add(benchLampLight);
+
+    const neonLight = new THREE.PointLight(0x22d3ee, 0.8, 6);
+    neonLight.position.set(0, 2.75, 2.8);
+    scene.add(neonLight);
+
+    const rukoGroup = new THREE.Group();
+    scene.add(rukoGroup);
+
+    // Floor (Ceramic Tiles)
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8.5),
+      new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.35, metalness: 0.08 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    rukoGroup.add(floor);
+
+    // Walls (Plastered + Wainscoting)
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
+    const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(8, 3.6, 0.2), wallMat);
+    backWall.position.set(0, 1.8, -3.2);
+    backWall.receiveShadow = true;
+    rukoGroup.add(backWall);
+
+    const backWainscot = new THREE.Mesh(new THREE.BoxGeometry(8, 1.1, 0.24), wainscotMat);
+    backWainscot.position.set(0, 0.55, -3.18);
+    rukoGroup.add(backWainscot);
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 8.5), wallMat);
+    leftWall.position.set(-4, 1.8, 0.8);
+    leftWall.receiveShadow = true;
+    rukoGroup.add(leftWall);
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 8.5), wallMat);
+    rightWall.position.set(4, 1.8, 0.8);
+    rightWall.receiveShadow = true;
+    rukoGroup.add(rightWall);
+
+    const ceiling = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8.5),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+    );
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(0, 3.6, 0.8);
+    rukoGroup.add(ceiling);
+
+    // Glowing Fluorescent Ceiling Tubes
+    const tubeMat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff });
+    [-1.4, 1.4].forEach(x => {
+      const tube = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 2.4), tubeMat);
+      tube.position.set(x, 3.55, -0.4);
+      rukoGroup.add(tube);
+    });
+
+    // Spinning 3D Ceiling Fan
+    const ceilingFan = new THREE.Group();
+    ceilingFan.position.set(0, 3.35, 0.6);
+    const fanHub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 }));
+    ceilingFan.add(fanHub);
+    for (let i = 0; i < 4; i++) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.72), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 }));
+      blade.position.set(Math.sin(i * Math.PI/2) * 0.42, 0, Math.cos(i * Math.PI/2) * 0.42);
+      blade.rotation.y = i * Math.PI/2;
+      ceilingFan.add(blade);
+    }
+    rukoGroup.add(ceilingFan);
+
+    // Front Ruko Glass Storefront & Rolling Door Frame
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.18, roughness: 0.1, metalness: 0.2 });
+    const frontZ = 4.2;
+    // Left & right glass panels (center gap = door)
+    const leftGlass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 0.06), glassMat);
+    leftGlass.position.set(-2.6, 1.5, frontZ);
+    rukoGroup.add(leftGlass);
+    const rightGlass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 0.06), glassMat);
+    rightGlass.position.set(2.6, 1.5, frontZ);
+    rukoGroup.add(rightGlass);
+    // Rolling door header box
+    const rollBox = new THREE.Mesh(new THREE.BoxGeometry(8, 0.45, 0.35), frameMat);
+    rollBox.position.set(0, 3.38, frontZ);
+    rukoGroup.add(rollBox);
+
+    // Neon Sign "VOLTFORGE SERVICE"
+    const neonSign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 0.55, 0.08),
+      new THREE.MeshBasicMaterial({ map: makeSignTexture('VOLTFORGE', 'HD ELECTRONICS SERVICE', '#09111f', '#22d3ee') })
+    );
+    neonSign.position.set(0, 2.78, -3.05);
+    rukoGroup.add(neonSign);
+
+    // Wall Price Poster
+    const poster = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 1.35, 0.04),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture('PRICE LIST', 'HP • LAPTOP • TV • GPU', '#0f172a', '#fbbf24') })
+    );
+    poster.position.set(-2.7, 2.05, -3.06);
+    rukoGroup.add(poster);
+
+    // Back Wall Pegboard with Hanging Tools
+    const pegboard = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 1.1, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
+    );
+    pegboard.position.set(0, 1.85, -3.06);
+    rukoGroup.add(pegboard);
+    // Hanging screwdrivers & pliers
+    [-0.7, -0.45, -0.2, 0.15, 0.45, 0.72].forEach((x, idx) => {
+      const handle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.03, 0.18, 10),
+        new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0xef4444 : 0x3b82f6 })
+      );
+      handle.position.set(x, 2.0, -3.0);
+      rukoGroup.add(handle);
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.008, 0.008, 0.25, 8),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
+      );
+      shaft.position.set(x, 1.78, -3.0);
+      rukoGroup.add(shaft);
+    });
+
+    // Side Display Shelves stocked with 3D Electronics
+    const shelfMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 });
+    [-3.55, 3.55].forEach((sx, sideIdx) => {
+      const shelfGroup = new THREE.Group();
+      shelfGroup.position.set(sx, 0, -0.5);
+      for (let y = 0.4; y <= 2.2; y += 0.6) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.05, 3.2), shelfMat);
+        plank.position.y = y; plank.castShadow = true; plank.receiveShadow = true;
+        shelfGroup.add(plank);
+        // Stocked electronics (TVs, speakers, laptops)
+        for (let z = -1.1; z <= 1.1; z += 0.75) {
+          const item = new THREE.Mesh(
+            new THREE.BoxGeometry(0.38, 0.24 + (Math.abs(z)*0.08), 0.48),
+            new THREE.MeshStandardMaterial({ color: sideIdx === 0 ? 0x1e293b : 0x0f172a, roughness: 0.4, metalness: 0.3 })
+          );
+          item.position.set(0, y + 0.16, z);
+          item.castShadow = true;
+          shelfGroup.add(item);
         }
       }
+      rukoGroup.add(shelfGroup);
+    });
 
-      state.boardHealth = { hasShort, hasOpen, hasWrongPart, hasDeadIC, isHealthy, vOut, aOut };
-    }
+    // Main Repair Counter & Workbench
+    const counterGroup = new THREE.Group();
+    counterGroup.position.set(0, 0, -0.55);
+    const deskTop = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.1, 1.25),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.15 })
+    );
+    deskTop.position.y = 0.92; deskTop.castShadow = true; deskTop.receiveShadow = true;
+    counterGroup.add(deskTop);
+
+    const deskBody = new THREE.Mesh(
+      new THREE.BoxGeometry(3.25, 0.88, 1.1),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 })
+    );
+    deskBody.position.y = 0.44; deskBody.castShadow = true; deskBody.receiveShadow = true;
+    counterGroup.add(deskBody);
+
+    // Blue/Teal ESD Anti-Static Mat
+    const esdMat = new THREE.Mesh(
+      new THREE.BoxGeometry(1.45, 0.014, 0.82),
+      new THREE.MeshStandardMaterial({ map: makeEsdMatTexture(), roughness: 0.55 })
+    );
+    esdMat.position.set(0, 0.978, 0.04);
+    esdMat.receiveShadow = true;
+    counterGroup.add(esdMat);
+
+    // 3D Digital Oscilloscope on left of bench
+    const scopeBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 0.36, 0.34),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.25 })
+    );
+    scopeBody.position.set(-1.18, 1.15, -0.25);
+    scopeBody.rotation.y = 0.35;
+    scopeBody.castShadow = true;
+    counterGroup.add(scopeBody);
+
+    const scopeScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.32, 0.21),
+      new THREE.MeshBasicMaterial({ map: scopeTex })
+    );
+    scopeScreen.position.set(-1.12, 1.17, -0.075);
+    scopeScreen.rotation.y = 0.35;
+    counterGroup.add(scopeScreen);
+
+    // 3D Bench Power Supply on right of bench
+    const psuBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.32, 0.34),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3 })
+    );
+    psuBody.position.set(1.18, 1.13, -0.25);
+    psuBody.rotation.y = -0.35;
+    psuBody.castShadow = true;
+    counterGroup.add(psuBody);
+
+    // Adjustable Desk Lamp
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 16), frameMat);
+    lampBase.position.set(-0.75, 0.99, -0.38);
+    counterGroup.add(lampBase);
+    const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.85, 8), frameMat);
+    lampArm.position.set(-0.62, 1.38, -0.38); lampArm.rotation.z = -0.35;
+    counterGroup.add(lampArm);
+    const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0xf59e0b, emissiveIntensity: 0.35 }));
+    lampHead.position.set(-0.42, 1.78, -0.32); lampHead.rotation.z = 0.35;
+    counterGroup.add(lampHead);
+
+    rukoGroup.add(counterGroup);
 
     // ==========================================================================
-    // 7. HIGH-DPI PCB & OSCILLOSCOPE RENDERING
+    // 6. ARTICULATED 3D CHARACTERS (TECHNICIAN & CUSTOMERS)
     // ==========================================================================
-    const pcbCanvas = document.getElementById('pcbCanvas');
-    const ctx = pcbCanvas.getContext('2d');
-    const scopeCanvas = document.getElementById('scopeCanvas');
-    const sctx = scopeCanvas.getContext('2d');
+    function createCharacterMesh(opts) {
+      const group = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: opts.skin || 0xe0ac69, roughness: 0.6 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: opts.shirt || 0x0284c7, roughness: 0.65 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: opts.pants || 0x1e293b, roughness: 0.7 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: opts.hair || 0x18181b, roughness: 0.8 });
 
-    let boardBox = { x: 40, y: 30, w: 640, h: 360 };
+      // Legs
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 0.18), pantsMat);
+      legL.position.set(-0.11, 0.39, 0); legL.castShadow = true;
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 0.18), pantsMat);
+      legR.position.set(0.11, 0.39, 0); legR.castShadow = true;
+      group.add(legL, legR);
 
-    function resizeCanvases() {
-      const dpr = window.devicePixelRatio || 1;
-      const wrap = document.getElementById('canvasWrapper');
-      const rect = wrap.getBoundingClientRect();
-      pcbCanvas.width = rect.width * dpr;
-      pcbCanvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Torso
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.58, 0.24), shirtMat);
+      torso.position.set(0, 1.07, 0); torso.castShadow = true;
+      group.add(torso);
 
-      const pad = 28;
-      const maxW = rect.width - pad * 2;
-      const maxH = rect.height - pad * 2;
-      const aspect = 1.65;
-      let bw = maxW;
-      let bh = bw / aspect;
-      if (bh > maxH) {
-        bh = maxH;
-        bw = bh * aspect;
+      // Optional Technician Vest/Apron
+      if (opts.isTech) {
+        const apron = new THREE.Mesh(
+          new THREE.BoxGeometry(0.46, 0.48, 0.26),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
+        );
+        apron.position.set(0, 1.02, 0.01);
+        group.add(apron);
+        const badge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        badge.position.set(0.11, 1.18, 0.145);
+        group.add(badge);
       }
-      boardBox = {
-        x: (rect.width - bw) / 2,
-        y: (rect.height - bh) / 2,
-        w: bw,
-        h: bh
-      };
 
-      const sRect = scopeCanvas.parentElement.getBoundingClientRect();
-      scopeCanvas.width = sRect.width * dpr;
-      scopeCanvas.height = sRect.height * dpr;
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Head Group
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.52, 0);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), skinMat);
+      head.castShadow = true;
+      headGroup.add(head);
+      const hair = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.11, 0.3), hairMat);
+      hair.position.set(0, 0.13, -0.01);
+      headGroup.add(hair);
+
+      // Eyes
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      [-0.06, 0.06].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.02), eyeMat);
+        eye.position.set(ex, 0.02, 0.145);
+        headGroup.add(eye);
+      });
+
+      // Technician Magnifier Visor
+      if (opts.isTech) {
+        const visorBand = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.05, 0.31), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        visorBand.position.set(0, 0.07, 0);
+        headGroup.add(visorBand);
+        const lens = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.04), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
+        lens.position.set(0, 0.02, 0.16);
+        headGroup.add(lens);
+      }
+      group.add(headGroup);
+
+      // Articulated Arms
+      const armL = new THREE.Group(); armL.position.set(-0.29, 1.3, 0);
+      const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.13), shirtMat);
+      armLMesh.position.y = -0.22; armLMesh.castShadow = true;
+      armL.add(armLMesh);
+
+      const armR = new THREE.Group(); armR.position.set(0.29, 1.3, 0);
+      const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.13), shirtMat);
+      armRMesh.position.y = -0.22; armRMesh.castShadow = true;
+      armR.add(armRMesh);
+
+      group.add(armL, armR);
+      group.userData = { headGroup, armL, armR, legL, legR, torso };
+      return group;
     }
 
-    function compToPx(c) {
-      return {
-        x: boardBox.x + c.x * boardBox.w,
-        y: boardBox.y + c.y * boardBox.h
-      };
+    // Master Technician standing behind the workbench
+    const technician = createCharacterMesh({ isTech: true, shirt: 0x0369a1, skin: 0xd9a066, hair: 0x111827 });
+    technician.position.set(0, 0, -1.55);
+    scene.add(technician);
+
+    // Active Customer Container
+    let customerMesh = null;
+    const customerState = { phase: 'none', z: 4.5, targetZ: 0.55, timer: 0, happy: true };
+
+    function spawnCustomer3D() {
+      if (customerMesh) scene.remove(customerMesh);
+      const skins = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524];
+      const shirts = [0xe11d48, 0x7c3aed, 0x059669, 0xd97706, 0x2563eb, 0xdb2777];
+      const hairs = [0x18181b, 0x451a03, 0x713f12, 0x334155];
+      customerMesh = createCharacterMesh({
+        isTech: false,
+        skin: skins[Math.floor(Math.random() * skins.length)],
+        shirt: shirts[Math.floor(Math.random() * shirts.length)],
+        hair: hairs[Math.floor(Math.random() * hairs.length)]
+      });
+      customerMesh.position.set(0, 0, 4.4);
+      customerMesh.rotation.y = Math.PI; // Facing technician
+      scene.add(customerMesh);
+      customerState.phase = 'entering';
+      customerState.z = 4.4;
+      customerState.targetZ = 0.62;
+      sfx.playDoorChime();
     }
 
-    function spawnParticles(px, py, kind = 'smoke', count = 6) {
+    // ==========================================================================
+    // 7. 3D PCB BOARD & REALISTIC COMPONENTS + 3D TOOLS (PROBE & SOLDER IRON)
+    // ==========================================================================
+    const pcbGroup = new THREE.Group();
+    pcbGroup.position.set(0, 0.992, -0.51);
+    scene.add(pcbGroup);
+
+    let pcbComponents = []; // Array of { id, type, mesh, fault, origFault, removed, fixed, padMesh, temp, origMats }
+    let pcbStatusLed = null;
+
+    // 3D Multimeter Red Probe
+    const dmmProbe = new THREE.Group();
+    const probeHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
+    probeHandle.position.y = 0.16;
+    const probeTip = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.06, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
+    probeTip.rotation.x = Math.PI; probeTip.position.y = 0.03;
+    dmmProbe.add(probeHandle, probeTip);
+    dmmProbe.rotation.z = -0.35;
+    dmmProbe.visible = false;
+    scene.add(dmmProbe);
+
+    // 3D Soldering Iron with Glowing Orange Tip
+    const solderIron = new THREE.Group();
+    const ironHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 }));
+    ironHandle.position.y = 0.2;
+    const ironBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.01, 0.1, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 }));
+    ironBarrel.position.y = 0.06;
+    const ironTip = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.04, 10), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xff5500, emissiveIntensity: 2.0 }));
+    ironTip.rotation.x = Math.PI; ironTip.position.y = 0.015;
+    solderIron.add(ironHandle, ironBarrel, ironTip);
+    solderIron.rotation.z = -0.45;
+    solderIron.visible = false;
+    scene.add(solderIron);
+
+    // 3D Smoke & Spark Particle System
+    const particles3D = [];
+    const sparkGeo = new THREE.SphereGeometry(0.008, 6, 6);
+    const smokeGeo = new THREE.SphereGeometry(0.022, 8, 8);
+
+    function spawnParticles3D(worldPos, type = 'smoke', count = 6) {
       for (let i = 0; i < count; i++) {
-        if (kind === 'spark') {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 50 + Math.random() * 140;
-          state.particles.push({
-            kind: 'spark', x: px, y: py,
-            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-            life: 0.35 + Math.random() * 0.25, maxLife: 0.6,
-            color: Math.random() > 0.4 ? '#fbbf24' : '#38bdf8'
-          });
-        } else {
-          state.particles.push({
-            kind: 'smoke',
-            x: px + (Math.random() - 0.5) * 10,
-            y: py + (Math.random() - 0.5) * 6,
-            vx: (Math.random() - 0.5) * 18,
-            vy: -25 - Math.random() * 25,
-            life: 0.9 + Math.random() * 0.6, maxLife: 1.5,
-            r: 5 + Math.random() * 7
-          });
-        }
+        const isSpark = type === 'spark';
+        const mat = new THREE.MeshBasicMaterial({
+          color: isSpark ? (Math.random() > 0.4 ? 0xfbbf24 : 0x38bdf8) : 0xcbd5e1,
+          transparent: true,
+          opacity: isSpark ? 1.0 : 0.45
+        });
+        const mesh = new THREE.Mesh(isSpark ? sparkGeo : smokeGeo, mat);
+        mesh.position.copy(worldPos);
+        mesh.position.x += (Math.random() - 0.5) * 0.03;
+        mesh.position.z += (Math.random() - 0.5) * 0.03;
+        scene.add(mesh);
+        particles3D.push({
+          mesh,
+          vx: (Math.random() - 0.5) * (isSpark ? 0.65 : 0.08),
+          vy: isSpark ? (0.3 + Math.random() * 0.5) : (0.14 + Math.random() * 0.12),
+          vz: (Math.random() - 0.5) * (isSpark ? 0.65 : 0.08),
+          life: isSpark ? 0.35 : 0.95,
+          maxLife: isSpark ? 0.35 : 0.95,
+          isSpark
+        });
       }
     }
 
-    function drawPCB() {
-      const wrap = document.getElementById('canvasWrapper').getBoundingClientRect();
-      ctx.clearRect(0, 0, wrap.width, wrap.height);
+    function createComponent3D(type, fault) {
+      const g = new THREE.Group();
+      const isBurnt = fault === 'burnt';
+      const isBulging = fault === 'bulging';
 
-      // 1. ESD Anti-Static Workbench Mat
-      const matGrad = ctx.createRadialGradient(wrap.width / 2, wrap.height / 2, 40, wrap.width / 2, wrap.height / 2, Math.max(wrap.width, wrap.height) * 0.75);
-      matGrad.addColorStop(0, '#162733');
-      matGrad.addColorStop(1, '#0b141b');
-      ctx.fillStyle = matGrad;
-      ctx.fillRect(0, 0, wrap.width, wrap.height);
-
-      // Subtle ESD mat grid
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < wrap.width; x += 28) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, wrap.height); ctx.stroke();
+      if (type === 'capacitor') {
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.034, 0.034, 0.075, 18),
+          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x1c1917 : 0x1d4ed8, roughness: 0.35, metalness: 0.2 })
+        );
+        cyl.position.y = 0.038; cyl.castShadow = true;
+        g.add(cyl);
+        const top = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.031, 0.031, 0.01, 16),
+          new THREE.MeshStandardMaterial({ color: isBulging ? 0xd97706 : 0xe2e8f0, metalness: 0.8, roughness: 0.25 })
+        );
+        top.position.y = isBulging ? 0.082 : 0.076;
+        if (isBulging) top.scale.set(1.05, 2.2, 1.05);
+        g.add(top);
+      } else if (type === 'mosfet') {
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(0.068, 0.026, 0.068),
+          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x292524 : 0x111827, roughness: 0.45 })
+        );
+        body.position.y = 0.015; body.castShadow = true;
+        g.add(body);
+        const tab = new THREE.Mesh(
+          new THREE.BoxGeometry(0.055, 0.008, 0.022),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 })
+        );
+        tab.position.set(0, 0.012, -0.04);
+        g.add(tab);
+      } else if (type === 'ic') {
+        const chip = new THREE.Mesh(
+          new THREE.BoxGeometry(0.11, 0.022, 0.11),
+          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x27272a : 0x0f172a, roughness: 0.4 })
+        );
+        chip.position.y = 0.014; chip.castShadow = true;
+        g.add(chip);
+        const pinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+        for (let i = -0.035; i <= 0.036; i += 0.023) {
+          const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.016), pinMat);
+          p1.position.set(i, 0.006, 0.06);
+          const p2 = p1.clone(); p2.position.z = -0.06;
+          g.add(p1, p2);
+        }
+      } else if (type === 'resistor') {
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.016, 0.016, 0.085, 12),
+          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x1c1917 : 0xd6b485, roughness: 0.5 })
+        );
+        body.rotation.z = Math.PI / 2; body.position.y = 0.022; body.castShadow = true;
+        g.add(body);
+        [-0.02, 0, 0.02].forEach((bx, idx) => {
+          const band = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.017, 0.017, 0.008, 12),
+            new THREE.MeshStandardMaterial({ color: [0xdc2626, 0xeab308, 0x16a34a][idx] })
+          );
+          band.rotation.z = Math.PI / 2; band.position.set(bx, 0.022, 0);
+          g.add(band);
+        });
+      } else if (type === 'fuse') {
+        const tube = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.016, 0.016, 0.09, 12),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.65, roughness: 0.15 })
+        );
+        tube.rotation.z = Math.PI / 2; tube.position.y = 0.02;
+        g.add(tube);
+        [-0.04, 0.04].forEach(fx => {
+          const cap = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.017, 0.017, 0.022, 12),
+            new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 })
+          );
+          cap.rotation.z = Math.PI / 2; cap.position.set(fx, 0.02, 0);
+          g.add(cap);
+        });
+      } else if (type === 'inductor') {
+        const core = new THREE.Mesh(
+          new THREE.TorusGeometry(0.028, 0.012, 10, 20),
+          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x292524 : 0xd97706, metalness: 0.7, roughness: 0.3 })
+        );
+        core.rotation.x = Math.PI / 2; core.position.y = 0.022; core.castShadow = true;
+        g.add(core);
       }
-      for (let y = 0; y < wrap.height; y += 28) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(wrap.width, y); ctx.stroke();
+
+      // Cold solder visual indicator (cracked dull silver base)
+      if (fault === 'cold_solder') {
+        const crack = new THREE.Mesh(
+          new THREE.RingGeometry(0.032, 0.048, 12),
+          new THREE.MeshBasicMaterial({ color: 0x94a3b8, side: THREE.DoubleSide })
+        );
+        crack.rotation.x = -Math.PI / 2; crack.position.y = 0.004;
+        g.add(crack);
       }
+      return g;
+    }
 
-      const tk = state.currentTicket;
-      if (!tk) return;
+    function buildDevicePCB(deviceDef) {
+      while (pcbGroup.children.length > 0) pcbGroup.remove(pcbGroup.children[0]);
+      pcbComponents = [];
+      game.psuPowered = false;
+      game.psuPassed = false;
 
-      const { x, y, w, h } = boardBox;
-      const theme = tk.device.pcbTheme;
+      // PCB Substrate
+      const boardMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.016, 0.54),
+        new THREE.MeshStandardMaterial({ map: makePcbTexture(deviceDef.color), roughness: 0.42, metalness: 0.12 })
+      );
+      boardMesh.receiveShadow = true; boardMesh.castShadow = true;
+      pcbGroup.add(boardMesh);
 
-      // 2. PCB Substrate with Realistic Drop Shadow
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.75)';
-      ctx.shadowBlur = 28;
-      ctx.shadowOffsetY = 10;
-      const pcbGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-      pcbGrad.addColorStop(0, theme.bg1);
-      pcbGrad.addColorStop(1, theme.bg2);
-      ctx.fillStyle = pcbGrad;
-      roundRect(ctx, x, y, w, h, 14);
-      ctx.fill();
-      ctx.restore();
+      // Onboard Status LED
+      pcbStatusLed = new THREE.Mesh(
+        new THREE.SphereGeometry(0.014, 12, 12),
+        new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000, emissiveIntensity: 0 })
+      );
+      pcbStatusLed.position.set(0.32, 0.016, -0.21);
+      pcbGroup.add(pcbStatusLed);
 
-      // PCB Silkscreen Border & Mounting Holes
-      ctx.strokeStyle = theme.border;
-      ctx.lineWidth = 1.5;
-      roundRect(ctx, x + 6, y + 6, w - 12, h - 12, 10);
-      ctx.stroke();
+      // Layout 6 realistic components on the board
+      const slots = [
+        { type: 'capacitor', x: -0.24, z: -0.14, label: 'C101' },
+        { type: 'mosfet',    x:  0.00, z: -0.14, label: 'Q204' },
+        { type: 'ic',        x:  0.22, z: -0.02, label: 'U301' },
+        { type: 'resistor',  x: -0.24, z:  0.12, label: 'R108' },
+        { type: 'fuse',      x: -0.02, z:  0.14, label: 'F100' },
+        { type: 'inductor',  x:  0.22, z:  0.16, label: 'L402' }
+      ];
 
-      [[x + 18, y + 18], [x + w - 18, y + 18], [x + 18, y + h - 18], [x + w - 18, y + h - 18]].forEach(([mx, my]) => {
-        ctx.beginPath(); ctx.arc(mx, my, 7, 0, Math.PI * 2);
-        ctx.fillStyle = '#b48a3e'; ctx.fill();
-        ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#0b141b'; ctx.fill();
+      // Pick 1–2 faults depending on day
+      const numFaults = game.day === 1 && game.custIndex === 0 ? 1 : Math.min(3, 1 + Math.floor(Math.random() * 2));
+      const shuffled = [...slots].sort(() => Math.random() - 0.5);
+      const faultyLabels = new Set(shuffled.slice(0, numFaults).map(s => s.label));
+
+      const faultPool = {
+        capacitor: ['bulging', 'short'],
+        mosfet: ['short', 'burnt'],
+        ic: ['short', 'cold_solder'],
+        resistor: ['burnt', 'cold_solder'],
+        fuse: ['blown'],
+        inductor: ['cold_solder', 'burnt']
+      };
+
+      slots.forEach(slot => {
+        const isFaulty = faultyLabels.has(slot.label);
+        const fList = faultPool[slot.type];
+        const fault = isFaulty ? fList[Math.floor(Math.random() * fList.length)] : 'ok';
+
+        // Silver Solder Pad underneath (clickable when component is removed)
+        const padMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.11, 0.006, 0.11),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 })
+        );
+        padMesh.position.set(slot.x, 0.01, slot.z);
+        pcbGroup.add(padMesh);
+
+        const compMesh = createComponent3D(slot.type, fault);
+        compMesh.position.set(slot.x, 0.01, slot.z);
+        pcbGroup.add(compMesh);
+
+        const entry = {
+          id: slot.label,
+          type: slot.type,
+          x: slot.x,
+          z: slot.z,
+          fault,
+          origFault: fault,
+          removed: false,
+          mesh: compMesh,
+          padMesh,
+          temp: fault === 'short' ? 88 + Math.random()*18 : (fault === 'burnt' ? 68 + Math.random()*12 : 28 + Math.random()*5)
+        };
+        compMesh.userData.compEntry = entry;
+        padMesh.userData.compEntry = entry;
+        pcbComponents.push(entry);
       });
 
-      // Silkscreen Title
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.35)';
-      ctx.font = '700 10px "JetBrains Mono", monospace';
-      ctx.fillText(`PCB: ${tk.device.name[save.lang].toUpperCase()}  //  ${tk.device.nominalV}V DC`, x + 34, y + 21);
+      updateThermalVisuals();
+      updateFaultCounter();
+    }
 
-      // 3. Copper Traces
-      tk.device.traces.forEach(path => {
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        path.forEach(([tx, ty], i) => {
-          const px = x + tx * w, py = y + ty * h;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+    // Thermal Vision Material Override
+    const thermalHotMat = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
+    const thermalSuperHotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const thermalCoolMat = new THREE.MeshBasicMaterial({ color: 0x2e1065 });
+
+    function updateThermalVisuals() {
+      pcbComponents.forEach(c => {
+        if (!c.mesh) return;
+        c.mesh.traverse(obj => {
+          if (!obj.isMesh) return;
+          if (game.thermalActive) {
+            if (!obj.userData.origMat) obj.userData.origMat = obj.material;
+            if (c.fault === 'short') obj.material = thermalSuperHotMat;
+            else if (c.fault === 'burnt' || c.fault === 'bulging') obj.material = thermalHotMat;
+            else obj.material = thermalCoolMat;
+          } else if (obj.userData.origMat) {
+            obj.material = obj.userData.origMat;
+          }
         });
-        ctx.strokeStyle = state.psuOn && state.boardHealth.isHealthy ? 'rgba(52, 211, 153, 0.55)' : 'rgba(217, 159, 67, 0.45)';
-        ctx.lineWidth = 5;
-        ctx.stroke();
-        ctx.restore();
       });
+      document.getElementById('thermalOverlay').classList.toggle('active', game.thermalActive);
+    }
 
-      // 4. Render Components
-      tk.components.forEach(c => drawComponent(c));
+    // ==========================================================================
+    // 8. GAME FLOW: DAILY CUSTOMERS, REPAIR ACTIONS & UPGRADES
+    // ==========================================================================
+    function startNextCustomer() {
+      const dict = I18N[game.lang];
+      const dev = dict.devices[(game.day * 2 + game.custIndex) % dict.devices.length];
+      const name = CUSTOMER_NAMES[(game.day * 3 + game.custIndex) % CUSTOMER_NAMES.length];
 
-      // 5. Thermal Camera FLIR Ironbow Overlay
-      if (state.tool === 'thermal') {
-        ctx.save();
-        ctx.fillStyle = 'rgba(12, 10, 46, 0.52)';
-        roundRect(ctx, x, y, w, h, 14);
-        ctx.fill();
+      game.job = {
+        customerName: name,
+        device: dev,
+        partsCost: 0,
+        accepted: false
+      };
 
-        tk.components.forEach(c => {
-          const p = compToPx(c);
-          let targetTemp = 27;
-          if (state.psuOn && !c.removed) {
-            if (c.fault === 'SHORTED_CAP' || c.fault === 'SHORTED_DIODE' || c.fault === 'BLOWN_MOSFET') targetTemp = 128;
-            else if (c.fault === 'DEAD_IC') targetTemp = 82;
-            else if (c.fault === 'BULGED_CAP') targetTemp = 68;
-            else if (state.boardHealth.isHealthy) targetTemp = 38;
-          }
-          c.temp += (targetTemp - c.temp) * 0.08;
+      pcbGroup.visible = false;
+      setCameraMode('shop');
+      spawnCustomer3D();
+      updateHud();
 
-          if (c.temp > 32) {
-            const heat = Math.min(1, (c.temp - 28) / 95);
-            const rad = 28 + heat * 46;
-            const grad = ctx.createRadialGradient(p.x, p.y, 3, p.x, p.y, rad);
-            if (heat > 0.65) {
-              grad.addColorStop(0, 'rgba(255, 255, 240, 0.95)');
-              grad.addColorStop(0.25, 'rgba(251, 191, 36, 0.85)');
-              grad.addColorStop(0.6, 'rgba(220, 38, 38, 0.55)');
-              grad.addColorStop(1, 'rgba(124, 58, 237, 0)');
-            } else {
-              grad.addColorStop(0, `rgba(249, 115, 22, ${0.4 + heat * 0.5})`);
-              grad.addColorStop(0.6, 'rgba(147, 51, 234, 0.3)');
-              grad.addColorStop(1, 'rgba(30, 27, 75, 0)');
-            }
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
-            ctx.fill();
-          }
+      // Dynamic lighting shift from morning to warm afternoon
+      const progress = game.custIndex / Math.max(1, game.custPerDay - 1);
+      sunLight.color.setHex(progress > 0.6 ? 0xffb36b : 0xfff1d6);
+      sunLight.intensity = 0.85 + game.upgrades.shopLights * 0.15;
 
-          // Temperature readout (unlocked/sharper with thermal skill)
-          if (save.skills.thermal >= 2 || c.temp > 55) {
-            ctx.fillStyle = c.temp > 75 ? '#fef08a' : '#93c5fd';
-            ctx.font = '700 10px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText(`${Math.round(c.temp)}°C`, p.x, p.y - 24);
-          }
+      const card = document.getElementById('customerCard');
+      card.classList.remove('hidden');
+      document.getElementById('custName').textContent = name;
+      document.getElementById('custDeviceBadge').textContent = dev.name.toUpperCase();
+      document.getElementById('custRewardLine').textContent = `${dict.estPay}: $${dev.reward} + Tip`;
+      document.getElementById('custDialogue').textContent = dev.symptom;
+      document.getElementById('custStatePill').textContent = dict.waiting;
+    }
+
+    function acceptRepair() {
+      sfx.playClick(780);
+      game.job.accepted = true;
+      pcbGroup.visible = true;
+      buildDevicePCB(game.job.device);
+      document.getElementById('customerCard').classList.add('hidden');
+      setCameraMode('bench');
+      setTool(1);
+    }
+
+    function setCameraMode(mode) {
+      game.camMode = mode;
+      const isBench = mode === 'bench';
+      document.getElementById('benchSidePanel').classList.toggle('hidden', !isBench);
+      document.getElementById('benchToolDock').classList.toggle('hidden', !isBench);
+      if (!isBench) {
+        game.thermalActive = false;
+        updateThermalVisuals();
+        dmmProbe.visible = false;
+        solderIron.visible = false;
+      }
+
+      document.getElementById('btnCamShop').className = !isBench
+        ? 'px-3 py-1 rounded-lg text-xs font-semibold transition bg-cyan-600 text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+      document.getElementById('btnCamBench').className = isBench
+        ? 'px-3 py-1 rounded-lg text-xs font-semibold transition bg-cyan-600 text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+
+      if (mode === 'shop') {
+        desiredCamPos.set(2.3, 2.05, 2.75);
+        desiredCamLook.set(0, 1.28, -0.55);
+      } else if (mode === 'bench') {
+        desiredCamPos.set(0, 1.88, 0.08);
+        desiredCamLook.set(0, 0.99, -0.51);
+      }
+    }
+
+    function setTool(num) {
+      game.activeTool = num;
+      game.thermalActive = (num === 3);
+      updateThermalVisuals();
+
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.tool) === num));
+      document.getElementById('dmmPanel').classList.toggle('hidden', num !== 2);
+      document.getElementById('partsDrawer').classList.toggle('hidden', num !== 5);
+      dmmProbe.visible = (num === 2 && game.camMode === 'bench');
+      solderIron.visible = (num === 4 && game.camMode === 'bench');
+      sfx.playClick(540 + num * 60);
+    }
+
+    function updateFaultCounter() {
+      const remaining = pcbComponents.filter(c => c.fault !== 'ok' || c.removed).length;
+      const total = pcbComponents.filter(c => c.origFault !== 'ok').length;
+      document.getElementById('faultProgressBadge').textContent = `${total - remaining} / ${total} OK`;
+    }
+
+    function runPowerTest() {
+      if (game.camMode !== 'bench' || !game.job) return;
+      game.psuPowered = true;
+      const remaining = pcbComponents.filter(c => c.fault !== 'ok' || c.removed);
+      const dev = game.job.device;
+      const dict = I18N[game.lang];
+
+      if (remaining.length === 0) {
+        game.psuPassed = true;
+        document.getElementById('psuVolt').textContent = `${dev.v.toFixed(2)} V`;
+        document.getElementById('psuCurr').textContent = `${dev.iNorm.toFixed(2)} A`;
+        document.getElementById('psuStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        if (pcbStatusLed) {
+          pcbStatusLed.material.color.setHex(0x10b981);
+          pcbStatusLed.material.emissive.setHex(0x10b981);
+          pcbStatusLed.material.emissiveIntensity = 2.5;
+        }
+        sfx.playSuccess();
+        showToast(dict.toastPsuPass, 'ok');
+      } else {
+        game.psuPassed = false;
+        const hasShort = remaining.some(c => c.fault === 'short');
+        document.getElementById('psuVolt').textContent = hasShort ? '0.40 V' : `${dev.v.toFixed(2)} V`;
+        document.getElementById('psuCurr').textContent = hasShort ? '5.00 A' : '0.02 A';
+        document.getElementById('psuStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+        if (pcbStatusLed) {
+          pcbStatusLed.material.color.setHex(0xef4444);
+          pcbStatusLed.material.emissive.setHex(0xef4444);
+          pcbStatusLed.material.emissiveIntensity = 2.0;
+        }
+        remaining.forEach(c => {
+          const wp = new THREE.Vector3();
+          c.padMesh.getWorldPosition(wp);
+          spawnParticles3D(wp, 'spark', 10);
         });
-        ctx.restore();
-      }
-
-      // 6. Soldering Progress Ring
-      if (state.solderTarget && state.solderProgress > 0) {
-        const p = compToPx(state.solderTarget);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, Math.PI * 2); ctx.stroke();
-
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 4;
-        ctx.shadowColor = '#f59e0b';
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 30, -Math.PI / 2, -Math.PI / 2 + state.solderProgress * Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 7. Particles (Smoke & Sparks)
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const pt = state.particles[i];
-        pt.x += pt.vx * 0.016;
-        pt.y += pt.vy * 0.016;
-        pt.life -= 0.016;
-        if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
-        const a = Math.max(0, pt.life / pt.maxLife);
-        if (pt.kind === 'spark') {
-          ctx.fillStyle = pt.color;
-          ctx.globalAlpha = a;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.3, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.fillStyle = `rgba(203, 213, 225, ${a * 0.4})`;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * (1.5 - a * 0.5), 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
+        sfx.playBuzz();
+        showToast(dict.toastPsuFail, 'err');
       }
     }
 
-    function drawComponent(c) {
-      const p = compToPx(c);
-      const isHovered = state.hoveredComp && state.hoveredComp.id === c.id;
+    function deliverDevice() {
+      if (!game.job) return;
+      const remaining = pcbComponents.filter(c => c.fault !== 'ok' || c.removed).length;
+      const dict = I18N[game.lang];
+      const perfect = remaining === 0;
+      const baseReward = game.job.device.reward;
+      const tip = perfect ? Math.round(25 * game.upgrades.tipBonus) : 0;
+      const payout = perfect ? (baseReward + tip) : Math.round(baseReward * 0.25);
 
-      ctx.save();
-      ctx.translate(p.x, p.y);
-
-      // Hover highlight ring
-      if (isHovered) {
-        ctx.strokeStyle = '#22d3ee';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 3]);
-        roundRect(ctx, -30, -24, 60, 48, 8);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // If desoldered/removed -> show empty gold pads
-      if (c.removed) {
-        [-18, 18].forEach(lx => {
-          ctx.beginPath(); ctx.arc(lx, 0, 6, 0, Math.PI * 2);
-          ctx.fillStyle = '#d4af37'; ctx.fill();
-          ctx.beginPath(); ctx.arc(lx, 0, 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = '#0b141b'; ctx.fill();
-        });
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '700 9px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${c.ref} [EMPTY]`, 0, 24);
-        ctx.restore();
-        return;
-      }
-
-      // Draw leads for standard axial/through-hole parts
-      if (c.type !== 'joint' && c.type !== 'trace') {
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(24, 0); ctx.stroke();
-        [-24, 24].forEach(lx => {
-          ctx.fillStyle = '#e2e8f0';
-          ctx.beginPath(); ctx.arc(lx, 0, 4, 0, Math.PI * 2); ctx.fill();
-        });
-      }
-
-      // Component-specific HD rendering
-      if (c.type === 'fuse') {
-        ctx.fillStyle = c.fault === 'BLOWN_FUSE' ? 'rgba(30, 30, 35, 0.7)' : 'rgba(226, 232, 240, 0.22)';
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
-        roundRect(ctx, -18, -8, 36, 16, 4); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(-18, -8, 6, 16); ctx.fillRect(12, -8, 6, 16);
-        if (c.fault === 'BLOWN_FUSE') {
-          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-4, -3); ctx.moveTo(4, 3); ctx.lineTo(12, 0); ctx.stroke();
-        } else {
-          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.stroke();
-        }
-      } else if (c.type === 'resistor') {
-        ctx.fillStyle = c.fault === 'BURNT_RESISTOR' ? '#27272a' : '#d6b485';
-        ctx.strokeStyle = '#785a32'; ctx.lineWidth = 1.5;
-        roundRect(ctx, -16, -8, 32, 16, 5); ctx.fill(); ctx.stroke();
-        if (c.fault !== 'BURNT_RESISTOR') {
-          const bands = c.partId === 'res_1k' ? ['#78350f', '#111827', '#dc2626', '#d4af37'] : ['#dc2626', '#dc2626', '#78350f', '#d4af37'];
-          [-10, -4, 2, 9].forEach((bx, i) => {
-            ctx.fillStyle = bands[i]; ctx.fillRect(bx, -7, 3.5, 14);
-          });
-        }
-      } else if (c.type === 'cap') {
-        const isBad = c.fault === 'BULGED_CAP' || c.fault === 'SHORTED_CAP';
-        ctx.fillStyle = '#1d4ed8';
-        ctx.strokeStyle = isBad ? '#fb923c' : '#60a5fa';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, isBad ? 15 : 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Metallic top
-        ctx.fillStyle = isBad ? '#78350f' : '#cbd5e1';
-        ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.moveTo(0, -5); ctx.lineTo(0, 5); ctx.stroke();
-      } else if (c.type === 'diode') {
-        ctx.fillStyle = c.fault === 'SHORTED_DIODE' ? '#3f1d1d' : '#18181b';
-        ctx.strokeStyle = '#71717a'; ctx.lineWidth = 1.5;
-        roundRect(ctx, -15, -7, 30, 14, 3); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(7, -6.5, 4, 13); // Cathode band
-      } else if (c.type === 'mosfet') {
-        // TO-220 heatsink tab + black package
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(-13, -15, 26, 7);
-        ctx.fillStyle = c.fault === 'BLOWN_MOSFET' ? '#292524' : '#0f172a';
-        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
-        roundRect(ctx, -14, -8, 28, 18, 3); ctx.fill(); ctx.stroke();
-        if (c.fault === 'BLOWN_MOSFET') {
-          ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.arc(2, 1, 4.5, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (c.type === 'ic') {
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
-        roundRect(ctx, -18, -13, 36, 26, 3); ctx.fill(); ctx.stroke();
-        // IC pins
-        ctx.fillStyle = '#cbd5e1';
-        for (let px = -12; px <= 12; px += 8) {
-          ctx.fillRect(px - 1.5, -17, 3, 4);
-          ctx.fillRect(px - 1.5, 13, 3, 4);
-        }
-        // Pin-1 notch
-        ctx.fillStyle = '#334155';
-        ctx.beginPath(); ctx.arc(-12, 0, 3, 0, Math.PI * 2); ctx.fill();
-      } else if (c.type === 'joint') {
-        const bad = c.fault === 'COLD_SOLDER';
-        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2);
-        ctx.fillStyle = bad ? '#52525b' : '#e2e8f0'; ctx.fill();
-        ctx.strokeStyle = bad ? '#18181b' : '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
-        if (bad) {
-          ctx.strokeStyle = '#09090b'; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(5, 5); ctx.stroke();
-        }
-      } else if (c.type === 'trace') {
-        const bad = c.fault === 'BURNT_TRACE';
-        if (bad) {
-          ctx.fillStyle = '#1c1917';
-          ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-2, 2); ctx.moveTo(3, -2); ctx.lineTo(8, 3); ctx.stroke();
-        } else {
-          // Repaired jumper wire
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(-16, 0); ctx.quadraticCurveTo(0, -10, 16, 0); ctx.stroke();
-        }
-      } else if (c.type === 'led') {
-        const lit = state.psuOn && state.boardHealth.isHealthy;
-        if (lit) {
-          const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
-          g.addColorStop(0, 'rgba(52, 211, 153, 0.95)');
-          g.addColorStop(0.5, 'rgba(16, 185, 129, 0.45)');
-          g.addColorStop(1, 'rgba(16, 185, 129, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2);
-        ctx.fillStyle = lit ? '#34d399' : '#1e3a2f'; ctx.fill();
-        ctx.strokeStyle = '#6ee7b7'; ctx.lineWidth = 1.2; ctx.stroke();
-      }
-
-      // Silkscreen Ref Label
-      ctx.fillStyle = c.discovered && c.fault ? '#fb7185' : 'rgba(226, 232, 240, 0.85)';
-      ctx.font = '700 9px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(c.ref, 0, 25);
-
-      ctx.restore();
-    }
-
-    function drawScope() {
-      const rect = scopeCanvas.parentElement.getBoundingClientRect();
-      const w = rect.width, h = rect.height;
-      sctx.clearRect(0, 0, w, h);
-
-      // Grid
-      sctx.strokeStyle = 'rgba(16, 185, 129, 0.14)';
-      sctx.lineWidth = 1;
-      for (let i = 1; i < 6; i++) {
-        sctx.beginPath(); sctx.moveTo((w / 6) * i, 0); sctx.lineTo((w / 6) * i, h); sctx.stroke();
-      }
-      sctx.beginPath(); sctx.moveTo(0, h / 2); sctx.lineTo(w, h / 2); sctx.stroke();
-
-      const stEl = document.getElementById('scopeStatus');
-      if (!state.psuOn) {
-        stEl.textContent = 'STANDBY';
-        stEl.className = 'text-[9px] font-mono-tech text-slate-500';
-        return;
-      }
-
-      const bh = state.boardHealth;
-      sctx.save();
-      sctx.lineWidth = 2;
-      sctx.beginPath();
-
-      if (bh.hasShort) {
-        stEl.textContent = 'OCP FAULT';
-        stEl.className = 'text-[9px] font-mono-tech text-rose-400';
-        sctx.strokeStyle = '#fb7185';
-        for (let x = 0; x < w; x += 3) {
-          const y = h / 2 + (Math.random() - 0.5) * 14;
-          if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
-        }
-      } else if (!bh.isHealthy) {
-        stEl.textContent = 'FLAT / NOISY';
-        stEl.className = 'text-[9px] font-mono-tech text-amber-400';
-        sctx.strokeStyle = '#fbbf24';
-        for (let x = 0; x < w; x += 4) {
-          const y = h * 0.65 + (Math.random() - 0.5) * 4;
-          if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
-        }
+      game.cash += payout;
+      game.dayEarned += payout;
+      if (perfect) {
+        game.dayFixed++;
+        game.rep = Math.min(5.0, +(game.rep + 0.08).toFixed(2));
+        sfx.playSuccess();
       } else {
-        stEl.textContent = 'CLEAN SIGNAL';
-        stEl.className = 'text-[9px] font-mono-tech text-emerald-400';
-        sctx.strokeStyle = '#34d399';
-        sctx.shadowColor = '#10b981';
-        sctx.shadowBlur = 6;
-        const wt = state.currentTicket.device.waveType;
-        for (let x = 0; x < w; x += 2) {
-          const t = (x / w) * Math.PI * 4 + state.scopePhase;
-          let y = h / 2;
-          if (wt === 'audio') y = h / 2 - Math.sin(t) * (h * 0.32);
-          else if (wt === 'pwm') y = h / 2 - (Math.sin(t) > 0 ? h * 0.28 : -h * 0.28);
-          else y = h * 0.28; // Clean DC rail
-          if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
-        }
+        game.rep = Math.max(1.0, +(game.rep - 0.35).toFixed(2));
+        sfx.playBuzz();
       }
-      sctx.stroke();
-      sctx.restore();
+
+      customerState.phase = 'reacting';
+      customerState.happy = perfect;
+      customerState.timer = 1.6;
+      setCameraMode('shop');
+      updateHud();
+
+      const stars = perfect ? 5 : 2;
+      const review = perfect ? dict.reviewPerfect : dict.reviewBad;
+      const isLast = game.custIndex + 1 >= game.custPerDay;
+
+      showModal(
+        `🧾 ${dict.deliveryTitle}`,
+        `<div class="text-center py-2">
+          <div class="text-3xl text-amber-400 tracking-widest mb-1">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>
+          <div class="text-sm font-bold text-white mb-2">${game.job.customerName} — ${game.job.device.name}</div>
+          <p class="italic text-slate-300 bg-slate-900/80 p-3 rounded-xl border border-slate-800 mb-3">"${review}"</p>
+          <div class="grid grid-cols-2 gap-2 font-mono-tech text-xs">
+            <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">Base: <span class="text-emerald-400 font-bold">$${perfect ? baseReward : payout}</span></div>
+            <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">Tip Bonus: <span class="text-amber-400 font-bold">+$${tip}</span></div>
+          </div>
+        </div>`,
+        `<button id="btnModalAdvance" class="btn-emerald px-5 py-2 rounded-xl text-xs font-bold text-white">${isLast ? dict.btnEndDay : dict.btnNextCust}</button>`
+      );
+
+      document.getElementById('btnModalAdvance').onclick = () => {
+        closeModal();
+        customerState.phase = 'leaving';
+        setTimeout(() => {
+          if (isLast) {
+            showDaySummary();
+          } else {
+            game.custIndex++;
+            startNextCustomer();
+          }
+        }, 700);
+      };
     }
 
-    function roundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    function showDaySummary() {
+      const dict = I18N[game.lang];
+      showModal(
+        `🌙 ${dict.daySummaryTitle} — ${dict.dayLabel} ${game.day}`,
+        `<div class="grid grid-cols-3 gap-2 text-center font-mono-tech mb-3">
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+            <div class="text-[10px] text-slate-400">FIXED</div>
+            <div class="text-lg font-bold text-cyan-300">${game.dayFixed}/${game.custPerDay}</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+            <div class="text-[10px] text-slate-400">EARNED</div>
+            <div class="text-lg font-bold text-emerald-400">+$${game.dayEarned}</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+            <div class="text-[10px] text-slate-400">RATING</div>
+            <div class="text-lg font-bold text-amber-400">★ ${game.rep}</div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300">Gunakan tombol <strong>Upgrade</strong> untuk meningkatkan kecepatan solder, diskon spare part, dan pencahayaan ruko!</p>`,
+        `<button onclick="closeModal(); openUpgradeModal();" class="btn-amber px-4 py-2 rounded-xl text-xs font-bold text-slate-950">🛠️ ${dict.btnUpgrade}</button>
+         <button id="btnStartNextDay" class="btn-emerald px-5 py-2 rounded-xl text-xs font-bold text-white">${dict.btnNextDay}</button>`
+      );
+      document.getElementById('btnStartNextDay').onclick = () => {
+        closeModal();
+        game.day++;
+        game.custIndex = 0;
+        game.dayEarned = 0;
+        game.dayFixed = 0;
+        startNextCustomer();
+      };
     }
 
-    // ==========================================================================
-    // 8. INTERACTIONS: INSPECT, MULTIMETER, THERMAL, SOLDER, PARTS
-    // ==========================================================================
-    function findCompAt(px, py) {
-      const tk = state.currentTicket;
-      if (!tk) return null;
-      for (const c of tk.components) {
-        const p = compToPx(c);
-        if (Math.hypot(px - p.x, py - p.y) < 28) return c;
-      }
-      return null;
-    }
+    function openUpgradeModal() {
+      const dict = I18N[game.lang];
+      const items = [
+        { key: 'solderSpeed', name: game.lang === 'id' ? '🔥 Kecepatan Solder Pro' : '🔥 Pro Soldering Speed', cost: 120 * game.upgrades.solderSpeed },
+        { key: 'tipBonus',    name: game.lang === 'id' ? '⭐ Bonus Tip Pelanggan' : '⭐ Customer Tip Bonus', cost: 140 * game.upgrades.tipBonus },
+        { key: 'partDiscount',name: game.lang === 'id' ? '🧰 Diskon Grosir Spare Part' : '🧰 Bulk Parts Discount', cost: 100 * game.upgrades.partDiscount },
+        { key: 'shopLights',  name: game.lang === 'id' ? '💡 Lampu LED Ruko HD' : '💡 Brighter LED Shop Lights', cost: 110 * game.upgrades.shopLights }
+      ];
 
-    pcbCanvas.addEventListener('mousemove', (e) => {
-      const rect = pcbCanvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const c = findCompAt(px, py);
-      state.hoveredComp = c;
-
-      const tt = document.getElementById('probeTooltip');
-      if (c && state.tool === 'inspect') {
-        tt.classList.remove('hidden');
-        tt.style.left = `${Math.min(rect.width - 235, px + 16)}px`;
-        tt.style.top = `${Math.max(10, py - 10)}px`;
-        document.getElementById('ttTitle').textContent = `${c.ref} — ${c.spec}`;
-        let clue = save.lang === 'id' ? 'Kondisi fisik terlihat normal.' : 'Physical appearance looks normal.';
-        if (c.removed) clue = save.lang === 'id' ? 'Pad kosong. Siap dipasang komponen baru.' : 'Empty pads. Ready for replacement part.';
-        else if (c.fault === 'BLOWN_FUSE') clue = save.lang === 'id' ? 'Filamen kaca putus & menghitam!' : 'Glass filament snapped & scorched!';
-        else if (c.fault === 'BULGED_CAP') clue = save.lang === 'id' ? 'Bagian atas kapasitor menggembung & bocor!' : 'Capacitor top is visibly bulged & leaking!';
-        else if (c.fault === 'BURNT_RESISTOR') clue = save.lang === 'id' ? 'Badan resistor gosong & retak!' : 'Resistor body is charred & cracked!';
-        else if (c.fault === 'BLOWN_MOSFET') clue = save.lang === 'id' ? 'Ada bekas kawah gosong pada bodi MOSFET!' : 'Visible burnt crater on MOSFET package!';
-        else if (c.fault === 'COLD_SOLDER') clue = save.lang === 'id' ? 'Timah solder kusam & retak melingkar (Cold Joint)!' : 'Dull cracked solder ring (Cold Joint)!';
-        else if (c.fault === 'BURNT_TRACE') clue = save.lang === 'id' ? 'Jalur tembaga PCB terbakar & terputus!' : 'Copper PCB trace is charred & broken!';
-        else if (c.fault) clue = save.lang === 'id' ? 'Fisik tampak utuh. Ukur dengan Multimeter / Termal.' : 'Looks intact outside. Probe with Multimeter / Thermal.';
-        document.getElementById('ttDesc').textContent = clue;
-      } else {
-        tt.classList.add('hidden');
-      }
-    });
-
-    pcbCanvas.addEventListener('mousedown', (e) => {
-      const rect = pcbCanvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const c = findCompAt(px, py);
-      if (!c) return;
-
-      if (state.tool === 'inspect') {
-        sfx.playClick(720);
-        if (c.fault && ['BLOWN_FUSE', 'BULGED_CAP', 'BURNT_RESISTOR', 'BLOWN_MOSFET', 'COLD_SOLDER', 'BURNT_TRACE'].includes(c.fault)) {
-          c.discovered = true;
-          updateTicketUI();
-        }
-      } else if (state.tool === 'dmm') {
-        probeComponentWithDMM(c);
-      } else if (state.tool === 'thermal') {
-        sfx.playClick(600);
-        if (state.psuOn && c.fault && c.temp > 55) {
-          c.discovered = true;
-          updateTicketUI();
-        }
-      } else if (state.tool === 'solder') {
-        if (c.type === 'led') return;
-        if (!c.removed) {
-          state.solderTarget = c;
-          state.solderProgress = 0.01;
-          sfx.playSizzle();
-        }
-      } else if (state.tool === 'parts') {
-        if (c.removed) {
-          installPartOnPad(c);
-        }
-      }
-    });
-
-    window.addEventListener('mouseup', () => {
-      state.solderTarget = null;
-      state.solderProgress = 0;
-    });
-
-    function probeComponentWithDMM(c) {
-      document.getElementById('dmmProbeRef').textContent = c.ref;
-      const readEl = document.getElementById('dmmReading');
-      const hintEl = document.getElementById('dmmHint');
-      const isID = save.lang === 'id';
-
-      if (c.removed) {
-        readEl.textContent = 'OL';
-        hintEl.textContent = isID ? 'Pad Kosong (Open)' : 'Empty Pads (Open)';
-        sfx.playClick(500);
-        return;
-      }
-
-      let isFaulty = !!c.fault;
-      if (state.dmmMode === 'OHM' || state.dmmMode === 'CONT') {
-        if (c.fault === 'SHORTED_CAP' || c.fault === 'SHORTED_DIODE' || c.fault === 'BLOWN_MOSFET') {
-          readEl.textContent = '0.02 Ω';
-          hintEl.textContent = isID ? 'SHORT CIRCUIT! (Korslet)' : 'SHORT CIRCUIT DETECTED!';
-          sfx.playBeep(2200, 0.25);
-        } else if (c.fault === 'BLOWN_FUSE' || c.fault === 'BURNT_RESISTOR' || c.fault === 'BURNT_TRACE') {
-          readEl.textContent = 'OL (∞ Ω)';
-          hintEl.textContent = isID ? 'OPEN CIRCUIT! (Putus)' : 'OPEN CIRCUIT! (Broken)';
-          sfx.playClick(420);
-        } else if (c.fault === 'COLD_SOLDER') {
-          readEl.textContent = '485 Ω';
-          hintEl.textContent = isID ? 'Resistansi tinggi! Solderan retak' : 'High resistance! Cold solder joint';
-          sfx.playClick(480);
-        } else if (c.fault === 'BULGED_CAP') {
-          readEl.textContent = 'ESR HIGH';
-          hintEl.textContent = isID ? 'Kapasitor bocor / kering!' : 'Leaking / high ESR capacitor!';
-          sfx.playClick(480);
-        } else if (c.fault === 'DEAD_IC') {
-          readEl.textContent = '14.2 Ω';
-          hintEl.textContent = isID ? 'Impedansi IC abnormal (Rusak)' : 'Abnormal IC impedance (Dead)';
-          sfx.playBeep(2200, 0.12);
-        } else {
-          readEl.textContent = `${c.ohms} Ω`;
-          hintEl.textContent = isID ? `Normal (${c.spec})` : `Normal (${c.spec})`;
-          if (c.ohms < 5 && state.dmmMode === 'CONT') sfx.playBeep(2200, 0.1);
-          else sfx.playClick(650);
-        }
-      } else {
-        // V DC Mode
-        if (!state.psuOn) {
-          readEl.textContent = '0.00 V';
-          hintEl.textContent = isID ? 'Nyalakan Bench PSU untuk ukur Volt' : 'Turn ON Bench PSU to measure Volts';
-          sfx.playClick(500);
-          return;
-        }
-        if (state.boardHealth.hasShort) {
-          readEl.textContent = '0.42 V';
-          hintEl.textContent = isID ? 'Tegangan drop (OCP Short)' : 'Rail collapsed (OCP Short)';
-        } else if (isFaulty) {
-          readEl.textContent = '0.00 V';
-          hintEl.textContent = isID ? `Tegangan hilang! (${I18N.id.faultNames[c.fault]})` : `Voltage missing! (${I18N.en.faultNames[c.fault]})`;
-        } else {
-          readEl.textContent = `${c.v.toFixed(2)} V`;
-          hintEl.textContent = isID ? 'Tegangan rail normal' : 'Rail voltage normal';
-        }
-        sfx.playClick(650);
-      }
-
-      if (isFaulty) {
-        c.discovered = true;
-        updateTicketUI();
-      }
-    }
-
-    function completeSolderAction(c) {
-      const p = compToPx(c);
-      spawnParticles(p.x, p.y, 'smoke', 10);
-      sfx.playClick(820);
-
-      if (c.type === 'joint' && c.fault === 'COLD_SOLDER') {
-        c.fault = null;
-        c.repaired = true;
-        showToast(I18N[save.lang].toastReflowed);
-      } else if (c.type === 'trace' && c.fault === 'BURNT_TRACE') {
-        c.fault = null;
-        c.repaired = true;
-        showToast(I18N[save.lang].toastTraceFixed);
-      } else {
-        c.removed = true;
-        c.fault = null;
-        c.installedPartId = null;
-        showToast(I18N[save.lang].toastDesoldered);
-      }
-      evaluateBoardState();
-      updatePsuUI();
-      updateTicketUI();
-    }
-
-    function installPartOnPad(c) {
-      const part = PARTS_CATALOG.find(p => p.id === state.selectedPartId);
-      if (!part) return;
-      const cost = getPartCost(part.cost);
-      if (save.cash < cost) {
-        showToast(I18N[save.lang].toastNoCash, 'error');
-        return;
-      }
-
-      save.cash -= cost;
-      state.currentTicket.partsCost += cost;
-      c.removed = false;
-      c.installedPartId = part.id;
-      c.repaired = true;
-
-      const p = compToPx(c);
-      spawnParticles(p.x, p.y, 'smoke', 8);
-      sfx.playSizzle();
-
-      if (c.partId && part.id !== c.partId) {
-        state.currentTicket.wastedParts++;
-        showToast(I18N[save.lang].toastWrongPart, 'error');
-      } else {
-        showToast(I18N[save.lang].toastInstalled);
-      }
-
-      evaluateBoardState();
-      updateHudUI();
-      updatePsuUI();
-      updateTicketUI();
-      persistSave();
-    }
-
-    // ==========================================================================
-    // 9. UI UPDATES & MODALS (DELIVERY, END-OF-DAY, UPGRADES)
-    // ==========================================================================
-    function renderCustomerSVG(cust, happy = false) {
-      return `
-        <svg viewBox="0 0 48 48" class="w-11 h-11">
-          <rect width="48" height="48" rx="10" fill="#0f172a"/>
-          <path d="M10 46c2-11 8-15 14-15s12 4 14 15" fill="${cust.shirt}"/>
-          <circle cx="24" cy="20" r="10" fill="${cust.skin}"/>
-          <path d="M14 18c1-8 19-8 20 0-3-4-17-4-20 0z" fill="${cust.hair}"/>
-          <circle cx="20.5" cy="19.5" r="1.4" fill="#0f172a"/>
-          <circle cx="27.5" cy="19.5" r="1.4" fill="#0f172a"/>
-          ${happy
-            ? '<path d="M20 24q4 4 8 0" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/>'
-            : '<path d="M20 25q4-2.5 8 0" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>'}
-        </svg>`;
-    }
-
-    function updateHudUI() {
-      const dict = I18N[save.lang];
-      const rankIdx = Math.min(dict.ranks.length - 1, Math.floor((save.level - 1) / 2));
-      document.getElementById('hudRankBadge').textContent = dict.ranks[rankIdx];
-      document.getElementById('hudXpText').textContent = `Lv.${save.level}`;
-      const xpNeed = save.level * 100;
-      document.getElementById('hudXpBar').style.width = `${Math.min(100, (save.xp / xpNeed) * 100)}%`;
-      document.getElementById('hudDay').textContent = `${dict.dayLabel} ${save.day}`;
-      document.getElementById('hudQueue').textContent = `${state.customerIdx + 1}/${state.customersPerDay}`;
-      document.getElementById('hudCash').textContent = formatMoney(save.cash);
-      document.getElementById('hudRating').textContent = save.rating.toFixed(1);
-    }
-
-    function updateTicketUI() {
-      const tk = state.currentTicket;
-      if (!tk) return;
-      const dict = I18N[save.lang];
-
-      document.getElementById('customerAvatar').innerHTML = renderCustomerSVG(tk.customer, state.boardHealth.isHealthy);
-      document.getElementById('customerName').textContent = tk.customer.name;
-      document.getElementById('deviceName').textContent = tk.device.name[save.lang];
-      document.getElementById('customerSymptom').textContent = SYMPTOMS[tk.primaryFault][save.lang];
-      document.getElementById('ticketPayout').textContent = formatMoney(tk.payout);
-      document.getElementById('ticketBonus').textContent = `+${formatMoney(tk.bonus)}`;
-      document.getElementById('ticketPartsCost').textContent = formatMoney(tk.partsCost);
-
-      // Diagnostic Log
-      const discovered = tk.components.filter(c => c.discovered || c.repaired || c.removed);
-      const fixedCount = tk.components.filter(c => c.repaired && !c.fault && !c.removed && (!c.partId || c.installedPartId === c.partId)).length;
-      document.getElementById('faultProgressBadge').textContent = `${fixedCount}/${tk.totalFaults}`;
-
-      const logEl = document.getElementById('diagLogList');
-      if (discovered.length === 0) {
-        logEl.innerHTML = `<div class="text-slate-500 text-[11px] italic p-1">${dict.logEmpty}</div>`;
-      } else {
-        logEl.innerHTML = discovered.map(c => {
-          const isFixed = !c.fault && !c.removed && (!c.partId || c.installedPartId === c.partId);
-          const statusIcon = isFixed ? '✅' : (c.removed ? '🟡' : '🔴');
-          const desc = isFixed
-            ? (save.lang === 'id' ? 'Diperbaiki & Normal' : 'Repaired & Healthy')
-            : (c.removed ? (save.lang === 'id' ? `Pasang ${c.spec}` : `Install ${c.spec}`) : (c.fault ? dict.faultNames[c.fault] : (save.lang === 'id' ? 'Spec Salah!' : 'Wrong Spec!')));
-          return `
-            <div class="p-1.5 rounded-lg border ${isFixed ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200' : 'bg-slate-900/80 border-slate-800 text-slate-200'}">
-              <div class="flex items-center justify-between font-mono-tech text-[11px] font-bold">
-                <span>${statusIcon} ${c.ref}</span>
-                <span class="text-cyan-400">${save.skills.diagnostic >= 2 || isFixed ? c.spec : ''}</span>
-              </div>
-              <div class="text-[11px] text-slate-300 mt-0.5">${desc}</div>
-            </div>`;
-        }).join('');
-      }
-    }
-
-    function updatePsuUI() {
-      const btn = document.getElementById('btnPsuPower');
-      const txt = document.getElementById('psuBtnText');
-      const vEl = document.getElementById('psuVolt');
-      const aEl = document.getElementById('psuCurr');
-      const ocpEl = document.getElementById('psuLedOcp');
-      const okEl = document.getElementById('psuLedOk');
-
-      btn.className = `${state.psuOn ? 'btn-power-on' : 'btn-power-off'} h-14 w-16 rounded-lg font-mono-tech text-xs font-extrabold flex flex-col items-center justify-center shrink-0 transition`;
-      txt.textContent = state.psuOn ? 'ON' : 'OFF';
-
-      const bh = state.boardHealth;
-      vEl.textContent = `${bh.vOut.toFixed(2)}V`;
-      aEl.textContent = `${bh.aOut.toFixed(2)}A`;
-
-      ocpEl.className = state.psuOn && bh.hasShort
-        ? 'text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-rose-600 text-white border border-rose-400 animate-pulse'
-        : 'text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-900 text-slate-600 border border-slate-800';
-
-      okEl.className = state.psuOn && bh.isHealthy
-        ? 'text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-400'
-        : 'text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-900 text-slate-600 border border-slate-800';
-    }
-
-    function buildPartsDrawer() {
-      const el = document.getElementById('partsDrawerList');
-      const disc = (save.skills.workshop - 1) * 10;
-      const dBadge = document.getElementById('discountBadge');
-      if (disc > 0) { dBadge.classList.remove('hidden'); dBadge.textContent = `-${disc}%`; }
-      else dBadge.classList.add('hidden');
-
-      el.innerHTML = PARTS_CATALOG.map(p => `
-        <button data-part="${p.id}" class="part-btn btn-lab ${state.selectedPartId === p.id ? 'active' : ''} w-full py-1.5 px-2 rounded-lg text-left text-[11px] flex items-center justify-between gap-1">
-          <span class="truncate font-medium">${p.icon} ${p.name}</span>
-          <span class="font-mono-tech text-[10px] text-amber-300 shrink-0">${formatMoney(getPartCost(p.cost))}</span>
-        </button>
+      const bodyHTML = items.map(it => `
+        <div class="flex items-center justify-between bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+          <div>
+            <div class="font-bold text-white text-xs sm:text-sm">${it.name}</div>
+            <div class="text-[11px] font-mono-tech text-cyan-300">Lv.${game.upgrades[it.key]}</div>
+          </div>
+          <button data-upg="${it.key}" data-cost="${it.cost}" class="upg-buy-btn btn-emerald px-3 py-1.5 rounded-lg text-xs font-bold text-white">$${it.cost}</button>
+        </div>
       `).join('');
 
-      el.querySelectorAll('.part-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          state.selectedPartId = b.dataset.part;
-          setTool('parts');
-          buildPartsDrawer();
-          sfx.playClick(680);
-        });
+      showModal(`🛠️ ${dict.upgradeTitle}`, bodyHTML, `<button onclick="closeModal()" class="tool-btn px-4 py-1.5 rounded-xl text-xs font-bold">${dict.btnClose}</button>`);
+
+      document.querySelectorAll('.upg-buy-btn').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.upg, cost = Number(btn.dataset.cost);
+          if (game.cash < cost) { showToast(dict.toastNoCash, 'err'); sfx.playBuzz(); return; }
+          game.cash -= cost;
+          game.upgrades[k]++;
+          sfx.playSuccess();
+          updateHud();
+          openUpgradeModal();
+        };
       });
     }
 
-    function setTool(toolName) {
-      state.tool = toolName;
-      document.querySelectorAll('.tool-btn').forEach(b => {
-        b.classList.remove('active', 'active-thermal');
-        if (b.dataset.tool === toolName) {
-          b.classList.add(toolName === 'thermal' ? 'active-thermal' : 'active');
-        }
+    // ==========================================================================
+    // 9. RAYCASTING & INTERACTIVE 3D WORKBENCH CONTROLS
+    // ==========================================================================
+    const raycaster = new THREE.Raycaster();
+    const mouseNDC = new THREE.Vector2();
+    let pointerClientX = 0, pointerClientY = 0;
+
+    function updateRaycast() {
+      if (game.camMode !== 'bench' || !pcbGroup.visible) {
+        game.hoveredComp = null;
+        document.getElementById('hoverTooltip').style.opacity = '0';
+        return;
+      }
+
+      raycaster.setFromCamera(mouseNDC, camera);
+      const targets = [];
+      pcbComponents.forEach(c => {
+        if (!c.removed && c.mesh) targets.push(c.mesh);
+        else targets.push(c.padMesh);
       });
-      document.getElementById('thermalPill').classList.toggle('hidden', toolName !== 'thermal');
-      pcbCanvas.style.cursor = toolName === 'solder' ? 'crosshair' : (toolName === 'dmm' ? 'cell' : 'pointer');
-    }
 
-    function togglePsu() {
-      state.psuOn = !state.psuOn;
-      evaluateBoardState();
-      updatePsuUI();
-      sfx.playClick(state.psuOn ? 820 : 420);
+      const hits = raycaster.intersectObjects(targets, true);
+      let found = null;
+      if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && !obj.userData.compEntry) obj = obj.parent;
+        if (obj) found = obj.userData.compEntry;
+      }
 
-      if (state.psuOn && state.boardHealth.hasShort) {
-        sfx.playSpark();
-        showToast(I18N[save.lang].toastOcp, 'error');
-        // Spawn sparks on shorted component
-        const sc = state.currentTicket.components.find(c => ['SHORTED_CAP', 'SHORTED_DIODE', 'BLOWN_MOSFET'].includes(c.fault));
-        if (sc) {
-          const p = compToPx(sc);
-          spawnParticles(p.x, p.y, 'spark', 18);
-          spawnParticles(p.x, p.y, 'smoke', 8);
+      game.hoveredComp = found;
+      const tt = document.getElementById('hoverTooltip');
+      const dict = I18N[game.lang];
+
+      if (found) {
+        tt.style.left = pointerClientX + 'px';
+        tt.style.top = pointerClientY + 'px';
+        tt.style.opacity = '1';
+        const pName = dict.partNames[found.type];
+        document.getElementById('ttTitle').textContent = `${found.id} — ${pName}`;
+
+        if (found.removed) {
+          document.getElementById('ttSub').textContent = game.activeTool === 5
+            ? (game.lang === 'id' ? `Klik untuk pasang ${dict.partNames[game.selectedPart]}` : `Click to install ${dict.partNames[game.selectedPart]}`)
+            : (game.lang === 'id' ? 'Pad kosong — Gunakan Spare Part (5)' : 'Empty pad — Use Spare Parts (5)');
+        } else if (game.activeTool === 1) {
+          document.getElementById('ttSub').textContent = dict.faultDesc[found.fault];
+        } else if (game.activeTool === 2) {
+          const isShort = found.fault === 'short';
+          const isOpen = found.fault === 'blown' || found.fault === 'cold_solder';
+          document.getElementById('dmmOhms').textContent = isShort ? '0.02 Ω (SHORT!)' : (isOpen ? 'OL (OPEN)' : '4.72 kΩ');
+          document.getElementById('dmmVolts').textContent = isShort ? '0.00 V' : `${(game.job.device.v * 0.65).toFixed(2)} V`;
+          document.getElementById('dmmDiag').textContent = dict.faultDesc[found.fault];
+          document.getElementById('ttSub').textContent = isShort ? 'BEEP! 0.02 Ω SHORT' : (isOpen ? 'OL (OPEN)' : 'OK');
+        } else if (game.activeTool === 3) {
+          document.getElementById('thermalTempReadout').textContent = `${found.temp.toFixed(1)}°C`;
+          document.getElementById('ttSub').textContent = `🌡️ ${found.temp.toFixed(1)}°C`;
+        } else if (game.activeTool === 4) {
+          document.getElementById('ttSub').textContent = found.fault === 'cold_solder'
+            ? (game.lang === 'id' ? 'Tahan klik untuk REFLOW' : 'Hold click to REFLOW')
+            : (game.lang === 'id' ? 'Tahan klik untuk DESOLDER' : 'Hold click to DESOLDER');
+        } else {
+          document.getElementById('ttSub').textContent = pName;
         }
+
+        // Move 3D Probe or Soldering Iron to hovered component
+        const wp = new THREE.Vector3();
+        found.padMesh.getWorldPosition(wp);
+        if (game.activeTool === 2) {
+          dmmProbe.position.lerp(new THREE.Vector3(wp.x + 0.02, wp.y + 0.04, wp.z + 0.02), 0.3);
+        } else if (game.activeTool === 4) {
+          solderIron.position.lerp(new THREE.Vector3(wp.x + 0.02, wp.y + 0.045, wp.z + 0.02), 0.3);
+        }
+      } else {
+        tt.style.opacity = '0';
+        if (game.activeTool === 3) document.getElementById('thermalTempReadout').textContent = '26.8°C';
       }
     }
 
-    function handleDeliver() {
-      evaluateBoardState();
-      const dict = I18N[save.lang];
-      const tk = state.currentTicket;
+    canvas.addEventListener('pointermove', (e) => {
+      pointerClientX = e.clientX;
+      pointerClientY = e.clientY;
+      mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
 
-      if (!state.boardHealth.isHealthy) {
-        sfx.playClick(300);
-        showModal(
-          `⚠️ ${dict.deliverFailTitle}`,
-          `<p>${dict.deliverFailHint}</p>`,
-          `<button onclick="closeModal()" class="btn-lab px-4 py-1.5 rounded-lg text-xs font-semibold">${dict.btnClose}</button>`
-        );
-        return;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || game.camMode !== 'bench') return;
+      const comp = game.hoveredComp;
+      if (!comp) return;
+      const dict = I18N[game.lang];
+
+      if (game.activeTool === 1) {
+        sfx.playClick(720);
+        showToast(`${comp.id}: ${dict.faultDesc[comp.fault]}`);
+      } else if (game.activeTool === 2) {
+        if (comp.fault === 'short') sfx.playBeep(2600, 0.25);
+        else sfx.playBeep(1200, 0.08);
+      } else if (game.activeTool === 4 && !comp.removed) {
+        game.soldering = { active: true, comp, progress: 0 };
+        document.getElementById('solderRingWrap').style.display = 'block';
+        document.getElementById('solderRingWrap').style.left = pointerClientX + 'px';
+        document.getElementById('solderRingWrap').style.top = pointerClientY + 'px';
+      } else if (game.activeTool === 5 && comp.removed) {
+        if (game.selectedPart !== comp.type) {
+          sfx.playBuzz();
+          showToast(dict.toastWrongPart, 'err');
+          return;
+        }
+        const rawCost = PART_COSTS[comp.type] || 10;
+        const cost = Math.max(1, Math.round(rawCost * (1 - (game.upgrades.partDiscount - 1) * 0.15)));
+        if (game.cash < cost) {
+          sfx.playBuzz();
+          showToast(dict.toastNoCash, 'err');
+          return;
+        }
+        game.cash -= cost;
+        comp.removed = false;
+        comp.fault = 'ok';
+        comp.temp = 28;
+        comp.mesh = createComponent3D(comp.type, 'ok');
+        comp.mesh.position.set(comp.x, 0.01, comp.z);
+        comp.mesh.userData.compEntry = comp;
+        pcbGroup.add(comp.mesh);
+
+        const wp = new THREE.Vector3();
+        comp.padMesh.getWorldPosition(wp);
+        spawnParticles3D(wp, 'spark', 10);
+        sfx.playClick(880);
+        showToast(dict.toastInstalled, 'ok');
+        updateHud();
+        updateFaultCounter();
       }
+    });
 
-      // Success!
-      const perfect = tk.wastedParts === 0;
-      const solderTip = (save.skills.soldering - 1) * 15000;
-      const totalEarned = tk.payout + (perfect ? tk.bonus : 0) + solderTip;
-      const xpGain = 35 + tk.totalFaults * 20 + (perfect ? 15 : 0);
-
-      save.cash += totalEarned;
-      save.xp += xpGain;
-      while (save.xp >= save.level * 100) {
-        save.xp -= save.level * 100;
-        save.level++;
+    window.addEventListener('pointerup', () => {
+      if (game.soldering.active) {
+        game.soldering.active = false;
+        document.getElementById('solderRingWrap').style.display = 'none';
       }
-      save.rating = Math.min(5.0, save.rating + (perfect ? 0.1 : 0.05));
+    });
 
-      state.dayStats.served++;
-      if (perfect) state.dayStats.perfect++;
-      state.dayStats.revenue += totalEarned;
-      state.dayStats.partsCost += tk.partsCost;
-      state.dayStats.xpGained += xpGain;
-
-      persistSave();
-      updateHudUI();
-      sfx.playCash();
-
-      const isLastOfDay = state.customerIdx >= state.customersPerDay - 1;
-      const body = `
-        <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30">
-          ${renderCustomerSVG(tk.customer, true)}
-          <div>
-            <div class="font-bold text-emerald-300">${tk.customer.name}</div>
-            <div class="text-xs text-slate-300">${save.lang === 'id' ? '"Mantap! Alatnya kembali normal seperti baru!"' : '"Awesome! Works like brand new again!"'}</div>
-          </div>
-        </div>
-        <div class="space-y-1.5 font-mono-tech text-xs bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-          <div class="flex justify-between"><span>Jasa Servis / Service Fee:</span><span class="text-emerald-300">+${formatMoney(tk.payout)}</span></div>
-          ${perfect ? `<div class="flex justify-between"><span>Bonus Presisi / Zero Waste:</span><span class="text-amber-300">+${formatMoney(tk.bonus)}</span></div>` : ''}
-          ${solderTip > 0 ? `<div class="flex justify-between"><span>Tip Kerapian Solder:</span><span class="text-cyan-300">+${formatMoney(solderTip)}</span></div>` : ''}
-          <div class="flex justify-between border-t border-slate-800 pt-1.5 font-bold text-sm"><span>TOTAL:</span><span class="text-emerald-400">+${formatMoney(totalEarned)} (+${xpGain} XP)</span></div>
-        </div>
-      `;
-
-      const nextAction = isLastOfDay ? 'closeModal(); showEndOfDayModal();' : 'closeModal(); state.customerIdx++; generateCustomerTicket(); updateHudUI();';
-      const btnLabel = isLastOfDay ? dict.eodTitle : dict.btnNextCustomer;
-
-      showModal(
-        `✅ ${dict.deliverSuccessTitle}`,
-        body,
-        `<button onclick="${nextAction}" class="btn-primary-glow px-4 py-2 rounded-lg text-xs font-bold text-white">${btnLabel}</button>`
-      );
-    }
-
-    function showEndOfDayModal() {
-      const dict = I18N[save.lang];
-      const rent = 35000 + save.day * 5000;
-      save.cash = Math.max(0, save.cash - rent);
-      const net = state.dayStats.revenue - state.dayStats.partsCost - rent;
-      persistSave();
-      updateHudUI();
-
-      const body = `
-        <div class="space-y-2 font-mono-tech text-xs bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
-          <div class="flex justify-between"><span>${dict.dayLabel} ${save.day} — Pelanggan Dilayani:</span><span class="text-white font-bold">${state.dayStats.served}/${state.customersPerDay}</span></div>
-          <div class="flex justify-between"><span>Pendapatan Servis / Gross Revenue:</span><span class="text-emerald-400">+${formatMoney(state.dayStats.revenue)}</span></div>
-          <div class="flex justify-between"><span>Biaya Spare Part / Parts Cost:</span><span class="text-rose-300">-${formatMoney(state.dayStats.partsCost)}</span></div>
-          <div class="flex justify-between"><span>Listrik & Sewa Bengkel / Overhead:</span><span class="text-rose-300">-${formatMoney(rent)}</span></div>
-          <div class="flex justify-between border-t border-slate-800 pt-2 text-sm font-bold">
-            <span>LABA BERSIH / NET PROFIT:</span>
-            <span class="${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(net)}</span>
-          </div>
-          <div class="flex justify-between text-cyan-300 pt-1"><span>Total XP Diperoleh:</span><span>+${state.dayStats.xpGained} XP</span></div>
-        </div>
-      `;
-
-      showModal(
-        `📊 ${dict.eodTitle} (${dict.dayLabel} ${save.day})`,
-        body,
-        `<button onclick="closeModal(); showUpgradesModal(true);" class="btn-lab px-3.5 py-2 rounded-lg text-xs font-semibold text-amber-300">🛠️ ${dict.btnUpgrades}</button>
-         <button onclick="closeModal(); startNextDay();" class="btn-primary-glow px-4 py-2 rounded-lg text-xs font-bold text-white">${dict.btnStartNextDay}</button>`
-      );
-    }
-
-    function startNextDay() {
-      save.day++;
-      state.customerIdx = 0;
-      state.dayStats = { served: 0, perfect: 0, revenue: 0, partsCost: 0, xpGained: 0 };
-      persistSave();
-      generateCustomerTicket();
-      updateHudUI();
-    }
-
-    function showUpgradesModal(fromEod = false) {
-      const dict = I18N[save.lang];
-      const keys = ['diagnostic', 'soldering', 'thermal', 'workshop'];
-      const html = keys.map(k => {
-        const lv = save.skills[k];
-        const cost = lv * 140000;
-        const maxed = lv >= 4;
-        return `
-          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
-            <div>
-              <div class="font-bold text-white text-xs flex items-center gap-2">
-                <span>${dict.skills[k].name}</span>
-                <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Lv.${lv}/4</span>
-              </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${dict.skills[k].desc}</div>
-            </div>
-            <button onclick="buySkill('${k}', ${fromEod})" ${maxed ? 'disabled' : ''} class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono-tech font-bold ${maxed ? 'bg-slate-800 text-slate-500' : 'btn-primary-glow text-white'}">
-              ${maxed ? 'MAX' : formatMoney(cost)}
-            </button>
-          </div>`;
-      }).join('');
-
-      const footer = fromEod
-        ? `<button onclick="closeModal(); startNextDay();" class="btn-primary-glow px-4 py-2 rounded-lg text-xs font-bold text-white">${dict.btnStartNextDay}</button>`
-        : `<button onclick="resetProgress()" class="btn-lab px-3 py-1.5 rounded-lg text-xs text-rose-300">${dict.resetSave}</button>
-           <button onclick="closeModal()" class="btn-lab px-4 py-1.5 rounded-lg text-xs font-semibold">${dict.btnClose}</button>`;
-
-      showModal(`🛠️ ${dict.upgradesTitle}`, `<div class="space-y-2">${html}</div>`, footer);
-    }
-
-    window.buySkill = function (k, fromEod) {
-      const lv = save.skills[k];
-      if (lv >= 4) return;
-      const cost = lv * 140000;
-      if (save.cash < cost) {
-        showToast(I18N[save.lang].toastNoCash, 'error');
-        return;
-      }
-      save.cash -= cost;
-      save.skills[k]++;
-      persistSave();
-      updateHudUI();
-      buildPartsDrawer();
-      sfx.playCash();
-      showUpgradesModal(fromEod);
-    };
-
-    window.resetProgress = function () {
-      localStorage.removeItem('vf_tech_save');
-      save = JSON.parse(JSON.stringify(DEFAULT_SAVE));
-      state.customerIdx = 0;
-      closeModal();
-      applyLanguage();
-      generateCustomerTicket();
-      updateHudUI();
-    };
-
+    // ==========================================================================
+    // 10. UI HELPERS & EVENT LISTENERS
+    // ==========================================================================
     let toastTimer = null;
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
-      box.className = `pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl transition-opacity duration-200 z-30 text-center max-w-md ${
-        type === 'error' ? 'bg-rose-950/95 border border-rose-500 text-rose-100' : 'bg-slate-900/95 border border-cyan-500/50 text-white'
-      }`;
+      box.style.borderColor = type === 'err' ? 'rgba(244,63,94,0.8)' : (type === 'ok' ? 'rgba(52,211,153,0.8)' : 'rgba(56,189,248,0.5)');
       box.style.opacity = '1';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { box.style.opacity = '0'; }, 2800);
+      toastTimer = setTimeout(() => { box.style.opacity = '0'; }, 2600);
     }
 
     function showModal(title, bodyHTML, footerHTML) {
@@ -2040,120 +1788,229 @@
       document.getElementById('modalBody').innerHTML = bodyHTML;
       document.getElementById('modalFooter').innerHTML = footerHTML;
       const ov = document.getElementById('modalOverlay');
-      ov.classList.remove('hidden');
-      ov.classList.add('flex');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+    }
+    function closeModal() {
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.add('hidden'); ov.classList.remove('flex');
     }
 
-    window.closeModal = function () {
-      const ov = document.getElementById('modalOverlay');
-      ov.classList.add('hidden');
-      ov.classList.remove('flex');
-    };
+    function updateHud() {
+      const dict = I18N[game.lang];
+      document.getElementById('hudDayInfo').textContent = `${dict.dayLabel} ${game.day} • ${dict.custLabel} ${game.custIndex + 1}/${game.custPerDay}`;
+      document.getElementById('hudCash').textContent = `$${game.cash}`;
+      document.getElementById('hudRep').textContent = game.rep.toFixed(1);
+    }
 
     function applyLanguage() {
-      const dict = I18N[save.lang];
+      const dict = I18N[game.lang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.dataset.i18n;
-        if (dict[k]) el.textContent = dict[k];
+        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
       });
-      document.getElementById('langID').className = save.lang === 'id' ? 'px-2 py-1 bg-cyan-600 text-white' : 'px-2 py-1 text-slate-400 hover:text-white';
-      document.getElementById('langEN').className = save.lang === 'en' ? 'px-2 py-1 bg-cyan-600 text-white' : 'px-2 py-1 text-slate-400 hover:text-white';
-      buildPartsDrawer();
-      updateHudUI();
-      updateTicketUI();
+      document.getElementById('benchHintText').textContent = dict.hintStart;
+      ['langID', 'startLangID'].forEach(id => {
+        document.getElementById(id).className = game.lang === 'id' ? 'px-2.5 py-1.5 bg-cyan-600 text-white transition' : 'px-2.5 py-1.5 text-slate-400 hover:text-white transition';
+      });
+      ['langEN', 'startLangEN'].forEach(id => {
+        document.getElementById(id).className = game.lang === 'en' ? 'px-2.5 py-1.5 bg-cyan-600 text-white transition' : 'px-2.5 py-1.5 text-slate-400 hover:text-white transition';
+      });
+      updateHud();
     }
 
-    // ==========================================================================
-    // 10. EVENT LISTENERS & 60FPS ANIMATION LOOP
-    // ==========================================================================
-    document.querySelectorAll('.tool-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        setTool(b.dataset.tool);
-        sfx.playClick(620);
-      });
-    });
+    // Bind Controls
+    document.getElementById('btnPlayGame').onclick = () => {
+      sfx.init();
+      sfx.playClick(760);
+      game.started = true;
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('topHud').classList.remove('hidden');
+      startNextCustomer();
+    };
 
-    document.querySelectorAll('.dmm-mode-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        state.dmmMode = b.dataset.dmm;
-        document.querySelectorAll('.dmm-mode-btn').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        setTool('dmm');
-        sfx.playClick(700);
-      });
-    });
+    document.getElementById('btnStartRepair').onclick = acceptRepair;
+    document.getElementById('btnCamShop').onclick = () => setCameraMode('shop');
+    document.getElementById('btnCamBench').onclick = () => { if (game.job && game.job.accepted) setCameraMode('bench'); };
+    document.getElementById('btnTestPSU').onclick = runPowerTest;
+    document.getElementById('btnDeliver').onclick = deliverDevice;
+    document.getElementById('btnShopUpgrades').onclick = openUpgradeModal;
+    document.getElementById('modalCloseX').onclick = closeModal;
 
-    document.getElementById('btnPsuPower').addEventListener('click', togglePsu);
-    document.getElementById('btnDeliver').addEventListener('click', handleDeliver);
-    document.getElementById('btnOpenUpgrades').addEventListener('click', () => showUpgradesModal(false));
-    document.getElementById('modalCloseX').addEventListener('click', closeModal);
-    document.getElementById('btnDismissGuide').addEventListener('click', () => {
-      save.seenGuide = true;
-      persistSave();
-      document.getElementById('onboardingBanner').classList.add('hidden');
-    });
-
-    document.getElementById('btnMute').addEventListener('click', (e) => {
+    document.getElementById('btnMute').onclick = (e) => {
       sfx.muted = !sfx.muted;
       e.currentTarget.textContent = sfx.muted ? '🔇' : '🔊';
+    };
+
+    ['langID', 'startLangID'].forEach(id => document.getElementById(id).onclick = () => {
+      game.lang = 'id'; localStorage.setItem('vf3d_lang', 'id'); applyLanguage();
+    });
+    ['langEN', 'startLangEN'].forEach(id => document.getElementById(id).onclick = () => {
+      game.lang = 'en'; localStorage.setItem('vf3d_lang', 'en'); applyLanguage();
     });
 
-    document.getElementById('btnHelp').addEventListener('click', () => {
-      const dict = I18N[save.lang];
-      showModal(`⚡ ${dict.guideTitle}`, dict.guideBody, `<button onclick="closeModal()" class="btn-primary-glow px-4 py-1.5 rounded-lg text-xs font-bold text-white">${dict.btnClose}</button>`);
+    document.querySelectorAll('.dock-btn').forEach(btn => {
+      btn.onclick = () => setTool(Number(btn.dataset.tool));
+    });
+    document.querySelectorAll('.part-btn').forEach(btn => {
+      btn.onclick = () => {
+        game.selectedPart = btn.dataset.part;
+        document.querySelectorAll('.part-btn').forEach(b => b.classList.toggle('active', b === btn));
+        sfx.playClick(640);
+      };
     });
 
-    document.getElementById('langID').addEventListener('click', () => { save.lang = 'id'; persistSave(); applyLanguage(); });
-    document.getElementById('langEN').addEventListener('click', () => { save.lang = 'en'; persistSave(); applyLanguage(); });
-
-    // Keyboard shortcuts 1-5 & Space
     window.addEventListener('keydown', (e) => {
-      if (e.key === '1') setTool('inspect');
-      else if (e.key === '2') setTool('dmm');
-      else if (e.key === '3') setTool('thermal');
-      else if (e.key === '4') setTool('solder');
-      else if (e.key === '5') setTool('parts');
-      else if (e.code === 'Space') {
-        e.preventDefault();
-        togglePsu();
-      }
+      if (!game.started) return;
+      if (['1','2','3','4','5'].includes(e.key) && game.camMode === 'bench') setTool(Number(e.key));
+      if (e.code === 'Space' && game.camMode === 'bench') { e.preventDefault(); runPowerTest(); }
     });
 
-    let lastTs = 0;
-    function loop(ts) {
-      const dt = Math.min(0.033, (ts - lastTs) / 1000 || 0.016);
-      lastTs = ts;
-      state.simTime += dt;
-      state.scopePhase += dt * 7;
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
 
-      // Update hold-to-solder progress
-      if (state.solderTarget && state.solderProgress > 0) {
-        const speed = 1.15 + (save.skills.soldering - 1) * 0.45;
-        state.solderProgress += dt * speed;
-        if (Math.random() < 0.25) {
-          const p = compToPx(state.solderTarget);
-          spawnParticles(p.x, p.y, 'smoke', 1);
-        }
-        if (state.solderProgress >= 1) {
-          const target = state.solderTarget;
-          state.solderTarget = null;
-          state.solderProgress = 0;
-          completeSolderAction(target);
+    // ==========================================================================
+    // 11. MAIN 3D ANIMATION LOOP
+    // ==========================================================================
+    const clock = new THREE.Clock();
+    let sizzleCooldown = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+
+      // 1. Environment Animations
+      ceilingFan.rotation.y += dt * 3.8;
+      updateScopeTexture(t);
+
+      // 2. Technician Idle & Repair Animation
+      const td = technician.userData;
+      td.torso.position.y = 1.07 + Math.sin(t * 2.4) * 0.012;
+      if (game.camMode === 'bench') {
+        td.headGroup.rotation.x = 0.42;
+        td.armL.rotation.x = -0.85 + Math.sin(t * 4) * 0.05;
+        td.armR.rotation.x = -0.95 + Math.cos(t * 5) * 0.06;
+      } else {
+        td.headGroup.rotation.x = Math.sin(t * 1.1) * 0.05;
+        td.headGroup.rotation.y = Math.sin(t * 0.8) * 0.12;
+        td.armL.rotation.x = Math.sin(t * 1.6) * 0.08;
+        td.armR.rotation.x = -Math.sin(t * 1.6) * 0.08;
+      }
+
+      // 3. Customer Animation State Machine
+      if (customerMesh) {
+        const cd = customerMesh.userData;
+        if (customerState.phase === 'entering') {
+          customerMesh.position.z -= dt * 1.85;
+          cd.legL.rotation.x = Math.sin(t * 9) * 0.45;
+          cd.legR.rotation.x = -Math.sin(t * 9) * 0.45;
+          if (customerMesh.position.z <= customerState.targetZ) {
+            customerMesh.position.z = customerState.targetZ;
+            cd.legL.rotation.x = cd.legR.rotation.x = 0;
+            customerState.phase = 'waiting';
+          }
+        } else if (customerState.phase === 'waiting') {
+          cd.armR.rotation.x = -0.5 + Math.sin(t * 3.5) * 0.18;
+          cd.headGroup.rotation.y = Math.sin(t * 1.7) * 0.14;
+        } else if (customerState.phase === 'reacting') {
+          customerState.timer -= dt;
+          if (customerState.happy) {
+            customerMesh.position.y = Math.abs(Math.sin(t * 10)) * 0.15;
+            cd.armL.rotation.x = -2.2; cd.armR.rotation.x = -2.2;
+          } else {
+            cd.headGroup.rotation.y = Math.sin(t * 14) * 0.3;
+          }
+          if (customerState.timer <= 0) customerMesh.position.y = 0;
+        } else if (customerState.phase === 'leaving') {
+          customerMesh.rotation.y = 0;
+          customerMesh.position.z += dt * 2.1;
+          cd.legL.rotation.x = Math.sin(t * 10) * 0.45;
+          cd.legR.rotation.x = -Math.sin(t * 10) * 0.45;
         }
       }
 
-      drawPCB();
-      drawScope();
-      requestAnimationFrame(loop);
+      // 4. Soldering Hold-to-Progress Logic
+      if (game.soldering.active && game.soldering.comp) {
+        const comp = game.soldering.comp;
+        const speed = 0.72 + (game.upgrades.solderSpeed - 1) * 0.25;
+        game.soldering.progress = Math.min(1, game.soldering.progress + dt * speed);
+
+        const pct = Math.round(game.soldering.progress * 100);
+        document.getElementById('solderRingArc').setAttribute('stroke-dashoffset', (175.9 * (1 - game.soldering.progress)).toFixed(1));
+        document.getElementById('solderRingText').textContent = `${pct}%`;
+
+        sizzleCooldown -= dt;
+        if (sizzleCooldown <= 0) {
+          sizzleCooldown = 0.14;
+          sfx.playSizzle();
+          const wp = new THREE.Vector3();
+          comp.padMesh.getWorldPosition(wp);
+          spawnParticles3D(wp, 'smoke', 2);
+        }
+
+        if (game.soldering.progress >= 1) {
+          game.soldering.active = false;
+          document.getElementById('solderRingWrap').style.display = 'none';
+          const dict = I18N[game.lang];
+          const wp = new THREE.Vector3();
+          comp.padMesh.getWorldPosition(wp);
+          spawnParticles3D(wp, 'spark', 12);
+
+          if (comp.fault === 'cold_solder') {
+            comp.fault = 'ok';
+            comp.temp = 28;
+            sfx.playSuccess();
+            showToast(dict.toastReflowed, 'ok');
+          } else {
+            pcbGroup.remove(comp.mesh);
+            comp.mesh = null;
+            comp.removed = true;
+            sfx.playClick(420);
+            showToast(dict.toastRemoved);
+          }
+          updateThermalVisuals();
+          updateFaultCounter();
+        }
+      }
+
+      // 5. Update 3D Smoke & Spark Particles
+      for (let i = particles3D.length - 1; i >= 0; i--) {
+        const p = particles3D[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles3D.splice(i, 1);
+          continue;
+        }
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        if (p.isSpark) p.vy -= 1.8 * dt;
+        else p.mesh.scale.addScalar(dt * 1.4);
+        p.mesh.material.opacity = (p.life / p.maxLife) * (p.isSpark ? 1 : 0.45);
+      }
+
+      // 6. Smooth Camera Interpolation
+      if (game.camMode === 'intro') {
+        camera.position.set(Math.sin(t * 0.22) * 2.8, 2.25, 2.8 + Math.cos(t * 0.22) * 0.6);
+        camTarget.set(0, 1.25, -0.55);
+        camera.lookAt(camTarget);
+      } else {
+        camera.position.lerp(desiredCamPos, Math.min(1, dt * 5.5));
+        camTarget.lerp(desiredCamLook, Math.min(1, dt * 5.5));
+        camera.lookAt(camTarget);
+      }
+
+      updateRaycast();
+      renderer.render(scene, camera);
     }
 
-    window.addEventListener('resize', resizeCanvases);
+    // Boot
     window.onload = function () {
-      resizeCanvases();
       applyLanguage();
-      generateCustomerTicket();
-      updateHudUI();
-      requestAnimationFrame(loop);
+      animate();
     };
   </script>
 </body>
