@@ -3,56 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VOLTFORGE 3D: Master Technician</title>
+  <title>VOLTFORGE 3D: Master Technician — Ruko Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      background: #070b12; font-family: 'Inter', system-ui, sans-serif; color: #e2e8f0;
+      background: #060a12; font-family: 'Inter', system-ui, sans-serif; color: #e2e8f0;
     }
     .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
-    #glCanvas { display: block; width: 100%; height: 100%; cursor: default; }
+    #glCanvas { display: block; width: 100%; height: 100%; cursor: default; touch-action: none; }
 
-    /* Glassmorphism Tech Panels */
+    /* Ultra-HD Glassmorphism Panels */
     .glass-panel {
-      background: rgba(11, 17, 27, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background: rgba(10, 16, 28, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .glass-dark {
-      background: rgba(8, 13, 21, 0.9);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(7, 12, 22, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
     }
     .lcd-display {
-      background: radial-gradient(circle at 50% 25%, #0e291e 0%, #05120c 100%);
+      background: radial-gradient(circle at 50% 25%, #0d2b1f 0%, #04110b 100%);
       border: 2px solid #1e293b;
-      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), 0 0 10px rgba(16, 185, 129, 0.15);
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.92), 0 0 12px rgba(16, 185, 129, 0.18);
       color: #34d399;
       text-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
     }
 
-    /* Tool Dock Buttons */
+    /* Buttons */
     .tool-btn {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
-      border: 1px solid rgba(100, 116, 139, 0.35);
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(100, 116, 139, 0.38);
       transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tool-btn:hover {
-      border-color: rgba(56, 189, 248, 0.7);
-      transform: translateY(-2px);
-    }
+    .tool-btn:hover { border-color: rgba(56, 189, 248, 0.78); transform: translateY(-2px); }
     .tool-btn.active {
       background: linear-gradient(180deg, #0284c7, #0369a1);
       border-color: #38bdf8;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
       transform: translateY(-3px);
       color: #fff;
     }
@@ -60,7 +57,7 @@
     .btn-emerald {
       background: linear-gradient(180deg, #10b981, #059669);
       border: 1px solid #34d399;
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.38);
       transition: all 0.16s ease;
     }
     .btn-emerald:hover { filter: brightness(1.1); transform: translateY(-1px); }
@@ -68,13 +65,28 @@
     .btn-amber {
       background: linear-gradient(180deg, #f59e0b, #d97706);
       border: 1px solid #fbbf24;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.36);
       transition: all 0.16s ease;
     }
     .btn-amber:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
-    /* Circular Solder Progress Ring */
-    #solderRingWrap {
+    .btn-rose {
+      background: linear-gradient(180deg, #e11d48, #be123c);
+      border: 1px solid #fb7185;
+      box-shadow: 0 0 16px rgba(225, 29, 72, 0.36);
+      transition: all 0.16s ease;
+    }
+    .btn-rose:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    /* Price Tier Cards */
+    .tier-card {
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .tier-card:hover { transform: translateY(-3px) scale(1.01); }
+
+    /* Circular Action Progress Ring (Solder / Screw) */
+    #actionRingWrap {
       pointer-events: none;
       position: fixed;
       transform: translate(-50%, -50%);
@@ -90,8 +102,8 @@
       z-index: 15;
       opacity: 0;
       transition: opacity 0.25s ease;
-      background: radial-gradient(circle at center, transparent 52%, rgba(30, 10, 60, 0.55) 100%);
-      border: 3px solid rgba(251, 146, 60, 0.35);
+      background: radial-gradient(circle at center, transparent 48%, rgba(35, 8, 65, 0.62) 100%);
+      border: 3px solid rgba(251, 146, 60, 0.42);
     }
     #thermalOverlay.active { opacity: 1; }
 
@@ -100,12 +112,16 @@
       pointer-events: none;
       position: fixed;
       z-index: 40;
-      transform: translate(-50%, -125%);
-      transition: opacity 0.1s ease;
+      transform: translate(-50%, -128%);
+      transition: opacity 0.09s ease;
       opacity: 0;
     }
 
-    /* Custom Scrollbar */
+    /* Step Checklist Badge */
+    .step-item { transition: all 0.2s ease; }
+    .step-done { color: #34d399; text-decoration: line-through; opacity: 0.72; }
+    .step-curr { color: #38bdf8; font-weight: 700; }
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
@@ -117,61 +133,63 @@
 
   <!-- THERMAL CAMERA OVERLAY -->
   <div id="thermalOverlay">
-    <div class="absolute top-16 left-4 glass-panel px-3 py-1.5 rounded-lg text-xs font-mono-tech text-orange-300 flex items-center gap-2">
+    <div class="absolute top-16 left-4 glass-panel px-3 py-1.5 rounded-xl text-xs font-mono-tech text-orange-300 flex items-center gap-2">
       <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
-      <span>FLIR THERMAL IR-CAM // AUTO-RANGE</span>
-      <span id="thermalTempReadout" class="text-white font-bold ml-2">28.4°C</span>
+      <span>FLIR PRO IR-CAM // HD THERMAL</span>
+      <span id="thermalTempReadout" class="text-white font-bold ml-2">27.4°C</span>
     </div>
   </div>
 
-  <!-- FLOATING 3D COMPONENT TOOLTIP -->
-  <div id="hoverTooltip" class="glass-dark px-3 py-1.5 rounded-lg text-xs shadow-xl border border-cyan-400/40 whitespace-nowrap">
-    <div id="ttTitle" class="font-bold text-cyan-300">Capacitor C1</div>
-    <div id="ttSub" class="text-[11px] text-slate-300 font-mono-tech">Click to inspect</div>
+  <!-- FLOATING 3D COMPONENT / SCREW TOOLTIP -->
+  <div id="hoverTooltip" class="glass-dark px-3 py-1.5 rounded-xl text-xs shadow-2xl border border-cyan-400/45 whitespace-nowrap">
+    <div id="ttTitle" class="font-bold text-cyan-300">Baut M2.5</div>
+    <div id="ttSub" class="text-[11px] text-slate-300 font-mono-tech">Klik dengan Obeng Listrik (1)</div>
   </div>
 
-  <!-- CIRCULAR SOLDERING PROGRESS RING -->
-  <div id="solderRingWrap">
-    <svg width="72" height="72" viewBox="0 0 72 72">
-      <circle cx="36" cy="36" r="28" fill="rgba(15,23,42,0.7)" stroke="rgba(255,255,255,0.18)" stroke-width="5"></circle>
-      <circle id="solderRingArc" cx="36" cy="36" r="28" fill="none" stroke="#fb923c" stroke-width="5"
-              stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="175.9"
-              transform="rotate(-90 36 36)"></circle>
+  <!-- CIRCULAR ACTION PROGRESS RING -->
+  <div id="actionRingWrap">
+    <svg width="74" height="74" viewBox="0 0 74 74">
+      <circle cx="37" cy="37" r="29" fill="rgba(10,16,28,0.75)" stroke="rgba(255,255,255,0.18)" stroke-width="5"></circle>
+      <circle id="actionRingArc" cx="37" cy="37" r="29" fill="none" stroke="#fb923c" stroke-width="5"
+              stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="182.2"
+              transform="rotate(-90 37 37)"></circle>
     </svg>
-    <div id="solderRingText" class="absolute inset-0 flex items-center justify-center text-[10px] font-mono-tech font-bold text-orange-300">0%</div>
+    <div id="actionRingText" class="absolute inset-0 flex items-center justify-center text-[10px] font-mono-tech font-bold text-orange-300">0%</div>
   </div>
 
   <!-- TOP HUD BAR -->
   <header id="topHud" class="fixed top-0 left-0 right-0 z-30 px-3 py-2 flex items-center justify-between gap-2 pointer-events-none hidden">
-    <!-- Left: Brand & Day/Cash -->
+    <!-- Left: Brand, Day, Cash, Rep -->
     <div class="flex items-center gap-2 pointer-events-auto">
       <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-black text-sm shadow">⚡</div>
         <div class="leading-tight">
-          <div class="text-xs font-extrabold tracking-wider text-white">VOLTFORGE 3D</div>
-          <div id="hudDayInfo" class="text-[10px] font-mono-tech text-cyan-300">HARI 1 • PELANGGAN 1/3</div>
+          <div class="text-xs font-extrabold tracking-wider text-white">VOLTFORGE <span class="text-cyan-400">3D</span></div>
+          <div id="hudDayInfo" class="text-[10px] font-mono-tech text-cyan-300">HARI 1 • PELANGGAN 1/4</div>
         </div>
       </div>
 
       <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs font-mono-tech">
         <div class="flex items-center gap-1.5 text-emerald-400 font-bold">
-          <span>💵</span><span id="hudCash">$250</span>
+          <span>💵</span><span id="hudCash">Rp 750.000</span>
         </div>
         <div class="w-px h-4 bg-slate-700"></div>
         <div class="flex items-center gap-1 text-amber-400 font-bold">
-          <span>★</span><span id="hudRep">4.8</span>
+          <span>★</span><span id="hudRep">4.7</span>
         </div>
       </div>
     </div>
 
-    <!-- Center: Camera Mode Indicator & Quick Switch -->
-    <div class="hidden md:flex items-center gap-1.5 pointer-events-auto glass-panel rounded-xl p-1">
-      <button id="btnCamShop" class="px-3 py-1 rounded-lg text-xs font-semibold transition bg-cyan-600 text-white" data-i18n="camShop">🏠 Ruang Ruko</button>
-      <button id="btnCamBench" class="px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="camBench">🔬 Meja Servis 3D</button>
+    <!-- Center: 3-Mode Camera Switcher -->
+    <div class="hidden md:flex items-center gap-1 pointer-events-auto glass-panel rounded-xl p-1">
+      <button id="btnCamWide" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-cyan-600 text-white" data-i18n="camWide">🏪 Ruko Wide</button>
+      <button id="btnCamCounter" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="camCounter">🤝 Kasir</button>
+      <button id="btnCamBench" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="camBench">🔬 Meja Servis</button>
     </div>
 
-    <!-- Right: Audio, Help, Language -->
+    <!-- Right: Graphics Quality, Upgrades, Audio, Language -->
     <div class="flex items-center gap-1.5 pointer-events-auto">
+      <button id="btnQuality" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-mono-tech font-bold text-cyan-300 hover:border-cyan-400">ULTRA</button>
       <button id="btnShopUpgrades" class="glass-panel hover:border-amber-400/70 px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-300 flex items-center gap-1">
         <span>🛠️</span><span class="hidden sm:inline" data-i18n="btnUpgrade">Upgrade</span>
       </button>
@@ -183,40 +201,93 @@
     </div>
   </header>
 
-  <!-- SHOP VIEW: CUSTOMER DIALOGUE & JOB CARD -->
-  <div id="customerCard" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-xl glass-panel rounded-2xl p-4 hidden">
-    <div class="flex items-start justify-between gap-3 mb-2">
+  <!-- SHOP / COUNTER VIEW: CUSTOMER INTAKE & 3-TIER PRICE NEGOTIATION PANEL -->
+  <div id="negotiationPanel" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-2xl glass-panel rounded-2xl p-4 hidden">
+    <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
       <div class="flex items-center gap-2.5">
-        <div id="custAvatarBadge" class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-lg shadow-lg">👤</div>
+        <div id="custAvatarBadge" class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-xl shadow-lg">👤</div>
         <div>
-          <div class="flex items-center gap-2">
-            <h3 id="custName" class="text-sm font-bold text-white">Budi Santoso</h3>
-            <span id="custDeviceBadge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">SMARTPHONE</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <h3 id="custName" class="text-sm font-extrabold text-white">Budi Santoso</h3>
+            <span id="custArchetypeBadge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-400/30">MAHASISWA HEMAT</span>
+            <span id="custDeviceBadge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">LAPTOP GAMING</span>
           </div>
-          <div id="custRewardLine" class="text-[11px] text-emerald-400 font-mono-tech">Est. Bayaran: $120 + Tip</div>
+          <div id="custEstPartCost" class="text-[11px] text-slate-400 font-mono-tech mt-0.5">Est. Modal Spare Part: Rp 85.000</div>
         </div>
       </div>
-      <div id="custStatePill" class="text-[10px] font-mono-tech px-2 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700">MENUNGGU</div>
+      <div id="custStatusTag" class="text-[10px] font-mono-tech px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 font-bold">NEGOSIASI HARGA</div>
     </div>
 
-    <p id="custDialogue" class="text-xs sm:text-sm text-slate-200 bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 leading-relaxed mb-3">
-      "Mas teknisi, HP saya tiba-tiba mati total waktu dicas, bagian bawahnya terasa panas!"
+    <p id="custDialogue" class="text-xs sm:text-sm text-slate-100 bg-slate-900/75 rounded-xl p-2.5 border border-slate-800 leading-relaxed mb-3">
+      "Mas teknisi, laptop saya mati total pas lagi ngerjain tugas. Bisa dibenerin nggak? Kalau bisa jangan mahal-mahal ya Mas..."
     </p>
 
-    <div class="flex items-center justify-end gap-2">
-      <button id="btnStartRepair" class="btn-emerald px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-        <span>🔧</span><span data-i18n="btnAcceptRepair">Terima & Mulai Servis</span>
+    <!-- 3-Tier Price Quote Buttons -->
+    <div id="priceTierGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <!-- Tier 1: Low (100% Accept) -->
+      <button id="btnTierLow" class="tier-card text-left rounded-xl p-2.5 bg-emerald-950/60 border border-emerald-500/50 hover:border-emerald-300">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300" data-i18n="tierLowLabel">1. Harga Murah</span>
+          <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 font-bold">100% MAU</span>
+        </div>
+        <div id="priceLowVal" class="text-base font-extrabold font-mono-tech text-white">Rp 140.000</div>
+        <div class="text-[10px] text-emerald-200/80 mt-0.5" data-i18n="tierLowDesc">Untung tipis, pelanggan pasti deal!</div>
       </button>
+
+      <!-- Tier 2: Medium (Probabilistic) -->
+      <button id="btnTierMed" class="tier-card text-left rounded-xl p-2.5 bg-amber-950/50 border border-amber-500/50 hover:border-amber-300">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300" data-i18n="tierMedLabel">2. Harga Sedang</span>
+          <span id="chanceMedBadge" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 font-bold">~68% MAU</span>
+        </div>
+        <div id="priceMedVal" class="text-base font-extrabold font-mono-tech text-white">Rp 235.000</div>
+        <div class="text-[10px] text-amber-200/80 mt-0.5" data-i18n="tierMedDesc">Harga pasaran, kadang mau kadang tidak.</div>
+      </button>
+
+      <!-- Tier 3: High (Risky Probabilistic) -->
+      <button id="btnTierHigh" class="tier-card text-left rounded-xl p-2.5 bg-rose-950/50 border border-rose-500/50 hover:border-rose-300">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300" data-i18n="tierHighLabel">3. Harga Tinggi</span>
+          <span id="chanceHighBadge" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 font-bold">~32% MAU</span>
+        </div>
+        <div id="priceHighVal" class="text-base font-extrabold font-mono-tech text-white">Rp 360.000</div>
+        <div class="text-[10px] text-rose-200/80 mt-0.5" data-i18n="tierHighDesc">Untung besar, berisiko ditolak!</div>
+      </button>
+    </div>
+
+    <!-- Negotiation Result Action Row (shown briefly after accept/decline) -->
+    <div id="negoResultRow" class="hidden mt-2 flex items-center justify-between bg-slate-900/85 rounded-xl p-2.5 border border-slate-700">
+      <div id="negoResultMsg" class="text-xs sm:text-sm font-bold text-emerald-300"></div>
+      <button id="btnProceedBench" class="btn-emerald px-4 py-1.5 rounded-xl text-xs font-bold text-white hidden" data-i18n="btnGoBench">Bawa ke Meja Servis →</button>
     </div>
   </div>
 
-  <!-- WORKBENCH VIEW: LEFT DMM & PSU READOUT + ORBIT SLIDER -->
+  <!-- WORKBENCH VIEW: LEFT STEP-BY-STEP REPAIR CHECKLIST -->
+  <div id="checklistPanel" class="fixed top-16 left-3 z-30 w-52 sm:w-56 glass-panel rounded-xl p-2.5 hidden">
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300" data-i18n="checklistTitle">📋 Alur Servis Realistis</span>
+      <span id="agreedPricePill" class="text-[10px] font-mono-tech text-emerald-400 font-bold">Rp 0</span>
+    </div>
+    <ul id="stepList" class="space-y-1 text-[11px] text-slate-400">
+      <li id="step1" class="step-item">1. Buka semua baut casing (Obeng 1)</li>
+      <li id="step2" class="step-item">2. Congkel & lepas casing (Spudger 2)</li>
+      <li id="step3" class="step-item">3. Diagnosa PCB (Multimeter 3 / Termal 4)</li>
+      <li id="step4" class="step-item">4. Solder & ganti part rusak (5 & 6)</li>
+      <li id="step5" class="step-item">5. Uji daya Bench PSU (Space)</li>
+      <li id="step6" class="step-item">6. Rakit kembali casing & baut</li>
+    </ul>
+    <div class="mt-2 pt-1.5 border-t border-slate-800 text-[10px] text-slate-400 flex items-center justify-between">
+      <span data-i18n="orbitHint">🖱️ Klik kanan/drag: Putar Kamera</span>
+    </div>
+  </div>
+
+  <!-- WORKBENCH VIEW: RIGHT PSU & DMM PANEL -->
   <div id="benchSidePanel" class="fixed top-16 right-3 z-30 w-56 sm:w-64 flex flex-col gap-2 hidden">
-    <!-- Bench PSU & Board Status -->
+    <!-- Bench PSU & Actions -->
     <div class="glass-panel rounded-xl p-2.5">
       <div class="flex items-center justify-between mb-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300" data-i18n="psuTitle">Bench PSU & Status PCB</span>
-        <span id="psuStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span id="psuStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
       </div>
       <div class="lcd-display rounded-lg p-2 font-mono-tech grid grid-cols-2 gap-1.5 text-center">
         <div>
@@ -228,19 +299,22 @@
           <div id="psuCurr" class="text-sm font-bold">0.00 A</div>
         </div>
       </div>
-      <div class="mt-2 flex gap-1.5">
-        <button id="btnTestPSU" class="btn-amber flex-1 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 flex items-center justify-center gap-1">
-          <span>⚡</span><span data-i18n="btnTestPSU">Uji Daya (Space)</span>
-        </button>
-        <button id="btnDeliver" class="btn-emerald px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white" data-i18n="btnDeliver">Serahkan</button>
+      <div class="mt-2 flex flex-col gap-1.5">
+        <div class="flex gap-1.5">
+          <button id="btnTestPSU" class="btn-amber flex-1 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 flex items-center justify-center gap-1">
+            <span>⚡</span><span data-i18n="btnTestPSU">Uji PSU (Space)</span>
+          </button>
+          <button id="btnReassemble" class="tool-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-cyan-300 hidden" data-i18n="btnReassemble">🔩 Rakit</button>
+        </div>
+        <button id="btnDeliver" class="btn-emerald w-full py-1.5 rounded-lg text-[11px] font-bold text-white opacity-50 cursor-not-allowed" disabled data-i18n="btnDeliver">✅ Serahkan ke Pelanggan</button>
       </div>
     </div>
 
-    <!-- Digital Multimeter Floating LCD (shown when Tool 2 is active) -->
+    <!-- Digital Multimeter Floating LCD (Tool 3) -->
     <div id="dmmPanel" class="glass-panel rounded-xl p-2.5 hidden">
       <div class="flex items-center justify-between mb-1">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">📟 DIGITAL MULTIMETER</span>
-        <span id="dmmModeBadge" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">AUTO Ω/V</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">📟 MULTIMETER DIGITAL</span>
+        <span class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">AUTO Ω/V</span>
       </div>
       <div class="lcd-display rounded-lg p-2 font-mono-tech space-y-1">
         <div class="flex justify-between text-xs">
@@ -254,53 +328,46 @@
         <div id="dmmDiag" class="text-[10px] text-cyan-300 pt-1 border-t border-emerald-900/60 truncate">Sentuh komponen pada PCB</div>
       </div>
     </div>
-
-    <!-- Guided Tutorial / Fault Checklist -->
-    <div class="glass-panel rounded-xl p-2.5">
-      <div class="flex items-center justify-between mb-1">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300" data-i18n="diagNotes">Catatan Teknisi</span>
-        <span id="faultProgressBadge" class="text-[10px] font-mono-tech text-amber-300">? / ?</span>
-      </div>
-      <div id="benchHintText" class="text-[11px] text-slate-300 leading-snug">
-        Gunakan Inspeksi (1), Multimeter (2), atau Termal FLIR (3) untuk menemukan komponen rusak.
-      </div>
-    </div>
   </div>
 
-  <!-- WORKBENCH VIEW: BOTTOM 5-TOOL DOCK & SPARE PARTS DRAWER -->
-  <div id="benchToolDock" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 w-[96%] max-w-2xl hidden">
-    <!-- Spare Parts Drawer (shown when Tool 5 is active) -->
+  <!-- WORKBENCH VIEW: BOTTOM 6-TOOL DOCK & SPARE PARTS DRAWER -->
+  <div id="benchToolDock" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 w-[98%] max-w-3xl hidden">
+    <!-- Spare Parts Drawer (shown when Tool 6 is active) -->
     <div id="partsDrawer" class="glass-panel rounded-xl px-2.5 py-2 flex items-center gap-1.5 overflow-x-auto max-w-full hidden">
-      <span class="text-[10px] font-bold text-slate-400 uppercase px-1 shrink-0" data-i18n="selectPart">Pilih Part:</span>
-      <button data-part="capacitor" class="part-btn tool-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🔋 Cap ($8)</button>
-      <button data-part="mosfet" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🔲 MOSFET ($14)</button>
-      <button data-part="ic" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🖥️ IC Chip ($18)</button>
-      <button data-part="resistor" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">⚡ Resistor ($4)</button>
-      <button data-part="fuse" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🧨 Fuse ($5)</button>
-      <button data-part="inductor" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🌀 Inductor ($10)</button>
+      <span class="text-[10px] font-bold text-slate-400 uppercase px-1 shrink-0" data-i18n="selectPart">Spare Part:</span>
+      <button data-part="capacitor" class="part-btn tool-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🔋 Cap</button>
+      <button data-part="mosfet" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🔲 MOSFET</button>
+      <button data-part="ic" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🖥️ IC Chip</button>
+      <button data-part="resistor" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">⚡ Resistor</button>
+      <button data-part="fuse" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🧨 Fuse</button>
+      <button data-part="inductor" class="part-btn tool-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">🌀 Inductor</button>
     </div>
 
-    <!-- 5 Main Tools -->
-    <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1.5 shadow-2xl">
-      <button data-tool="1" class="dock-btn tool-btn active px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
-        <span class="text-base leading-none mb-1">🔍</span>
-        <span class="text-[10px] font-bold" data-i18n="tool1">1. Inspeksi</span>
+    <!-- 6 Main Tools -->
+    <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1 sm:gap-1.5 shadow-2xl overflow-x-auto max-w-full">
+      <button data-tool="1" class="dock-btn tool-btn active px-2.5 sm:px-3 py-2 rounded-xl flex flex-col items-center min-w-[60px] sm:min-w-[82px]">
+        <span class="text-base leading-none mb-1">🪛</span>
+        <span class="text-[10px] font-bold" data-i18n="tool1">1. Obeng</span>
       </button>
-      <button data-tool="2" class="dock-btn tool-btn px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+      <button data-tool="2" class="dock-btn tool-btn px-2.5 sm:px-3 py-2 rounded-xl flex flex-col items-center min-w-[60px] sm:min-w-[82px]">
+        <span class="text-base leading-none mb-1">🔧</span>
+        <span class="text-[10px] font-bold" data-i18n="tool2">2. Spudger</span>
+      </button>
+      <button data-tool="3" class="dock-btn tool-btn px-2.5 sm:px-3 py-2 rounded-xl flex flex-col items-center min-w-[60px] sm:min-w-[82px]">
         <span class="text-base leading-none mb-1">📟</span>
-        <span class="text-[10px] font-bold" data-i18n="tool2">2. Multimeter</span>
+        <span class="text-[10px] font-bold" data-i18n="tool3">3. Multimeter</span>
       </button>
-      <button data-tool="3" class="dock-btn tool-btn px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+      <button data-tool="4" class="dock-btn tool-btn px-2.5 sm:px-3 py-2 rounded-xl flex flex-col items-center min-w-[60px] sm:min-w-[82px]">
         <span class="text-base leading-none mb-1">🌡️</span>
-        <span class="text-[10px] font-bold" data-i18n="tool3">3. Termal</span>
+        <span class="text-[10px] font-bold" data-i18n="tool4">4. Termal</span>
       </button>
-      <button data-tool="4" class="dock-btn tool-btn px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+      <button data-tool="5" class="dock-btn tool-btn px-2.5 sm:px-3 py-2 rounded-xl flex flex-col items-center min-w-[60px] sm:min-w-[82px]">
         <span class="text-base leading-none mb-1">🔥</span>
-        <span class="text-[10px] font-bold" data-i18n="tool4">4. Solder</span>
+        <span class="text-[10px] font-bold" data-i18n="tool5">5. Solder</span>
       </button>
-      <button data-tool="5" class="dock-btn tool-btn px-3 py-2 rounded-xl flex flex-col items-center min-w-[64px] sm:min-w-[82px]">
+      <button data-tool="6" class="dock-btn tool-btn px-2.5 sm:px-3 py-2 rounded-xl flex flex-col items-center min-w-[60px] sm:min-w-[82px]">
         <span class="text-base leading-none mb-1">🧰</span>
-        <span class="text-[10px] font-bold" data-i18n="tool5">5. Spare Part</span>
+        <span class="text-[10px] font-bold" data-i18n="tool6">6. Spare Part</span>
       </button>
     </div>
   </div>
@@ -308,38 +375,38 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl glass-dark border border-cyan-400/50 text-xs font-semibold text-white shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 text-center max-w-md"></div>
 
-  <!-- START SCREEN OVERLAY (FLOATING OVER LIVE 3D RUKO) -->
-  <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-slate-950/60">
-    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center border border-cyan-400/30 shadow-2xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-mono-tech font-bold mb-4">
-        <span>⚡ 3D ELECTRONICS REPAIR SIMULATOR</span>
+  <!-- START SCREEN OVERLAY (FLOATING OVER WIDE LIVE 3D RUKO) -->
+  <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-slate-950/55">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 text-center border border-cyan-400/35 shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-mono-tech font-bold mb-3">
+        <span>⚡ ULTRA-HD 3D REPAIR SHOP SIMULATOR</span>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-1.5">
         VOLTFORGE <span class="text-cyan-400">3D</span>
       </h1>
-      <p class="text-sm text-amber-300 font-semibold mb-4" data-i18n="startSubtitle">Master Technician — Bengkel Servis Ruko HD</p>
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6" data-i18n="startDesc">
-        Jadilah Master Teknisi di ruko servis elektronik Anda sendiri! Terima pelanggan setiap hari, diagnosa PCB 3D dengan Multimeter & Kamera Termal FLIR, solder komponen rusak, dan bangun reputasi bengkel terbaik.
+      <p class="text-sm text-amber-300 font-bold mb-4" data-i18n="startSubtitle">Master Technician — Ruko Edition</p>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5" data-i18n="startDesc">
+        Rasakan kehidupan nyata tukang servis elektronik di ruko 3D ultra-HD! Negosiasikan 3 pilihan harga dengan pelanggan, bongkar baut & casing, diagnosa PCB dengan Multimeter & Kamera Termal FLIR, solder komponen, lalu rakit kembali!
       </p>
 
-      <div class="grid grid-cols-3 gap-2 mb-6 text-[11px] text-slate-300">
-        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
-          <div class="text-lg mb-0.5">🔍📟🌡️</div>
-          <div data-i18n="feat1">Diagnosa Realistis</div>
+      <div class="grid grid-cols-3 gap-2 mb-6 text-[11px] text-slate-200">
+        <div class="bg-slate-900/75 rounded-xl p-2.5 border border-slate-800">
+          <div class="text-lg mb-0.5">🤝💰</div>
+          <div class="font-semibold" data-i18n="feat1">3 Opsi Negosiasi</div>
         </div>
-        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
-          <div class="text-lg mb-0.5">🔥🧰⚡</div>
-          <div data-i18n="feat2">Solder & Uji PSU</div>
+        <div class="bg-slate-900/75 rounded-xl p-2.5 border border-slate-800">
+          <div class="text-lg mb-0.5">🪛🔧🔥</div>
+          <div class="font-semibold" data-i18n="feat2">Bongkar & Solder 3D</div>
         </div>
-        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
-          <div class="text-lg mb-0.5">🏪⭐🛠️</div>
-          <div data-i18n="feat3">Upgrade Ruko 3D</div>
+        <div class="bg-slate-900/75 rounded-xl p-2.5 border border-slate-800">
+          <div class="text-lg mb-0.5">🏪🌆✨</div>
+          <div class="font-semibold" data-i18n="feat3">Ruko POV Luas HD</div>
         </div>
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
         <button id="btnPlayGame" class="btn-emerald w-full sm:w-auto px-8 py-3 rounded-2xl text-sm font-extrabold text-white tracking-wide shadow-xl">
-          ▶ <span data-i18n="btnPlay">MULAI SERVIS</span>
+          ▶ <span data-i18n="btnPlay">BUKA RUKO & MULAI</span>
         </button>
         <div class="flex rounded-xl overflow-hidden border border-slate-700 bg-slate-900 text-xs font-bold">
           <button id="startLangID" class="px-3 py-2.5 bg-cyan-600 text-white">🇮🇩 ID</button>
@@ -364,182 +431,251 @@
   <script>
     /**
      * ============================================================================
-     * VOLTFORGE 3D: MASTER TECHNICIAN
-     * Single-File HD 3D Electronics Repair Shop Simulator (Three.js + Web Audio)
+     * VOLTFORGE 3D: MASTER TECHNICIAN — RUKO EDITION
+     * Ultra-HD Single-File 3D Electronics Repair Shop Simulator (Three.js + WebAudio)
      * ============================================================================
      */
 
     // ==========================================================================
-    // 1. BILINGUAL DICTIONARY (ID | EN)
+    // 1. BILINGUAL DICTIONARY (ID | EN) & CURRENCY FORMATTER
     // ==========================================================================
     const I18N = {
       id: {
-        startSubtitle: "Master Technician — Bengkel Servis Ruko HD",
-        startDesc: "Jadilah Master Teknisi di ruko servis elektronik Anda sendiri! Terima pelanggan setiap hari, diagnosa PCB 3D dengan Multimeter & Kamera Termal FLIR, solder komponen rusak, dan bangun reputasi bengkel terbaik.",
-        feat1: "Diagnosa Realistis",
-        feat2: "Solder & Uji PSU",
-        feat3: "Upgrade Ruko 3D",
-        btnPlay: "MULAI SERVIS",
-        camShop: "🏠 Ruang Ruko",
-        camBench: "🔬 Meja Servis 3D",
+        startSubtitle: "Master Technician — Ruko Edition",
+        startDesc: "Rasakan kehidupan nyata tukang servis elektronik di ruko 3D ultra-HD! Negosiasikan 3 pilihan harga dengan pelanggan, bongkar baut & casing, diagnosa PCB dengan Multimeter & Kamera Termal FLIR, solder komponen, lalu rakit kembali!",
+        feat1: "3 Opsi Negosiasi",
+        feat2: "Bongkar & Solder 3D",
+        feat3: "Ruko POV Luas HD",
+        btnPlay: "BUKA RUKO & MULAI",
+        camWide: "🏪 Ruko Wide",
+        camCounter: "🤝 Kasir",
+        camBench: "🔬 Meja Servis",
         btnUpgrade: "Upgrade",
-        btnAcceptRepair: "Terima & Mulai Servis",
+        tierLowLabel: "1. Harga Murah",
+        tierLowDesc: "Untung tipis, pelanggan pasti deal!",
+        tierMedLabel: "2. Harga Sedang",
+        tierMedDesc: "Harga pasaran, kadang mau kadang tidak.",
+        tierHighLabel: "3. Harga Tinggi",
+        tierHighDesc: "Untung besar, berisiko ditolak!",
+        btnGoBench: "Bawa ke Meja Servis →",
+        checklistTitle: "📋 Alur Servis Realistis",
+        orbitHint: "🖱️ Klik kanan/drag: Putar Kamera",
         psuTitle: "Bench PSU & Status PCB",
-        btnTestPSU: "Uji Daya (Space)",
-        btnDeliver: "Serahkan",
-        diagNotes: "Catatan Teknisi",
-        selectPart: "Pilih Part:",
-        tool1: "1. Inspeksi",
-        tool2: "2. Multimeter",
-        tool3: "3. Termal",
-        tool4: "4. Solder",
-        tool5: "5. Spare Part",
+        btnTestPSU: "Uji PSU (Space)",
+        btnReassemble: "🔩 Rakit",
+        btnDeliver: "✅ Serahkan ke Pelanggan",
+        selectPart: "Spare Part:",
+        tool1: "1. Obeng",
+        tool2: "2. Spudger",
+        tool3: "3. Multimeter",
+        tool4: "4. Termal",
+        tool5: "5. Solder",
+        tool6: "6. Spare Part",
         dayLabel: "HARI",
         custLabel: "PELANGGAN",
-        estPay: "Est. Bayaran",
-        waiting: "MENUNGGU",
-        repairing: "DISERVIS",
-        fixed: "SELESAI",
-        hintStart: "Langkah 1: Gunakan Inspeksi (1), Multimeter (2), atau Termal FLIR (3) untuk mencari komponen rusak. Tahan klik dengan Solder (4) untuk melepas/reflow, lalu pasang part baru (5) & Uji Daya (Space)!",
+        estPartCost: "Est. Modal Spare Part",
+        steps: [
+          "1. Buka semua baut casing (Obeng 1)",
+          "2. Congkel & lepas casing (Spudger 2)",
+          "3. Diagnosa PCB (Multimeter 3 / Termal 4)",
+          "4. Solder & ganti part rusak (5 & 6)",
+          "5. Uji daya Bench PSU (Space)",
+          "6. Rakit kembali casing & baut"
+        ],
+        archetypes: [
+          { id: 'student', name: 'MAHASISWA HEMAT', medMod: -0.08, highMod: -0.14, tipMult: 0.7 },
+          { id: 'office',  name: 'PEKERJA KANTORAN', medMod: 0.04, highMod: 0.0, tipMult: 1.0 },
+          { id: 'sultan',  name: 'GAMER / SULTAN', medMod: 0.14, highMod: 0.22, tipMult: 1.6 },
+          { id: 'homemaker', name: 'IBU RUMAH TANGGA', medMod: -0.04, highMod: -0.10, tipMult: 0.9 },
+          { id: 'creator', name: 'KONTEN KREATOR', medMod: 0.10, highMod: 0.14, tipMult: 1.3 }
+        ],
+        acceptLines: [
+          '"Oke deal Mas! Tolong dibenerin sampai normal ya, saya tunggu!"',
+          '"Sip masuk akal harganya Mas, langsung dikerjakan saja ya!"',
+          '"Baik Mas teknisi, saya percaya sama bengkel ini. Gas servis!"'
+        ],
+        rejectLines: [
+          '"Waduh kemahalan Mas, saya coba tanya konter sebelah dulu ya..."',
+          '"Aduh budget saya nggak masuk Mas, maaf belum jadi dulu ya."',
+          '"Wah tinggi banget harganya Mas, lain kali aja deh ya..."'
+        ],
         partNames: {
-          capacitor: "Kapasitor Elektrolit",
+          capacitor: "Kapasitor SMD/Elco",
           mosfet: "Power MOSFET",
-          ic: "IC Microchip",
-          resistor: "Resistor Daya",
-          fuse: "Sekering Keramik",
-          inductor: "Induktor Tembaga"
+          ic: "IC Regulator",
+          resistor: "Resistor Presisi",
+          fuse: "Sekering Termal",
+          inductor: "Induktor Coil"
         },
         faultDesc: {
-          ok: "Kondisi fisik normal & baik.",
-          short: "KORSLET (SHORT)! Terdeteksi panas berlebih & resistansi 0Ω.",
-          burnt: "TERBAKAR! Terlihat bekas gosong & bau hangus.",
-          bulging: "MENGGEMBUNG! Kapasitor bocor/kembung, wajib diganti.",
-          cold_solder: "SOLDERAN RETAK! Cukup tahan klik dengan Solder (4) untuk Reflow.",
-          blown: "PUTUS (OPEN)! Tidak ada kontinuitas arus, wajib diganti."
+          ok: "Normal & sehat.",
+          short: "KORSLET (SHORT)! Panas berlebih & 0.02Ω.",
+          burnt: "TERBAKAR! Bekas gosong pada bodi.",
+          bulging: "MENGGEMBUNG! Kapasitor kembung, wajib ganti.",
+          cold_solder: "SOLDERAN RETAK! Tahan Solder (5) untuk Reflow.",
+          blown: "PUTUS (OPEN)! Tidak ada kontinuitas, wajib ganti."
         },
         devices: [
-          { id: 'phone', name: 'Mainboard Smartphone', color: 0x0b3b5c, v: 5.0, iNorm: 0.45, reward: 95,
-            symptom: '"Mas, HP saya mati total pas dicas, bagian bawahnya terasa panas sekali!"' },
-          { id: 'laptop', name: 'Motherboard Laptop Gaming', color: 0x161b22, v: 19.0, iNorm: 1.85, reward: 165,
-            symptom: '"Laptop gaming saya tiba-tiba mati saat main game berat, lampu charger ikut padam."' },
-          { id: 'tv', name: 'Power Supply TV LED 50"', color: 0x0f4c2e, v: 12.0, iNorm: 1.20, reward: 130,
-            symptom: '"TV LED di rumah cuma kedip-kedip lampu standby, layarnya tidak mau menyala."' },
-          { id: 'amp', name: 'Amplifier Audio Hi-Fi', color: 0x14532d, v: 24.0, iNorm: 1.50, reward: 145,
-            symptom: '"Suara amplifier saya kresek-kresek lalu mati, sempat keluar sedikit asap."' },
-          { id: 'drone', name: 'Flight Controller Drone', color: 0x1e1b2e, v: 11.1, iNorm: 0.85, reward: 140,
-            symptom: '"Habis mendarat keras, drone tidak mau arming dan ESC-nya tidak merespons."' },
-          { id: 'gpu', name: 'PCB Kartu Grafis GPU', color: 0x111827, v: 12.0, iNorm: 2.10, reward: 210,
-            symptom: '"PC saya tidak mau tampil gambar, kipas GPU cuma berputar sebentar lalu berhenti."' },
-          { id: 'ac', name: 'Modul Smart Inverter AC', color: 0x0d4a42, v: 15.0, iNorm: 0.95, reward: 155,
-            symptom: '"AC inverter di kantor muncul kode error E5 setelah listrik sempat jeglek."' }
+          { id: 'laptop', name: 'Laptop Gaming', color: 0x0f172a, pcbColor: 0x0d2b45, v: 19.0, iNorm: 1.85, basePrice: 280000, partEst: 75000,
+            symptom: '"Laptop gaming saya mati total pas main game berat, charger ikut padam!"' },
+          { id: 'phone', name: 'Smartphone Flagship', color: 0x1e293b, pcbColor: 0x0b3b5c, v: 5.0, iNorm: 0.48, basePrice: 190000, partEst: 45000,
+            symptom: '"HP saya tiba-tiba mati pas dicas, bagian belakangnya panas banget Mas!"' },
+          { id: 'console', name: 'PlayStation Console', color: 0xf1f5f9, pcbColor: 0x143d2b, v: 12.0, iNorm: 2.20, basePrice: 340000, partEst: 90000,
+            symptom: '"PS saya cuma bunyi bip sekali lalu mati, tidak mau tampil di TV."' },
+          { id: 'psu', name: 'Desktop PSU 750W', color: 0x18181b, pcbColor: 0x164e33, v: 12.0, iNorm: 1.50, basePrice: 220000, partEst: 55000,
+            symptom: '"Habis mati lampu, PSU PC saya langsung bunyi cetek dan tidak mau nyala."' },
+          { id: 'amp', name: 'Amplifier Hi-Fi', color: 0x27272a, pcbColor: 0x14532d, v: 24.0, iNorm: 1.40, basePrice: 250000, partEst: 65000,
+            symptom: '"Amplifier audio saya sempat keluar asap tipis lalu suaranya hilang total."' },
+          { id: 'gpu', name: 'Kartu Grafis GPU', color: 0x111827, pcbColor: 0x1e1b2e, v: 12.0, iNorm: 2.40, basePrice: 420000, partEst: 110000,
+            symptom: '"PC nyala tapi layar gelap, kipas GPU muter sebentar lalu berhenti."' }
         ],
-        toastReflowed: "✅ Solderan berhasil di-Reflow dengan rapi!",
-        toastRemoved: "🔥 Komponen rusak dilepas! Gunakan Spare Part (5) untuk memasang pengganti.",
-        toastInstalled: "🧰 Komponen baru terpasang & tersolder sempurna!",
-        toastWrongPart: "⚠️ Jenis komponen tidak cocok dengan pad ini!",
-        toastNoCash: "⚠️ Uang tidak cukup untuk membeli komponen ini!",
-        toastPsuPass: "⚡ UJI DAYA SUKSES! Tegangan & arus normal, LED indikator hijau menyala!",
+        toastScrewOut: "🪛 Baut dilepas ke nampan magnet!",
+        toastAllScrewsOut: "✅ Semua baut lepas! Gunakan Spudger (2) untuk membuka casing.",
+        toastCaseOpened: "🔧 Casing terbuka! Sekarang diagnosa PCB dengan Multimeter (3) atau Termal (4).",
+        toastNeedScrewsFirst: "⚠️ Lepas semua baut dengan Obeng (1) terlebih dahulu!",
+        toastReflowed: "✅ Solderan retak berhasil di-Reflow sempurna!",
+        toastRemoved: "🔥 Komponen rusak dilepas! Pasang pengganti dari Spare Part (6).",
+        toastInstalled: "🧰 Komponen baru terpasang & tersolder rapi!",
+        toastWrongPart: "⚠️ Jenis spare part tidak cocok dengan pad ini!",
+        toastNoCash: "⚠️ Uang kas tidak cukup!",
+        toastPsuPass: "⚡ UJI PSU SUKSES! Arus normal, LED hijau menyala & kipas berputar! Sekarang rakit kembali casing.",
         toastPsuFail: "💥 PERINGATAN! Masih ada kerusakan/korslet pada PCB!",
-        reviewPerfect: "Luar biasa! Cepat, rapi, dan alat kembali normal seperti baru!",
-        reviewGood: "Bagus sekali, alat sudah menyala normal. Terima kasih Mas Teknisi!",
-        reviewBad: "Waduh, alatnya masih belum normal nih... semoga lain kali lebih teliti.",
-        deliveryTitle: "Laporan Servis Pelanggan",
+        toastReassembled: "🔩 Casing & baut terpasang rapi! Klik Serahkan ke Pelanggan.",
+        deliveryTitle: "Serah Terima & Pembayaran",
         btnNextCust: "Pelanggan Berikutnya →",
         btnEndDay: "Tutup Ruko & Rekap Harian →",
         daySummaryTitle: "Rekap Harian Ruko VOLTFORGE",
-        btnNextDay: "Buka Ruko Hari Berikutnya ☀",
+        btnNextDay: "Buka Ruko Besok Pagi ☀",
         upgradeTitle: "Upgrade Skill & Bengkel Ruko",
         btnClose: "Tutup"
       },
       en: {
-        startSubtitle: "Master Technician — 3D Shophouse Repair Simulator",
-        startDesc: "Run your own 3D electronics repair shophouse! Welcome daily customers, diagnose 3D PCBs with a Digital Multimeter & FLIR Thermal Camera, solder faulty parts, and grow your reputation.",
-        feat1: "Realistic Diagnostics",
-        feat2: "3D Soldering & PSU",
-        feat3: "Ruko Shop Upgrades",
-        btnPlay: "START SHIFT",
-        camShop: "🏠 Shop Counter",
-        camBench: "🔬 3D Workbench",
+        startSubtitle: "Master Technician — Ruko Edition",
+        startDesc: "Experience real-life electronics repair in an ultra-HD 3D shophouse! Negotiate 3 price tiers with customers, unscrew & pry casings, diagnose 3D PCBs with Multimeter & FLIR Thermal Cam, solder parts, and reassemble!",
+        feat1: "3-Tier Negotiation",
+        feat2: "Disassemble & Solder",
+        feat3: "Wide HD Shophouse",
+        btnPlay: "OPEN SHOP & START",
+        camWide: "🏪 Wide Shop",
+        camCounter: "🤝 Counter",
+        camBench: "🔬 Workbench",
         btnUpgrade: "Upgrades",
-        btnAcceptRepair: "Accept & Start Repair",
+        tierLowLabel: "1. Economy Price",
+        tierLowDesc: "Slim margin, 100% guaranteed deal!",
+        tierMedLabel: "2. Standard Price",
+        tierMedDesc: "Fair market rate, probabilistic.",
+        tierHighLabel: "3. Premium Price",
+        tierHighDesc: "High profit, risky walkout chance!",
+        btnGoBench: "Take to Workbench →",
+        checklistTitle: "📋 Repair Workflow",
+        orbitHint: "🖱️ Right-drag: Orbit Camera",
         psuTitle: "Bench PSU & PCB Status",
         btnTestPSU: "Power Test (Space)",
-        btnDeliver: "Deliver",
-        diagNotes: "Technician Notes",
-        selectPart: "Select Part:",
-        tool1: "1. Inspect",
-        tool2: "2. Multimeter",
-        tool3: "3. Thermal",
-        tool4: "4. Solder",
-        tool5: "5. Spare Parts",
+        btnReassemble: "🔩 Reassemble",
+        btnDeliver: "✅ Hand Over to Customer",
+        selectPart: "Spare Part:",
+        tool1: "1. Driver",
+        tool2: "2. Spudger",
+        tool3: "3. Multimeter",
+        tool4: "4. Thermal",
+        tool5: "5. Solder",
+        tool6: "6. Parts",
         dayLabel: "DAY",
         custLabel: "CUSTOMER",
-        estPay: "Est. Payout",
-        waiting: "WAITING",
-        repairing: "REPAIRING",
-        fixed: "READY",
-        hintStart: "Step 1: Use Inspect (1), Multimeter (2), or FLIR Thermal (3) to locate faulty parts. Hold click with Solder (4) to desolder/reflow, install new parts (5), and run Power Test (Space)!",
+        estPartCost: "Est. Spare Part Cost",
+        steps: [
+          "1. Remove all casing screws (Driver 1)",
+          "2. Pry & lift outer casing (Spudger 2)",
+          "3. Diagnose PCB (Multimeter 3 / Thermal 4)",
+          "4. Desolder & replace faulty parts (5 & 6)",
+          "5. Run Bench PSU Power Test (Space)",
+          "6. Reassemble casing & screws"
+        ],
+        archetypes: [
+          { id: 'student', name: 'BUDGET STUDENT', medMod: -0.08, highMod: -0.14, tipMult: 0.7 },
+          { id: 'office',  name: 'OFFICE WORKER', medMod: 0.04, highMod: 0.0, tipMult: 1.0 },
+          { id: 'sultan',  name: 'GAMER / VIP', medMod: 0.14, highMod: 0.22, tipMult: 1.6 },
+          { id: 'homemaker', name: 'HOMEMAKER', medMod: -0.04, highMod: -0.10, tipMult: 0.9 },
+          { id: 'creator', name: 'CONTENT CREATOR', medMod: 0.10, highMod: 0.14, tipMult: 1.3 }
+        ],
+        acceptLines: [
+          '"Deal! Please fix it good as new, I\'ll wait!"',
+          '"Sounds fair to me, go ahead and repair it!"',
+          '"Alright tech, I trust your shop. Let\'s do it!"'
+        ],
+        rejectLines: [
+          '"Whoa, too pricey for me. I\'ll check the shop next door..."',
+          '"Sorry, that\'s over my budget. Maybe another time."',
+          '"That\'s way too steep! I\'ll pass for now..."'
+        ],
         partNames: {
-          capacitor: "Electrolytic Capacitor",
+          capacitor: "SMD/Elco Capacitor",
           mosfet: "Power MOSFET",
-          ic: "IC Microchip",
-          resistor: "Power Resistor",
-          fuse: "Ceramic Fuse",
-          inductor: "Copper Inductor"
+          ic: "Regulator IC",
+          resistor: "Precision Resistor",
+          fuse: "Thermal Fuse",
+          inductor: "Inductor Coil"
         },
         faultDesc: {
-          ok: "Physical condition looks clean & healthy.",
-          short: "DEAD SHORT! Overheating hotspot & ~0Ω resistance.",
-          burnt: "BURNT! Visible scorch marks on package.",
-          bulging: "BULGING TOP! Leaking electrolytic cap, must replace.",
-          cold_solder: "CRACKED JOINT! Hold Solder (4) to Reflow.",
-          blown: "OPEN CIRCUIT! Blown fuse/path, must replace."
+          ok: "Healthy & normal.",
+          short: "DEAD SHORT! Overheating & 0.02Ω.",
+          burnt: "BURNT! Visible scorch marks.",
+          bulging: "BULGING! Leaking cap, must replace.",
+          cold_solder: "CRACKED JOINT! Hold Solder (5) to Reflow.",
+          blown: "OPEN CIRCUIT! Blown path, must replace."
         },
         devices: [
-          { id: 'phone', name: 'Smartphone Mainboard', color: 0x0b3b5c, v: 5.0, iNorm: 0.45, reward: 95,
-            symptom: '"Hey tech, my phone died while charging and the bottom got super hot!"' },
-          { id: 'laptop', name: 'Gaming Laptop Motherboard', color: 0x161b22, v: 19.0, iNorm: 1.85, reward: 165,
-            symptom: '"My gaming laptop shut off mid-match and now the charger light goes out."' },
-          { id: 'tv', name: '50" LED TV Power Supply', color: 0x0f4c2e, v: 12.0, iNorm: 1.20, reward: 130,
-            symptom: '"Our living room TV only blinks the standby LED and refuses to power on."' },
-          { id: 'amp', name: 'Hi-Fi Audio Amplifier', color: 0x14532d, v: 24.0, iNorm: 1.50, reward: 145,
-            symptom: '"The amplifier crackled loudly, smelled slightly burnt, and lost all output."' },
-          { id: 'drone', name: 'Drone Flight Controller', color: 0x1e1b2e, v: 11.1, iNorm: 0.85, reward: 140,
-            symptom: '"After a hard landing, my drone refuses to arm and the ESC won\'t chime."' },
-          { id: 'gpu', name: 'GPU Graphics Card PCB', color: 0x111827, v: 12.0, iNorm: 2.10, reward: 210,
-            symptom: '"No display output on my PC—the GPU fans spin for a second then stop."' },
-          { id: 'ac', name: 'Smart Inverter AC Board', color: 0x0d4a42, v: 15.0, iNorm: 0.95, reward: 155,
-            symptom: '"Our office inverter AC threw an E5 board fault right after a power surge."' }
+          { id: 'laptop', name: 'Gaming Laptop', color: 0x0f172a, pcbColor: 0x0d2b45, v: 19.0, iNorm: 1.85, basePrice: 280000, partEst: 75000,
+            symptom: '"My gaming laptop died mid-match and the charger LED goes out!"' },
+          { id: 'phone', name: 'Flagship Smartphone', color: 0x1e293b, pcbColor: 0x0b3b5c, v: 5.0, iNorm: 0.48, basePrice: 190000, partEst: 45000,
+            symptom: '"My phone shut off while charging and the back got super hot!"' },
+          { id: 'console', name: 'PlayStation Console', color: 0xf1f5f9, pcbColor: 0x143d2b, v: 12.0, iNorm: 2.20, basePrice: 340000, partEst: 90000,
+            symptom: '"My console beeps once then shuts down, zero display on TV."' },
+          { id: 'psu', name: 'Desktop PSU 750W', color: 0x18181b, pcbColor: 0x164e33, v: 12.0, iNorm: 1.50, basePrice: 220000, partEst: 55000,
+            symptom: '"After a power surge, my PC PSU clicked once and refuses to power on."' },
+          { id: 'amp', name: 'Hi-Fi Amplifier', color: 0x27272a, pcbColor: 0x14532d, v: 24.0, iNorm: 1.40, basePrice: 250000, partEst: 65000,
+            symptom: '"My audio amp let out a whiff of smoke and lost all sound output."' },
+          { id: 'gpu', name: 'GPU Graphics Card', color: 0x111827, pcbColor: 0x1e1b2e, v: 12.0, iNorm: 2.40, basePrice: 420000, partEst: 110000,
+            symptom: '"PC boots with no display, GPU fans spin briefly then stop."' }
         ],
+        toastScrewOut: "🪛 Screw removed to magnetic tray!",
+        toastAllScrewsOut: "✅ All screws out! Use Spudger (2) to pry open the casing.",
+        toastCaseOpened: "🔧 Casing removed! Diagnose PCB with Multimeter (3) or Thermal Cam (4).",
+        toastNeedScrewsFirst: "⚠️ Unscrew all casing screws with Driver (1) first!",
         toastReflowed: "✅ Cold solder joint cleanly reflowed!",
-        toastRemoved: "🔥 Faulty component desoldered! Use Spare Parts (5) to install a new one.",
-        toastInstalled: "🧰 Brand-new component installed & soldered!",
-        toastWrongPart: "⚠️ Component type does not match this footprint!",
-        toastNoCash: "⚠️ Not enough cash to buy this spare part!",
-        toastPsuPass: "⚡ POWER TEST PASSED! Stable voltage & current, green status LED ON!",
+        toastRemoved: "🔥 Faulty component desoldered! Install replacement from Parts (6).",
+        toastInstalled: "🧰 New component installed & soldered cleanly!",
+        toastWrongPart: "⚠️ Spare part type does not match this footprint!",
+        toastNoCash: "⚠️ Not enough cash!",
+        toastPsuPass: "⚡ PSU TEST PASSED! Stable power, green LED & fan spinning! Now reassemble.",
         toastPsuFail: "💥 WARNING! Fault/short still present on the PCB!",
-        reviewPerfect: "Incredible work! Fast, clean, and works like brand new!",
-        reviewGood: "Great repair, everything powers on smoothly. Thank you!",
-        reviewBad: "Hmm, it still doesn't work properly... I expected better.",
-        deliveryTitle: "Customer Service Report",
+        toastReassembled: "🔩 Casing & screws reassembled! Ready to hand over to customer.",
+        deliveryTitle: "Handover & Payment",
         btnNextCust: "Next Customer →",
         btnEndDay: "Close Shop & Daily Summary →",
-        daySummaryTitle: "VOLTFORGE Daily Shift Summary",
+        daySummaryTitle: "VOLTFORGE Daily Summary",
         btnNextDay: "Open Shop Next Morning ☀",
-        upgradeTitle: "Technician Skills & Ruko Upgrades",
+        upgradeTitle: "Technician Skills & Shop Upgrades",
         btnClose: "Close"
       }
     };
 
-    const PART_COSTS = { capacitor: 8, mosfet: 14, ic: 18, resistor: 4, fuse: 5, inductor: 10 };
+    const PART_COSTS_IDR = { capacitor: 18000, mosfet: 32000, ic: 45000, resistor: 10000, fuse: 12000, inductor: 24000 };
     const CUSTOMER_NAMES = [
       "Budi Santoso", "Siti Rahma", "Andi Pratama", "Maya Putri",
       "Rizky Hidayat", "Dewi Lestari", "Kevin Wijaya", "Nadia Kusuma",
-      "Alex Rivera", "Elena Chen", "Marcus Vance"
+      "Fajar Nugroho", "Rina Melati", "Alex Rivera", "Elena Chen"
     ];
 
+    function fmtMoney(idrVal) {
+      if (game.lang === 'id') {
+        return 'Rp ' + Math.round(idrVal).toLocaleString('id-ID');
+      }
+      return '$' + Math.max(1, Math.round(idrVal / 1500)).toLocaleString('en-US');
+    }
+
     // ==========================================================================
-    // 2. WEB AUDIO API SYNTHESIZER
+    // 2. WEB AUDIO API PROCEDURAL SOUND ENGINE
     // ==========================================================================
     class SoundEngine {
       constructor() { this.ctx = null; this.muted = false; }
@@ -552,12 +688,12 @@
       }
       playDoorChime() {
         if (this.muted) return; this.init(); if (!this.ctx) return;
-        [659.25, 523.25].forEach((f, i) => {
-          const now = this.ctx.currentTime + i * 0.16;
+        [784, 659.25].forEach((f, i) => {
+          const now = this.ctx.currentTime + i * 0.17;
           const o = this.ctx.createOscillator(), g = this.ctx.createGain();
           o.type = 'sine'; o.frequency.setValueAtTime(f, now);
-          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.46);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.52);
         });
       }
       playClick(pitch = 680) {
@@ -566,45 +702,65 @@
         const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = 'triangle'; o.frequency.setValueAtTime(pitch, now);
         o.frequency.exponentialRampToValueAtTime(220, now + 0.04);
-        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
         o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.05);
       }
-      playBeep(freq = 2400, dur = 0.14) {
+      playScrewWhir() {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(260, now);
+        o.frequency.linearRampToValueAtTime(520, now + 0.16);
+        o.frequency.linearRampToValueAtTime(180, now + 0.24);
+        g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.26);
+      }
+      playPrySnap() {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(420, now);
+        o.frequency.exponentialRampToValueAtTime(110, now + 0.09);
+        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.11);
+      }
+      playBeep(freq = 2400, dur = 0.13) {
         if (this.muted) return; this.init(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = 'square'; o.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        g.gain.setValueAtTime(0.045, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + dur + 0.01);
       }
       playSizzle() {
         if (this.muted) return; this.init(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
-        const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.12, this.ctx.sampleRate);
+        const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.11, this.ctx.sampleRate);
         const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.4;
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.42;
         const src = this.ctx.createBufferSource(); src.buffer = buf;
         const flt = this.ctx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 2600;
-        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.075, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
         src.connect(flt); flt.connect(g); g.connect(this.ctx.destination); src.start(now);
       }
-      playSuccess() {
+      playCashRegister() {
         if (this.muted) return; this.init(); if (!this.ctx) return;
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          const now = this.ctx.currentTime + i * 0.08;
+        [1046.5, 1318.5, 1567.98].forEach((f, i) => {
+          const now = this.ctx.currentTime + i * 0.065;
           const o = this.ctx.createOscillator(), g = this.ctx.createGain();
           o.type = 'triangle'; o.frequency.setValueAtTime(f, now);
-          g.gain.setValueAtTime(0.13, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.36);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.38);
         });
       }
       playBuzz() {
         if (this.muted) return; this.init(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(140, now);
-        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.3);
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(145, now);
+        g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.28);
       }
     }
     const sfx = new SoundEngine();
@@ -614,37 +770,44 @@
     // ==========================================================================
     const game = {
       lang: localStorage.getItem('vf3d_lang') || 'id',
+      quality: 'ULTRA', // 'HD' or 'ULTRA'
       started: false,
       day: 1,
       custIndex: 0,
-      custPerDay: 3,
-      cash: 250,
-      rep: 4.8,
-      dayEarned: 0,
-      dayFixed: 0,
-      camMode: 'intro', // 'intro', 'shop', 'bench'
-      activeTool: 1, // 1..5
+      custPerDay: 4,
+      cash: 750000, // IDR base
+      rep: 4.7,
+      dayRevenue: 0,
+      dayPartCosts: 0,
+      dayDeals: 0,
+      dayWalkouts: 0,
+      camMode: 'intro', // 'intro', 'wide', 'counter', 'bench'
+      activeTool: 1, // 1:Driver, 2:Spudger, 3:Multimeter, 4:Thermal, 5:Solder, 6:Parts
       selectedPart: 'capacitor',
       thermalActive: false,
       psuPowered: false,
       psuPassed: false,
-      // Upgrades
       upgrades: {
+        driverSpeed: 1,
         solderSpeed: 1,
-        tipBonus: 1,
-        partDiscount: 1,
-        shopLights: 1
+        shopRep: 1,
+        partDiscount: 1
       },
-      // Current Job
       job: null,
-      hoveredComp: null,
+      // Repair Stage: 'screws_out' -> 'case_off' -> 'diagnose_fix' -> 'psu_test' -> 'reassemble' -> 'ready'
+      repairStage: 'screws_out',
+      hoveredObj: null,
       soldering: { active: false, comp: null, progress: 0 },
-      benchOrbitYaw: 0,
-      benchOrbitPitch: 0
+      // Camera interactive orbit
+      orbitYaw: 0,
+      orbitPitch: 0,
+      isDraggingCam: false,
+      lastDragX: 0,
+      lastDragY: 0
     };
 
     // ==========================================================================
-    // 4. THREE.JS SCENE, RENDERER & PROCEDURAL TEXTURES
+    // 4. ULTRA-HD THREE.JS RENDERER, WIDE FOV CAMERA & PROCEDURAL TEXTURES
     // ==========================================================================
     const canvas = document.getElementById('glCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -653,86 +816,103 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.14;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0c1322);
-    scene.fog = new THREE.FogExp2(0x0c1322, 0.032);
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.FogExp2(0x162235, 0.018);
 
-    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.05, 60);
-    camera.position.set(2.8, 2.35, 3.6);
-    const camTarget = new THREE.Vector3(0, 1.25, -0.3);
-    const desiredCamPos = new THREE.Vector3(2.8, 2.35, 3.6);
-    const desiredCamLook = new THREE.Vector3(0, 1.25, -0.3);
+    // Wide-angle 66° FOV for spacious Ruko interior
+    const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.05, 80);
+    camera.position.set(3.6, 2.55, 4.4);
+    const camTarget = new THREE.Vector3(0, 1.3, -0.6);
+    const desiredCamPos = new THREE.Vector3(3.6, 2.55, 4.4);
+    const desiredCamLook = new THREE.Vector3(0, 1.3, -0.6);
+    let desiredFov = 66;
 
-    // Procedural Textures Helper
+    // High-Res Procedural Canvas Textures
     function makeTileTexture() {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
       const g = c.getContext('2d');
-      g.fillStyle = '#cbd5e1'; g.fillRect(0, 0, 512, 512);
-      g.strokeStyle = '#94a3b8'; g.lineWidth = 4;
-      for (let i = 0; i <= 512; i += 128) {
-        g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
-        g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+      g.fillStyle = '#dbe4ee'; g.fillRect(0, 0, 1024, 1024);
+      // Subtle granite tile sheen
+      for (let y = 0; y < 1024; y += 256) {
+        for (let x = 0; x < 1024; x += 256) {
+          const grad = g.createLinearGradient(x, y, x + 256, y + 256);
+          grad.addColorStop(0, '#e2e8f0'); grad.addColorStop(1, '#cbd5e1');
+          g.fillStyle = grad; g.fillRect(x + 3, y + 3, 250, 250);
+        }
       }
-      // Subtle ceramic speckle
-      g.fillStyle = 'rgba(255,255,255,0.18)';
-      for (let i = 0; i < 600; i++) g.fillRect(Math.random()*512, Math.random()*512, 3, 3);
+      g.strokeStyle = '#94a3b8'; g.lineWidth = 4;
+      for (let i = 0; i <= 1024; i += 256) {
+        g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 1024); g.stroke();
+        g.beginPath(); g.moveTo(0, i); g.lineTo(1024, i); g.stroke();
+      }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(6, 6);
+      tex.repeat.set(5, 6);
+      tex.anisotropy = 8;
       return tex;
     }
 
     function makeEsdMatTexture() {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 320;
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 640;
       const g = c.getContext('2d');
-      g.fillStyle = '#0f4c5c'; g.fillRect(0, 0, 512, 320);
-      g.strokeStyle = 'rgba(56, 189, 248, 0.28)'; g.lineWidth = 1.5;
-      for (let x = 24; x < 512; x += 24) { g.beginPath(); g.moveTo(x, 12); g.lineTo(x, 308); g.stroke(); }
-      for (let y = 24; y < 320; y += 24) { g.beginPath(); g.moveTo(12, y); g.lineTo(500, y); g.stroke(); }
-      g.strokeStyle = '#38bdf8'; g.lineWidth = 4; g.strokeRect(10, 10, 492, 300);
-      g.fillStyle = 'rgba(224, 242, 254, 0.55)'; g.font = 'bold 16px monospace';
-      g.fillText('VOLTFORGE ESD SAFE WORKSTATION // 10^6 OHM', 24, 294);
-      return new THREE.CanvasTexture(c);
+      g.fillStyle = '#0c4a6e'; g.fillRect(0, 0, 1024, 640);
+      g.strokeStyle = 'rgba(56, 189, 248, 0.25)'; g.lineWidth = 2;
+      for (let x = 32; x < 1024; x += 32) { g.beginPath(); g.moveTo(x, 16); g.lineTo(x, 624); g.stroke(); }
+      for (let y = 32; y < 640; y += 32) { g.beginPath(); g.moveTo(16, y); g.lineTo(1008, y); g.stroke(); }
+      g.strokeStyle = '#38bdf8'; g.lineWidth = 6; g.strokeRect(14, 14, 996, 612);
+      // Magnetic screw tray zone on left
+      g.fillStyle = 'rgba(15, 23, 42, 0.6)'; g.fillRect(36, 40, 180, 220);
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 3; g.strokeRect(36, 40, 180, 220);
+      g.fillStyle = '#fbbf24'; g.font = 'bold 20px monospace';
+      g.fillText('MAGNETIC TRAY', 48, 72);
+      g.fillStyle = 'rgba(224, 242, 254, 0.65)'; g.font = 'bold 24px monospace';
+      g.fillText('VOLTFORGE ESD-SAFE PRO MAT // ANTI-STATIC 10^6 OHM', 40, 602);
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
     }
 
-    function makeSignTexture(text, sub, bg, fg) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    function makeSignTexture(title, sub, bg, fg) {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
       const g = c.getContext('2d');
-      g.fillStyle = bg; g.fillRect(0, 0, 512, 128);
-      g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(8, 8, 496, 112);
-      g.fillStyle = fg; g.font = 'bold 42px Inter, sans-serif'; g.textAlign = 'center';
-      g.fillText(text, 256, 66);
-      g.fillStyle = '#e2e8f0'; g.font = 'bold 18px monospace';
-      g.fillText(sub, 256, 100);
+      g.fillStyle = bg; g.fillRect(0, 0, 1024, 256);
+      g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(14, 14, 996, 228);
+      g.fillStyle = fg; g.font = '900 72px Inter, sans-serif'; g.textAlign = 'center';
+      g.fillText(title, 512, 125);
+      g.fillStyle = '#f8fafc'; g.font = 'bold 34px monospace';
+      g.fillText(sub, 512, 192);
       return new THREE.CanvasTexture(c);
     }
 
     function makePcbTexture(hexColor) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 768;
       const g = c.getContext('2d');
-      const col = '#' + hexColor.toString(16).padStart(6, '0');
-      g.fillStyle = col; g.fillRect(0, 0, 512, 384);
-      // Copper traces
-      g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 3;
-      for (let i = 0; i < 28; i++) {
-        const x1 = Math.floor(Math.random()*16)*32;
-        const y1 = Math.floor(Math.random()*12)*32;
+      g.fillStyle = '#' + hexColor.toString(16).padStart(6, '0');
+      g.fillRect(0, 0, 1024, 768);
+      // Detailed copper traces
+      g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 4;
+      for (let i = 0; i < 45; i++) {
+        const x1 = Math.floor(Math.random()*32)*32;
+        const y1 = Math.floor(Math.random()*24)*32;
         g.beginPath(); g.moveTo(x1, y1);
-        g.lineTo(x1 + (Math.random()>0.5?64:-64), y1);
-        g.lineTo(x1 + (Math.random()>0.5?64:-64), y1 + (Math.random()>0.5?64:-64));
+        g.lineTo(x1 + (Math.random()>0.5?96:-96), y1);
+        g.lineTo(x1 + (Math.random()>0.5?96:-96), y1 + (Math.random()>0.5?96:-96));
         g.stroke();
       }
-      // Gold mounting holes
-      [[24,24],[488,24],[24,360],[488,360]].forEach(([x,y]) => {
-        g.fillStyle = '#eab308'; g.beginPath(); g.arc(x,y,10,0,Math.PI*2); g.fill();
-        g.fillStyle = '#090d16'; g.beginPath(); g.arc(x,y,5,0,Math.PI*2); g.fill();
+      // Gold vias & mounting holes
+      [[38,38],[986,38],[38,730],[986,730]].forEach(([x,y]) => {
+        g.fillStyle = '#eab308'; g.beginPath(); g.arc(x,y,18,0,Math.PI*2); g.fill();
+        g.fillStyle = '#090d16'; g.beginPath(); g.arc(x,y,9,0,Math.PI*2); g.fill();
       });
-      g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; g.strokeRect(10, 10, 492, 364);
-      g.fillStyle = 'rgba(255,255,255,0.45)'; g.font = 'bold 12px monospace';
-      g.fillText('REV 4.2 HD-PCB // LEAD-FREE ROHS', 44, 366);
-      return new THREE.CanvasTexture(c);
+      g.strokeStyle = 'rgba(255,255,255,0.4)'; g.lineWidth = 4; g.strokeRect(18, 18, 988, 732);
+      g.fillStyle = 'rgba(255,255,255,0.55)'; g.font = 'bold 22px monospace';
+      g.fillText('VOLTFORGE HD-MAINBOARD // REV 5.0 ROHS', 76, 738);
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
     }
 
     // Dynamic Oscilloscope Canvas Texture
@@ -742,7 +922,7 @@
     const scopeTex = new THREE.CanvasTexture(scopeCanvas);
 
     function updateScopeTexture(t) {
-      scopeCtx.fillStyle = '#04140d'; scopeCtx.fillRect(0, 0, 256, 160);
+      scopeCtx.fillStyle = '#03120b'; scopeCtx.fillRect(0, 0, 256, 160);
       scopeCtx.strokeStyle = 'rgba(16,185,129,0.22)'; scopeCtx.lineWidth = 1;
       for (let x = 32; x < 256; x += 32) { scopeCtx.beginPath(); scopeCtx.moveTo(x,0); scopeCtx.lineTo(x,160); scopeCtx.stroke(); }
       for (let y = 32; y < 160; y += 32) { scopeCtx.beginPath(); scopeCtx.moveTo(0,y); scopeCtx.lineTo(256,y); scopeCtx.stroke(); }
@@ -753,8 +933,8 @@
         let y = 80;
         if (game.psuPowered) {
           y = game.psuPassed
-            ? 80 + Math.sin(x * 0.08 + t * 8) * 32
-            : 80 + (Math.random() - 0.5) * 70;
+            ? 80 + Math.sin(x * 0.09 + t * 9) * 34
+            : 80 + (Math.random() - 0.5) * 76;
         } else {
           y = 80 + Math.sin(x * 0.05 + t * 3) * 4;
         }
@@ -765,235 +945,208 @@
     }
 
     // ==========================================================================
-    // 5. BUILD 3D RUKO SHOPHOUSE ENVIRONMENT
+    // 5. BUILD SPACIOUS ULTRA-HD 3D RUKO & LIVELY STREET OUTSIDE
     // ==========================================================================
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.55);
+    const ambientLight = new THREE.AmbientLight(0xe0f2fe, 0.58);
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff1d6, 0.95);
-    sunLight.position.set(2.5, 4.8, 5.5);
+    const sunLight = new THREE.DirectionalLight(0xfff4dc, 1.05);
+    sunLight.position.set(3.5, 6.2, 7.5);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.mapSize.set(2048, 2048);
     sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 16;
+    sunLight.shadow.camera.far = 24;
+    sunLight.shadow.camera.left = -7; sunLight.shadow.camera.right = 7;
+    sunLight.shadow.camera.top = 7; sunLight.shadow.camera.bottom = -7;
     scene.add(sunLight);
 
-    const benchLampLight = new THREE.PointLight(0xffe4b5, 1.35, 5.5);
-    benchLampLight.position.set(-0.35, 1.85, -0.55);
+    const benchLampLight = new THREE.PointLight(0xffe4b5, 1.45, 5.5);
+    benchLampLight.position.set(0.0, 1.95, -0.55);
     benchLampLight.castShadow = true;
     scene.add(benchLampLight);
 
-    const neonLight = new THREE.PointLight(0x22d3ee, 0.8, 6);
-    neonLight.position.set(0, 2.75, 2.8);
-    scene.add(neonLight);
+    const neonGlow = new THREE.PointLight(0x22d3ee, 0.9, 7.5);
+    neonGlow.position.set(0, 2.95, -2.8);
+    scene.add(neonGlow);
 
     const rukoGroup = new THREE.Group();
     scene.add(rukoGroup);
 
-    // Floor (Ceramic Tiles)
+    // Spacious Ruko Interior (10m wide x 9.5m deep x 4m tall)
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(8, 8.5),
-      new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.35, metalness: 0.08 })
+      new THREE.PlaneGeometry(10, 9.5),
+      new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.25, metalness: 0.12 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     rukoGroup.add(floor);
 
-    // Walls (Plastered + Wainscoting)
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
-    const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+    const accentWallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
 
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(8, 3.6, 0.2), wallMat);
-    backWall.position.set(0, 1.8, -3.2);
-    backWall.receiveShadow = true;
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(10, 4.0, 0.2), wallMat);
+    backWall.position.set(0, 2.0, -3.8); backWall.receiveShadow = true;
     rukoGroup.add(backWall);
 
-    const backWainscot = new THREE.Mesh(new THREE.BoxGeometry(8, 1.1, 0.24), wainscotMat);
-    backWainscot.position.set(0, 0.55, -3.18);
-    rukoGroup.add(backWainscot);
+    const backAccent = new THREE.Mesh(new THREE.BoxGeometry(10, 1.25, 0.24), accentWallMat);
+    backAccent.position.set(0, 0.62, -3.78);
+    rukoGroup.add(backAccent);
 
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 8.5), wallMat);
-    leftWall.position.set(-4, 1.8, 0.8);
-    leftWall.receiveShadow = true;
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.0, 9.5), wallMat);
+    leftWall.position.set(-5.0, 2.0, 0.9); leftWall.receiveShadow = true;
     rukoGroup.add(leftWall);
 
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 8.5), wallMat);
-    rightWall.position.set(4, 1.8, 0.8);
-    rightWall.receiveShadow = true;
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.0, 9.5), wallMat);
+    rightWall.position.set(5.0, 2.0, 0.9); rightWall.receiveShadow = true;
     rukoGroup.add(rightWall);
 
     const ceiling = new THREE.Mesh(
-      new THREE.PlaneGeometry(8, 8.5),
+      new THREE.PlaneGeometry(10, 9.5),
       new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
     );
-    ceiling.rotation.x = Math.PI / 2;
-    ceiling.position.set(0, 3.6, 0.8);
+    ceiling.rotation.x = Math.PI / 2; ceiling.position.set(0, 4.0, 0.9);
     rukoGroup.add(ceiling);
 
-    // Glowing Fluorescent Ceiling Tubes
-    const tubeMat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff });
-    [-1.4, 1.4].forEach(x => {
-      const tube = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 2.4), tubeMat);
-      tube.position.set(x, 3.55, -0.4);
-      rukoGroup.add(tube);
+    // Ceiling LED Track Lights
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff });
+    [-2.4, 0, 2.4].forEach(x => {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 3.2), ledMat);
+      strip.position.set(x, 3.95, -0.4);
+      rukoGroup.add(strip);
     });
 
-    // Spinning 3D Ceiling Fan
+    // Spinning Ceiling Fan
     const ceilingFan = new THREE.Group();
-    ceilingFan.position.set(0, 3.35, 0.6);
-    const fanHub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 }));
-    ceilingFan.add(fanHub);
+    ceilingFan.position.set(0, 3.7, 1.2);
+    ceilingFan.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 })));
     for (let i = 0; i < 4; i++) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.72), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 }));
-      blade.position.set(Math.sin(i * Math.PI/2) * 0.42, 0, Math.cos(i * Math.PI/2) * 0.42);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.85), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 }));
+      blade.position.set(Math.sin(i * Math.PI/2) * 0.48, 0, Math.cos(i * Math.PI/2) * 0.48);
       blade.rotation.y = i * Math.PI/2;
       ceilingFan.add(blade);
     }
     rukoGroup.add(ceilingFan);
 
-    // Front Ruko Glass Storefront & Rolling Door Frame
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 });
-    const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.18, roughness: 0.1, metalness: 0.2 });
-    const frontZ = 4.2;
-    // Left & right glass panels (center gap = door)
-    const leftGlass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 0.06), glassMat);
-    leftGlass.position.set(-2.6, 1.5, frontZ);
-    rukoGroup.add(leftGlass);
-    const rightGlass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 0.06), glassMat);
-    rightGlass.position.set(2.6, 1.5, frontZ);
-    rukoGroup.add(rightGlass);
-    // Rolling door header box
-    const rollBox = new THREE.Mesh(new THREE.BoxGeometry(8, 0.45, 0.35), frameMat);
-    rollBox.position.set(0, 3.38, frontZ);
-    rukoGroup.add(rollBox);
+    // Wall-mounted AC Unit (Right Wall)
+    const acUnit = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 1.25), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+    acUnit.position.set(4.78, 3.15, -1.2);
+    rukoGroup.add(acUnit);
+    const acVent = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 1.05), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    acVent.position.set(4.76, 3.04, -1.2);
+    rukoGroup.add(acVent);
 
-    // Neon Sign "VOLTFORGE SERVICE"
+    // Glowing Neon Wall Sign
     const neonSign = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 0.55, 0.08),
-      new THREE.MeshBasicMaterial({ map: makeSignTexture('VOLTFORGE', 'HD ELECTRONICS SERVICE', '#09111f', '#22d3ee') })
+      new THREE.BoxGeometry(3.2, 0.72, 0.08),
+      new THREE.MeshBasicMaterial({ map: makeSignTexture('VOLTFORGE', 'SERVIS ELEKTRONIK HD', '#09111f', '#22d3ee') })
     );
-    neonSign.position.set(0, 2.78, -3.05);
+    neonSign.position.set(0, 3.05, -3.66);
     rukoGroup.add(neonSign);
 
-    // Wall Price Poster
-    const poster = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 1.35, 0.04),
-      new THREE.MeshStandardMaterial({ map: makeSignTexture('PRICE LIST', 'HP • LAPTOP • TV • GPU', '#0f172a', '#fbbf24') })
-    );
-    poster.position.set(-2.7, 2.05, -3.06);
-    rukoGroup.add(poster);
-
-    // Back Wall Pegboard with Hanging Tools
-    const pegboard = new THREE.Mesh(
-      new THREE.BoxGeometry(2.1, 1.1, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
-    );
-    pegboard.position.set(0, 1.85, -3.06);
+    // Pegboard Tool Wall + Hanging Tools
+    const pegboard = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.25, 0.06), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
+    pegboard.position.set(0, 2.0, -3.66);
     rukoGroup.add(pegboard);
-    // Hanging screwdrivers & pliers
-    [-0.7, -0.45, -0.2, 0.15, 0.45, 0.72].forEach((x, idx) => {
-      const handle = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.03, 0.03, 0.18, 10),
-        new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0xef4444 : 0x3b82f6 })
-      );
-      handle.position.set(x, 2.0, -3.0);
-      rukoGroup.add(handle);
-      const shaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.008, 0.008, 0.25, 8),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
-      );
-      shaft.position.set(x, 1.78, -3.0);
-      rukoGroup.add(shaft);
+    [-0.95, -0.65, -0.35, -0.05, 0.25, 0.55, 0.85].forEach((x, idx) => {
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.19, 10), new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0xef4444 : 0x3b82f6 }));
+      h.position.set(x, 2.18, -3.58); rukoGroup.add(h);
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.28, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }));
+      s.position.set(x, 1.94, -3.58); rukoGroup.add(s);
     });
 
-    // Side Display Shelves stocked with 3D Electronics
+    // Display Showcase Cabinets (Left & Right Walls)
     const shelfMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 });
-    [-3.55, 3.55].forEach((sx, sideIdx) => {
-      const shelfGroup = new THREE.Group();
-      shelfGroup.position.set(sx, 0, -0.5);
-      for (let y = 0.4; y <= 2.2; y += 0.6) {
-        const plank = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.05, 3.2), shelfMat);
+    [-4.5, 4.5].forEach((sx, sideIdx) => {
+      const sg = new THREE.Group();
+      sg.position.set(sx, 0, -0.6);
+      for (let y = 0.45; y <= 2.25; y += 0.6) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.05, 3.8), shelfMat);
         plank.position.y = y; plank.castShadow = true; plank.receiveShadow = true;
-        shelfGroup.add(plank);
-        // Stocked electronics (TVs, speakers, laptops)
-        for (let z = -1.1; z <= 1.1; z += 0.75) {
-          const item = new THREE.Mesh(
-            new THREE.BoxGeometry(0.38, 0.24 + (Math.abs(z)*0.08), 0.48),
-            new THREE.MeshStandardMaterial({ color: sideIdx === 0 ? 0x1e293b : 0x0f172a, roughness: 0.4, metalness: 0.3 })
+        sg.add(plank);
+        for (let z = -1.3; z <= 1.3; z += 0.85) {
+          const box = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42, 0.28, 0.52),
+            new THREE.MeshStandardMaterial({ color: sideIdx === 0 ? 0x1e293b : 0x0f172a, roughness: 0.4 })
           );
-          item.position.set(0, y + 0.16, z);
-          item.castShadow = true;
-          shelfGroup.add(item);
+          box.position.set(0, y + 0.17, z); box.castShadow = true;
+          sg.add(box);
         }
       }
-      rukoGroup.add(shelfGroup);
+      rukoGroup.add(sg);
     });
 
-    // Main Repair Counter & Workbench
+    // Waiting Bench on Left Front
+    const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.1, 2.0), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 }));
+    benchSeat.position.set(-4.35, 0.48, 2.8); benchSeat.castShadow = true;
+    rukoGroup.add(benchSeat);
+
+    // Front Glass Aluminum Storefront + Outside Street & Passing Cars
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0.25 });
+    const frontZ = 5.2;
+    const leftGlass = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.3, 0.06), glassMat);
+    leftGlass.position.set(-3.2, 1.65, frontZ); rukoGroup.add(leftGlass);
+    const rightGlass = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.3, 0.06), glassMat);
+    rightGlass.position.set(3.2, 1.65, frontZ); rukoGroup.add(rightGlass);
+    const rollBox = new THREE.Mesh(new THREE.BoxGeometry(10, 0.5, 0.38), frameMat);
+    rollBox.position.set(0, 3.75, frontZ); rukoGroup.add(rollBox);
+
+    // Outside Sidewalk & Asphalt Road
+    const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(36, 3.5), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 }));
+    sidewalk.rotation.x = -Math.PI / 2; sidewalk.position.set(0, -0.02, 7.0);
+    rukoGroup.add(sidewalk);
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(36, 7.0), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(0, -0.04, 12.2);
+    rukoGroup.add(road);
+
+    // Passing Low-Poly Cars Outside
+    const streetCars = [];
+    [0xef4444, 0x3b82f6, 0xf59e0b].forEach((col, i) => {
+      const car = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.75, 1.25), new THREE.MeshStandardMaterial({ color: col, roughness: 0.3, metalness: 0.4 }));
+      body.position.y = 0.55; car.add(body);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 1.15), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 }));
+      cabin.position.set(0, 1.1, 0); car.add(cabin);
+      car.position.set(-14 + i * 11, 0, 10.6 + (i % 2) * 2.8);
+      scene.add(car);
+      streetCars.push({ mesh: car, speed: (i % 2 === 0 ? 1 : -1) * (4.5 + i * 1.2) });
+    });
+
+    // Main Reception Counter & ESD Workbench
     const counterGroup = new THREE.Group();
     counterGroup.position.set(0, 0, -0.55);
-    const deskTop = new THREE.Mesh(
-      new THREE.BoxGeometry(3.4, 0.1, 1.25),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.15 })
-    );
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.1, 1.35), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.18 }));
     deskTop.position.y = 0.92; deskTop.castShadow = true; deskTop.receiveShadow = true;
     counterGroup.add(deskTop);
-
-    const deskBody = new THREE.Mesh(
-      new THREE.BoxGeometry(3.25, 0.88, 1.1),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 })
-    );
+    const deskBody = new THREE.Mesh(new THREE.BoxGeometry(4.25, 0.88, 1.2), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 }));
     deskBody.position.y = 0.44; deskBody.castShadow = true; deskBody.receiveShadow = true;
     counterGroup.add(deskBody);
 
-    // Blue/Teal ESD Anti-Static Mat
-    const esdMat = new THREE.Mesh(
-      new THREE.BoxGeometry(1.45, 0.014, 0.82),
-      new THREE.MeshStandardMaterial({ map: makeEsdMatTexture(), roughness: 0.55 })
-    );
-    esdMat.position.set(0, 0.978, 0.04);
-    esdMat.receiveShadow = true;
+    // ESD Mat on Workbench
+    const esdMat = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.014, 0.88), new THREE.MeshStandardMaterial({ map: makeEsdMatTexture(), roughness: 0.5 }));
+    esdMat.position.set(0, 0.978, 0.04); esdMat.receiveShadow = true;
     counterGroup.add(esdMat);
 
-    // 3D Digital Oscilloscope on left of bench
-    const scopeBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.36, 0.34),
-      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.25 })
-    );
-    scopeBody.position.set(-1.18, 1.15, -0.25);
-    scopeBody.rotation.y = 0.35;
-    scopeBody.castShadow = true;
+    // 3D Digital Oscilloscope (Left of Mat)
+    const scopeBody = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.38, 0.36), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.25 }));
+    scopeBody.position.set(-1.32, 1.16, -0.22); scopeBody.rotation.y = 0.35; scopeBody.castShadow = true;
     counterGroup.add(scopeBody);
-
-    const scopeScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.32, 0.21),
-      new THREE.MeshBasicMaterial({ map: scopeTex })
-    );
-    scopeScreen.position.set(-1.12, 1.17, -0.075);
-    scopeScreen.rotation.y = 0.35;
+    const scopeScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.22), new THREE.MeshBasicMaterial({ map: scopeTex }));
+    scopeScreen.position.set(-1.26, 1.18, -0.035); scopeScreen.rotation.y = 0.35;
     counterGroup.add(scopeScreen);
 
-    // 3D Bench Power Supply on right of bench
-    const psuBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.32, 0.34),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3 })
-    );
-    psuBody.position.set(1.18, 1.13, -0.25);
-    psuBody.rotation.y = -0.35;
-    psuBody.castShadow = true;
+    // 3D Bench Power Supply (Right of Mat)
+    const psuBody = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.34, 0.36), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3 }));
+    psuBody.position.set(1.28, 1.14, -0.22); psuBody.rotation.y = -0.35; psuBody.castShadow = true;
     counterGroup.add(psuBody);
 
-    // Adjustable Desk Lamp
-    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 16), frameMat);
-    lampBase.position.set(-0.75, 0.99, -0.38);
-    counterGroup.add(lampBase);
-    const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.85, 8), frameMat);
-    lampArm.position.set(-0.62, 1.38, -0.38); lampArm.rotation.z = -0.35;
-    counterGroup.add(lampArm);
-    const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0xf59e0b, emissiveIntensity: 0.35 }));
-    lampHead.position.set(-0.42, 1.78, -0.32); lampHead.rotation.z = 0.35;
-    counterGroup.add(lampHead);
+    // Cash Register Monitor (Far Right of Counter)
+    const posMonitor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.3, 0.05), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    posMonitor.position.set(1.85, 1.24, 0.15); posMonitor.rotation.y = -0.4;
+    counterGroup.add(posMonitor);
+    const posStand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.24, 12), frameMat);
+    posStand.position.set(1.85, 1.05, 0.15);
+    counterGroup.add(posStand);
 
     rukoGroup.add(counterGroup);
 
@@ -1002,89 +1155,68 @@
     // ==========================================================================
     function createCharacterMesh(opts) {
       const group = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: opts.skin || 0xe0ac69, roughness: 0.6 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: opts.skin || 0xe0ac69, roughness: 0.58 });
       const shirtMat = new THREE.MeshStandardMaterial({ color: opts.shirt || 0x0284c7, roughness: 0.65 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: opts.pants || 0x1e293b, roughness: 0.7 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: opts.pants || 0x1e293b, roughness: 0.72 });
       const hairMat = new THREE.MeshStandardMaterial({ color: opts.hair || 0x18181b, roughness: 0.8 });
 
-      // Legs
       const legL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 0.18), pantsMat);
       legL.position.set(-0.11, 0.39, 0); legL.castShadow = true;
       const legR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 0.18), pantsMat);
       legR.position.set(0.11, 0.39, 0); legR.castShadow = true;
       group.add(legL, legR);
 
-      // Torso
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.58, 0.24), shirtMat);
       torso.position.set(0, 1.07, 0); torso.castShadow = true;
       group.add(torso);
 
-      // Optional Technician Vest/Apron
       if (opts.isTech) {
-        const apron = new THREE.Mesh(
-          new THREE.BoxGeometry(0.46, 0.48, 0.26),
-          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
-        );
-        apron.position.set(0, 1.02, 0.01);
-        group.add(apron);
+        const apron = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.26), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 }));
+        apron.position.set(0, 1.02, 0.01); group.add(apron);
         const badge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-        badge.position.set(0.11, 1.18, 0.145);
-        group.add(badge);
+        badge.position.set(0.11, 1.18, 0.145); group.add(badge);
       }
 
-      // Head Group
       const headGroup = new THREE.Group();
       headGroup.position.set(0, 1.52, 0);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), skinMat);
-      head.castShadow = true;
-      headGroup.add(head);
+      head.castShadow = true; headGroup.add(head);
       const hair = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.11, 0.3), hairMat);
-      hair.position.set(0, 0.13, -0.01);
-      headGroup.add(hair);
+      hair.position.set(0, 0.13, -0.01); headGroup.add(hair);
 
-      // Eyes
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       [-0.06, 0.06].forEach(ex => {
         const eye = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.02), eyeMat);
-        eye.position.set(ex, 0.02, 0.145);
-        headGroup.add(eye);
+        eye.position.set(ex, 0.02, 0.145); headGroup.add(eye);
       });
 
-      // Technician Magnifier Visor
       if (opts.isTech) {
         const visorBand = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.05, 0.31), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-        visorBand.position.set(0, 0.07, 0);
-        headGroup.add(visorBand);
+        visorBand.position.set(0, 0.07, 0); headGroup.add(visorBand);
         const lens = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.04), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
-        lens.position.set(0, 0.02, 0.16);
-        headGroup.add(lens);
+        lens.position.set(0, 0.02, 0.16); headGroup.add(lens);
       }
       group.add(headGroup);
 
-      // Articulated Arms
       const armL = new THREE.Group(); armL.position.set(-0.29, 1.3, 0);
       const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.13), shirtMat);
-      armLMesh.position.y = -0.22; armLMesh.castShadow = true;
-      armL.add(armLMesh);
+      armLMesh.position.y = -0.22; armLMesh.castShadow = true; armL.add(armLMesh);
 
       const armR = new THREE.Group(); armR.position.set(0.29, 1.3, 0);
       const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.13), shirtMat);
-      armRMesh.position.y = -0.22; armRMesh.castShadow = true;
-      armR.add(armRMesh);
+      armRMesh.position.y = -0.22; armRMesh.castShadow = true; armR.add(armRMesh);
 
       group.add(armL, armR);
       group.userData = { headGroup, armL, armR, legL, legR, torso };
       return group;
     }
 
-    // Master Technician standing behind the workbench
     const technician = createCharacterMesh({ isTech: true, shirt: 0x0369a1, skin: 0xd9a066, hair: 0x111827 });
-    technician.position.set(0, 0, -1.55);
+    technician.position.set(0, 0, -1.62);
     scene.add(technician);
 
-    // Active Customer Container
     let customerMesh = null;
-    const customerState = { phase: 'none', z: 4.5, targetZ: 0.55, timer: 0, happy: true };
+    const customerState = { phase: 'none', targetZ: 0.72, timer: 0, happy: true };
 
     function spawnCustomer3D() {
       if (customerMesh) scene.remove(customerMesh);
@@ -1097,50 +1229,55 @@
         shirt: shirts[Math.floor(Math.random() * shirts.length)],
         hair: hairs[Math.floor(Math.random() * hairs.length)]
       });
-      customerMesh.position.set(0, 0, 4.4);
-      customerMesh.rotation.y = Math.PI; // Facing technician
+      customerMesh.position.set(0, 0, 5.4);
+      customerMesh.rotation.y = Math.PI;
       scene.add(customerMesh);
       customerState.phase = 'entering';
-      customerState.z = 4.4;
-      customerState.targetZ = 0.62;
       sfx.playDoorChime();
     }
 
     // ==========================================================================
-    // 7. 3D PCB BOARD & REALISTIC COMPONENTS + 3D TOOLS (PROBE & SOLDER IRON)
+    // 7. 3D DEVICE ASSEMBLY (CASING + SCREWS + INTERNAL PCB + COOLING FAN)
     // ==========================================================================
-    const pcbGroup = new THREE.Group();
-    pcbGroup.position.set(0, 0.992, -0.51);
-    scene.add(pcbGroup);
+    const deviceRoot = new THREE.Group();
+    deviceRoot.position.set(0, 0.992, -0.51);
+    scene.add(deviceRoot);
 
-    let pcbComponents = []; // Array of { id, type, mesh, fault, origFault, removed, fixed, padMesh, temp, origMats }
+    let casingMesh = null;
+    let deviceScrews = []; // { mesh, removed, origPos }
+    let pcbComponents = [];
     let pcbStatusLed = null;
+    let pcbCoolingFan = null;
 
-    // 3D Multimeter Red Probe
+    // 3D Tools (Electric Screwdriver, Spudger, Multimeter Probe, Soldering Iron)
+    const electricDriver = new THREE.Group();
+    const drvBody = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.22, 14), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.25 }));
+    drvBody.position.y = 0.18;
+    const drvBit = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.09, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
+    drvBit.position.y = 0.04;
+    electricDriver.add(drvBody, drvBit);
+    electricDriver.visible = false;
+    scene.add(electricDriver);
+
     const dmmProbe = new THREE.Group();
-    const probeHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
-    probeHandle.position.y = 0.16;
-    const probeTip = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.06, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
-    probeTip.rotation.x = Math.PI; probeTip.position.y = 0.03;
-    dmmProbe.add(probeHandle, probeTip);
-    dmmProbe.rotation.z = -0.35;
-    dmmProbe.visible = false;
+    const pHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
+    pHandle.position.y = 0.16;
+    const pTip = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.06, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
+    pTip.rotation.x = Math.PI; pTip.position.y = 0.03;
+    dmmProbe.add(pHandle, pTip); dmmProbe.rotation.z = -0.35; dmmProbe.visible = false;
     scene.add(dmmProbe);
 
-    // 3D Soldering Iron with Glowing Orange Tip
     const solderIron = new THREE.Group();
-    const ironHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 }));
-    ironHandle.position.y = 0.2;
-    const ironBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.01, 0.1, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 }));
-    ironBarrel.position.y = 0.06;
-    const ironTip = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.04, 10), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xff5500, emissiveIntensity: 2.0 }));
-    ironTip.rotation.x = Math.PI; ironTip.position.y = 0.015;
-    solderIron.add(ironHandle, ironBarrel, ironTip);
-    solderIron.rotation.z = -0.45;
-    solderIron.visible = false;
+    const iHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 }));
+    iHandle.position.y = 0.2;
+    const iBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.01, 0.1, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 }));
+    iBarrel.position.y = 0.06;
+    const iTip = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.04, 10), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xff5500, emissiveIntensity: 2.2 }));
+    iTip.rotation.x = Math.PI; iTip.position.y = 0.015;
+    solderIron.add(iHandle, iBarrel, iTip); solderIron.rotation.z = -0.45; solderIron.visible = false;
     scene.add(solderIron);
 
-    // 3D Smoke & Spark Particle System
+    // 3D Particles (Smoke & Sparks)
     const particles3D = [];
     const sparkGeo = new THREE.SphereGeometry(0.008, 6, 6);
     const smokeGeo = new THREE.SphereGeometry(0.022, 8, 8);
@@ -1176,134 +1313,102 @@
       const isBulging = fault === 'bulging';
 
       if (type === 'capacitor') {
-        const cyl = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.034, 0.034, 0.075, 18),
-          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x1c1917 : 0x1d4ed8, roughness: 0.35, metalness: 0.2 })
-        );
-        cyl.position.y = 0.038; cyl.castShadow = true;
-        g.add(cyl);
-        const top = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.031, 0.031, 0.01, 16),
-          new THREE.MeshStandardMaterial({ color: isBulging ? 0xd97706 : 0xe2e8f0, metalness: 0.8, roughness: 0.25 })
-        );
-        top.position.y = isBulging ? 0.082 : 0.076;
-        if (isBulging) top.scale.set(1.05, 2.2, 1.05);
-        g.add(top);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.065, 18), new THREE.MeshStandardMaterial({ color: isBurnt ? 0x1c1917 : 0x1d4ed8, roughness: 0.35, metalness: 0.2 }));
+        cyl.position.y = 0.033; cyl.castShadow = true; g.add(cyl);
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.01, 16), new THREE.MeshStandardMaterial({ color: isBulging ? 0xd97706 : 0xe2e8f0, metalness: 0.8, roughness: 0.25 }));
+        top.position.y = isBulging ? 0.072 : 0.066; if (isBulging) top.scale.set(1.06, 2.2, 1.06); g.add(top);
       } else if (type === 'mosfet') {
-        const body = new THREE.Mesh(
-          new THREE.BoxGeometry(0.068, 0.026, 0.068),
-          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x292524 : 0x111827, roughness: 0.45 })
-        );
-        body.position.y = 0.015; body.castShadow = true;
-        g.add(body);
-        const tab = new THREE.Mesh(
-          new THREE.BoxGeometry(0.055, 0.008, 0.022),
-          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 })
-        );
-        tab.position.set(0, 0.012, -0.04);
-        g.add(tab);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.024, 0.065), new THREE.MeshStandardMaterial({ color: isBurnt ? 0x292524 : 0x111827, roughness: 0.45 }));
+        body.position.y = 0.014; body.castShadow = true; g.add(body);
+        const tab = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.008, 0.02), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 }));
+        tab.position.set(0, 0.011, -0.038); g.add(tab);
       } else if (type === 'ic') {
-        const chip = new THREE.Mesh(
-          new THREE.BoxGeometry(0.11, 0.022, 0.11),
-          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x27272a : 0x0f172a, roughness: 0.4 })
-        );
-        chip.position.y = 0.014; chip.castShadow = true;
-        g.add(chip);
+        const chip = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.02, 0.105), new THREE.MeshStandardMaterial({ color: isBurnt ? 0x27272a : 0x0f172a, roughness: 0.4 }));
+        chip.position.y = 0.012; chip.castShadow = true; g.add(chip);
         const pinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
-        for (let i = -0.035; i <= 0.036; i += 0.023) {
-          const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.016), pinMat);
-          p1.position.set(i, 0.006, 0.06);
-          const p2 = p1.clone(); p2.position.z = -0.06;
-          g.add(p1, p2);
+        for (let i = -0.032; i <= 0.033; i += 0.021) {
+          const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.016), pinMat); p1.position.set(i, 0.006, 0.056);
+          const p2 = p1.clone(); p2.position.z = -0.056; g.add(p1, p2);
         }
       } else if (type === 'resistor') {
-        const body = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.016, 0.016, 0.085, 12),
-          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x1c1917 : 0xd6b485, roughness: 0.5 })
-        );
-        body.rotation.z = Math.PI / 2; body.position.y = 0.022; body.castShadow = true;
-        g.add(body);
-        [-0.02, 0, 0.02].forEach((bx, idx) => {
-          const band = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.017, 0.017, 0.008, 12),
-            new THREE.MeshStandardMaterial({ color: [0xdc2626, 0xeab308, 0x16a34a][idx] })
-          );
-          band.rotation.z = Math.PI / 2; band.position.set(bx, 0.022, 0);
-          g.add(band);
-        });
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.08, 12), new THREE.MeshStandardMaterial({ color: isBurnt ? 0x1c1917 : 0xd6b485, roughness: 0.5 }));
+        body.rotation.z = Math.PI / 2; body.position.y = 0.02; body.castShadow = true; g.add(body);
       } else if (type === 'fuse') {
-        const tube = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.016, 0.016, 0.09, 12),
-          new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.65, roughness: 0.15 })
-        );
-        tube.rotation.z = Math.PI / 2; tube.position.y = 0.02;
-        g.add(tube);
-        [-0.04, 0.04].forEach(fx => {
-          const cap = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.017, 0.017, 0.022, 12),
-            new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 })
-          );
-          cap.rotation.z = Math.PI / 2; cap.position.set(fx, 0.02, 0);
-          g.add(cap);
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.085, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.65, roughness: 0.15 }));
+        tube.rotation.z = Math.PI / 2; tube.position.y = 0.018; g.add(tube);
+        [-0.038, 0.038].forEach(fx => {
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 12), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 }));
+          cap.rotation.z = Math.PI / 2; cap.position.set(fx, 0.018, 0); g.add(cap);
         });
       } else if (type === 'inductor') {
-        const core = new THREE.Mesh(
-          new THREE.TorusGeometry(0.028, 0.012, 10, 20),
-          new THREE.MeshStandardMaterial({ color: isBurnt ? 0x292524 : 0xd97706, metalness: 0.7, roughness: 0.3 })
-        );
-        core.rotation.x = Math.PI / 2; core.position.y = 0.022; core.castShadow = true;
-        g.add(core);
+        const core = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.011, 10, 20), new THREE.MeshStandardMaterial({ color: isBurnt ? 0x292524 : 0xd97706, metalness: 0.7, roughness: 0.3 }));
+        core.rotation.x = Math.PI / 2; core.position.y = 0.02; core.castShadow = true; g.add(core);
       }
 
-      // Cold solder visual indicator (cracked dull silver base)
       if (fault === 'cold_solder') {
-        const crack = new THREE.Mesh(
-          new THREE.RingGeometry(0.032, 0.048, 12),
-          new THREE.MeshBasicMaterial({ color: 0x94a3b8, side: THREE.DoubleSide })
-        );
-        crack.rotation.x = -Math.PI / 2; crack.position.y = 0.004;
-        g.add(crack);
+        const crack = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.046, 12), new THREE.MeshBasicMaterial({ color: 0x94a3b8, side: THREE.DoubleSide }));
+        crack.rotation.x = -Math.PI / 2; crack.position.y = 0.004; g.add(crack);
       }
       return g;
     }
 
-    function buildDevicePCB(deviceDef) {
-      while (pcbGroup.children.length > 0) pcbGroup.remove(pcbGroup.children[0]);
+    function buildAssembledDevice(deviceDef) {
+      while (deviceRoot.children.length > 0) deviceRoot.remove(deviceRoot.children[0]);
       pcbComponents = [];
+      deviceScrews = [];
       game.psuPowered = false;
       game.psuPassed = false;
+      game.repairStage = 'screws_out';
 
-      // PCB Substrate
+      // 1. Lower Chassis / Tray
+      const lowerTray = new THREE.Mesh(
+        new THREE.BoxGeometry(0.84, 0.022, 0.62),
+        new THREE.MeshStandardMaterial({ color: deviceDef.color, roughness: 0.45, metalness: 0.35 })
+      );
+      lowerTray.position.y = 0.011; lowerTray.receiveShadow = true; lowerTray.castShadow = true;
+      deviceRoot.add(lowerTray);
+
+      // 2. Internal PCB Substrate
       const boardMesh = new THREE.Mesh(
         new THREE.BoxGeometry(0.76, 0.016, 0.54),
-        new THREE.MeshStandardMaterial({ map: makePcbTexture(deviceDef.color), roughness: 0.42, metalness: 0.12 })
+        new THREE.MeshStandardMaterial({ map: makePcbTexture(deviceDef.pcbColor), roughness: 0.4, metalness: 0.14 })
       );
-      boardMesh.receiveShadow = true; boardMesh.castShadow = true;
-      pcbGroup.add(boardMesh);
+      boardMesh.position.y = 0.028; boardMesh.receiveShadow = true;
+      deviceRoot.add(boardMesh);
 
-      // Onboard Status LED
+      // Status LED
       pcbStatusLed = new THREE.Mesh(
         new THREE.SphereGeometry(0.014, 12, 12),
         new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000, emissiveIntensity: 0 })
       );
-      pcbStatusLed.position.set(0.32, 0.016, -0.21);
-      pcbGroup.add(pcbStatusLed);
+      pcbStatusLed.position.set(0.32, 0.042, -0.21);
+      deviceRoot.add(pcbStatusLed);
 
-      // Layout 6 realistic components on the board
+      // Mini Cooling Fan on PCB
+      pcbCoolingFan = new THREE.Group();
+      pcbCoolingFan.position.set(-0.26, 0.045, 0.0);
+      pcbCoolingFan.add(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.018, 20), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })));
+      for (let i = 0; i < 6; i++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.008, 0.058), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+        b.position.set(Math.sin(i * Math.PI/3) * 0.032, 0.008, Math.cos(i * Math.PI/3) * 0.032);
+        b.rotation.y = i * Math.PI/3;
+        pcbCoolingFan.add(b);
+      }
+      deviceRoot.add(pcbCoolingFan);
+
+      // 3. Layout 6 Electronic Components
       const slots = [
-        { type: 'capacitor', x: -0.24, z: -0.14, label: 'C101' },
-        { type: 'mosfet',    x:  0.00, z: -0.14, label: 'Q204' },
-        { type: 'ic',        x:  0.22, z: -0.02, label: 'U301' },
-        { type: 'resistor',  x: -0.24, z:  0.12, label: 'R108' },
-        { type: 'fuse',      x: -0.02, z:  0.14, label: 'F100' },
-        { type: 'inductor',  x:  0.22, z:  0.16, label: 'L402' }
+        { type: 'capacitor', x: -0.06, z: -0.15, label: 'C101' },
+        { type: 'mosfet',    x:  0.14, z: -0.15, label: 'Q204' },
+        { type: 'ic',        x:  0.22, z:  0.02, label: 'U301' },
+        { type: 'resistor',  x: -0.06, z:  0.14, label: 'R108' },
+        { type: 'fuse',      x:  0.10, z:  0.15, label: 'F100' },
+        { type: 'inductor',  x:  0.24, z:  0.16, label: 'L402' }
       ];
 
-      // Pick 1–2 faults depending on day
-      const numFaults = game.day === 1 && game.custIndex === 0 ? 1 : Math.min(3, 1 + Math.floor(Math.random() * 2));
+      const numFaults = game.day === 1 && game.custIndex === 0 ? 1 : Math.min(2, 1 + Math.floor(Math.random() * 2));
       const shuffled = [...slots].sort(() => Math.random() - 0.5);
       const faultyLabels = new Set(shuffled.slice(0, numFaults).map(s => s.label));
-
       const faultPool = {
         capacitor: ['bulging', 'short'],
         mosfet: ['short', 'burnt'],
@@ -1318,40 +1423,63 @@
         const fList = faultPool[slot.type];
         const fault = isFaulty ? fList[Math.floor(Math.random() * fList.length)] : 'ok';
 
-        // Silver Solder Pad underneath (clickable when component is removed)
         const padMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.11, 0.006, 0.11),
-          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 })
+          new THREE.BoxGeometry(0.105, 0.006, 0.105),
+          new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.85, roughness: 0.25 })
         );
-        padMesh.position.set(slot.x, 0.01, slot.z);
-        pcbGroup.add(padMesh);
+        padMesh.position.set(slot.x, 0.038, slot.z);
+        deviceRoot.add(padMesh);
 
         const compMesh = createComponent3D(slot.type, fault);
-        compMesh.position.set(slot.x, 0.01, slot.z);
-        pcbGroup.add(compMesh);
+        compMesh.position.set(slot.x, 0.038, slot.z);
+        deviceRoot.add(compMesh);
 
         const entry = {
+          kind: 'comp',
           id: slot.label,
           type: slot.type,
-          x: slot.x,
-          z: slot.z,
-          fault,
-          origFault: fault,
+          x: slot.x, z: slot.z,
+          fault, origFault: fault,
           removed: false,
           mesh: compMesh,
           padMesh,
-          temp: fault === 'short' ? 88 + Math.random()*18 : (fault === 'burnt' ? 68 + Math.random()*12 : 28 + Math.random()*5)
+          temp: fault === 'short' ? 89 + Math.random()*18 : (fault === 'burnt' ? 68 + Math.random()*12 : 27 + Math.random()*4)
         };
-        compMesh.userData.compEntry = entry;
-        padMesh.userData.compEntry = entry;
+        compMesh.userData.interact = entry;
+        padMesh.userData.interact = entry;
         pcbComponents.push(entry);
       });
 
+      // 4. Outer Removable 3D Casing Cover
+      casingMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.84, 0.025, 0.62),
+        new THREE.MeshStandardMaterial({ color: deviceDef.color, roughness: 0.35, metalness: 0.42 })
+      );
+      casingMesh.position.set(0, 0.125, 0);
+      casingMesh.castShadow = true; casingMesh.receiveShadow = true;
+      casingMesh.userData.interact = { kind: 'casing', removed: false };
+      deviceRoot.add(casingMesh);
+
+      // 5. Four Metallic 3D Screws on the Casing Corners
+      const screwPositions = [
+        [-0.36, 0.142, -0.25], [0.36, 0.142, -0.25],
+        [-0.36, 0.142,  0.25], [0.36, 0.142,  0.25]
+      ];
+      const screwMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.18 });
+      screwPositions.forEach((pos, idx) => {
+        const sMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.014, 14), screwMat);
+        sMesh.position.set(pos[0], pos[1], pos[2]);
+        const sObj = { kind: 'screw', idx, mesh: sMesh, removed: false, origPos: new THREE.Vector3(...pos) };
+        sMesh.userData.interact = sObj;
+        deviceRoot.add(sMesh);
+        deviceScrews.push(sObj);
+      });
+
+      updateChecklistUI();
       updateThermalVisuals();
-      updateFaultCounter();
     }
 
-    // Thermal Vision Material Override
+    // Thermal Vision Override
     const thermalHotMat = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
     const thermalSuperHotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const thermalCoolMat = new THREE.MeshBasicMaterial({ color: 0x2e1065 });
@@ -1375,98 +1503,224 @@
     }
 
     // ==========================================================================
-    // 8. GAME FLOW: DAILY CUSTOMERS, REPAIR ACTIONS & UPGRADES
+    // 8. 3-TIER PRICE NEGOTIATION & DAILY CUSTOMER FLOW
     // ==========================================================================
     function startNextCustomer() {
       const dict = I18N[game.lang];
       const dev = dict.devices[(game.day * 2 + game.custIndex) % dict.devices.length];
+      const arch = dict.archetypes[(game.day + game.custIndex * 2) % dict.archetypes.length];
       const name = CUSTOMER_NAMES[(game.day * 3 + game.custIndex) % CUSTOMER_NAMES.length];
+
+      // Calculate 3 realistic price tiers
+      const lowPrice = Math.round((dev.partEst + dev.basePrice * 0.35) / 5000) * 5000;
+      const medPrice = Math.round((dev.basePrice * 1.0) / 5000) * 5000;
+      const highPrice = Math.round((dev.basePrice * 1.55) / 5000) * 5000;
+
+      // Calculate realistic acceptance probabilities (modified by archetype & shop rep upgrade)
+      const repBonus = (game.upgrades.shopRep - 1) * 0.06 + (game.rep - 4.5) * 0.08;
+      const medChance = Math.min(0.92, Math.max(0.45, 0.68 + arch.medMod + repBonus));
+      const highChance = Math.min(0.75, Math.max(0.15, 0.32 + arch.highMod + repBonus));
 
       game.job = {
         customerName: name,
+        archetype: arch,
         device: dev,
-        partsCost: 0,
+        lowPrice, medPrice, highPrice,
+        medChance, highChance,
+        agreedPrice: 0,
         accepted: false
       };
 
-      pcbGroup.visible = false;
-      setCameraMode('shop');
+      deviceRoot.visible = false;
+      setCameraMode('wide');
       spawnCustomer3D();
       updateHud();
 
-      // Dynamic lighting shift from morning to warm afternoon
-      const progress = game.custIndex / Math.max(1, game.custPerDay - 1);
-      sunLight.color.setHex(progress > 0.6 ? 0xffb36b : 0xfff1d6);
-      sunLight.intensity = 0.85 + game.upgrades.shopLights * 0.15;
+      // Dynamic lighting morning -> afternoon -> sunset
+      const p = game.custIndex / Math.max(1, game.custPerDay - 1);
+      if (p < 0.4) {
+        scene.background.setHex(0x87ceeb); sunLight.color.setHex(0xfff4dc);
+      } else if (p < 0.75) {
+        scene.background.setHex(0x60a5fa); sunLight.color.setHex(0xffe8b6);
+      } else {
+        scene.background.setHex(0xfb923c); sunLight.color.setHex(0xff9e5e);
+      }
 
-      const card = document.getElementById('customerCard');
-      card.classList.remove('hidden');
+      // Populate Negotiation Panel
+      document.getElementById('negotiationPanel').classList.remove('hidden');
+      document.getElementById('priceTierGrid').classList.remove('hidden');
+      document.getElementById('negoResultRow').classList.add('hidden');
+      document.getElementById('btnProceedBench').classList.add('hidden');
+
       document.getElementById('custName').textContent = name;
+      document.getElementById('custArchetypeBadge').textContent = arch.name;
       document.getElementById('custDeviceBadge').textContent = dev.name.toUpperCase();
-      document.getElementById('custRewardLine').textContent = `${dict.estPay}: $${dev.reward} + Tip`;
+      document.getElementById('custEstPartCost').textContent = `${dict.estPartCost}: ${fmtMoney(dev.partEst)}`;
       document.getElementById('custDialogue').textContent = dev.symptom;
-      document.getElementById('custStatePill').textContent = dict.waiting;
+
+      document.getElementById('priceLowVal').textContent = fmtMoney(lowPrice);
+      document.getElementById('priceMedVal').textContent = fmtMoney(medPrice);
+      document.getElementById('priceHighVal').textContent = fmtMoney(highPrice);
+      document.getElementById('chanceMedBadge').textContent = `~${Math.round(medChance * 100)}% ${game.lang === 'id' ? 'MAU' : 'YES'}`;
+      document.getElementById('chanceHighBadge').textContent = `~${Math.round(highChance * 100)}% ${game.lang === 'id' ? 'MAU' : 'YES'}`;
     }
 
-    function acceptRepair() {
-      sfx.playClick(780);
-      game.job.accepted = true;
-      pcbGroup.visible = true;
-      buildDevicePCB(game.job.device);
-      document.getElementById('customerCard').classList.add('hidden');
+    function offerPrice(tier) {
+      if (!game.job) return;
+      const dict = I18N[game.lang];
+      let price = game.job.lowPrice;
+      let chance = 1.0; // Tier 1 is ALWAYS 100% accepted!
+      if (tier === 'med') { price = game.job.medPrice; chance = game.job.medChance; }
+      if (tier === 'high') { price = game.job.highPrice; chance = game.job.highChance; }
+
+      setCameraMode('counter');
+      const accepted = Math.random() <= chance;
+      document.getElementById('priceTierGrid').classList.add('hidden');
+      document.getElementById('negoResultRow').classList.remove('hidden');
+
+      if (accepted) {
+        game.job.agreedPrice = price;
+        game.job.accepted = true;
+        game.dayDeals++;
+        customerState.phase = 'reacting';
+        customerState.happy = true;
+        customerState.timer = 1.4;
+        sfx.playCashRegister();
+
+        const line = dict.acceptLines[Math.floor(Math.random() * dict.acceptLines.length)];
+        document.getElementById('custDialogue').textContent = line;
+        document.getElementById('negoResultMsg').className = 'text-xs sm:text-sm font-bold text-emerald-400';
+        document.getElementById('negoResultMsg').textContent = `✅ DEAL! ${fmtMoney(price)}`;
+        document.getElementById('btnProceedBench').classList.remove('hidden');
+      } else {
+        game.dayWalkouts++;
+        customerState.phase = 'reacting';
+        customerState.happy = false;
+        customerState.timer = 1.2;
+        sfx.playBuzz();
+
+        const line = dict.rejectLines[Math.floor(Math.random() * dict.rejectLines.length)];
+        document.getElementById('custDialogue').textContent = line;
+        document.getElementById('negoResultMsg').className = 'text-xs sm:text-sm font-bold text-rose-400';
+        document.getElementById('negoResultMsg').textContent = game.lang === 'id' ? '❌ Pelanggan menolak & pergi...' : '❌ Customer declined & walked out...';
+
+        setTimeout(() => {
+          customerState.phase = 'leaving';
+          document.getElementById('negotiationPanel').classList.add('hidden');
+          setTimeout(() => advanceCustomerOrDay(), 1100);
+        }, 1600);
+      }
+    }
+
+    function beginWorkbenchRepair() {
+      sfx.playClick(760);
+      document.getElementById('negotiationPanel').classList.add('hidden');
+      deviceRoot.visible = true;
+      buildAssembledDevice(game.job.device);
+      document.getElementById('agreedPricePill').textContent = fmtMoney(game.job.agreedPrice);
       setCameraMode('bench');
       setTool(1);
     }
 
+    function advanceCustomerOrDay() {
+      if (game.custIndex + 1 >= game.custPerDay) {
+        showDaySummary();
+      } else {
+        game.custIndex++;
+        startNextCustomer();
+      }
+    }
+
+    // ==========================================================================
+    // 9. CAMERA MODES, TOOLS & WORKFLOW CHECKLIST
+    // ==========================================================================
     function setCameraMode(mode) {
       game.camMode = mode;
+      game.orbitYaw = 0;
+      game.orbitPitch = 0;
       const isBench = mode === 'bench';
+      document.getElementById('checklistPanel').classList.toggle('hidden', !isBench);
       document.getElementById('benchSidePanel').classList.toggle('hidden', !isBench);
       document.getElementById('benchToolDock').classList.toggle('hidden', !isBench);
+
       if (!isBench) {
         game.thermalActive = false;
         updateThermalVisuals();
+        electricDriver.visible = false;
         dmmProbe.visible = false;
         solderIron.visible = false;
       }
 
-      document.getElementById('btnCamShop').className = !isBench
-        ? 'px-3 py-1 rounded-lg text-xs font-semibold transition bg-cyan-600 text-white'
-        : 'px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
-      document.getElementById('btnCamBench').className = isBench
-        ? 'px-3 py-1 rounded-lg text-xs font-semibold transition bg-cyan-600 text-white'
-        : 'px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+      const activeCls = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-cyan-600 text-white';
+      const idleCls = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+      document.getElementById('btnCamWide').className = mode === 'wide' ? activeCls : idleCls;
+      document.getElementById('btnCamCounter').className = mode === 'counter' ? activeCls : idleCls;
+      document.getElementById('btnCamBench').className = mode === 'bench' ? activeCls : idleCls;
 
-      if (mode === 'shop') {
-        desiredCamPos.set(2.3, 2.05, 2.75);
-        desiredCamLook.set(0, 1.28, -0.55);
+      if (mode === 'wide') {
+        desiredFov = 66;
+        desiredCamPos.set(3.4, 2.45, 4.1);
+        desiredCamLook.set(0, 1.32, -0.7);
+      } else if (mode === 'counter') {
+        desiredFov = 54;
+        desiredCamPos.set(1.75, 1.85, 2.2);
+        desiredCamLook.set(0, 1.38, -0.5);
       } else if (mode === 'bench') {
-        desiredCamPos.set(0, 1.88, 0.08);
-        desiredCamLook.set(0, 0.99, -0.51);
+        desiredFov = 46;
+        desiredCamPos.set(0, 1.92, 0.14);
+        desiredCamLook.set(0, 1.03, -0.51);
       }
     }
 
     function setTool(num) {
       game.activeTool = num;
-      game.thermalActive = (num === 3);
+      game.thermalActive = (num === 4);
       updateThermalVisuals();
 
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.tool) === num));
-      document.getElementById('dmmPanel').classList.toggle('hidden', num !== 2);
-      document.getElementById('partsDrawer').classList.toggle('hidden', num !== 5);
-      dmmProbe.visible = (num === 2 && game.camMode === 'bench');
-      solderIron.visible = (num === 4 && game.camMode === 'bench');
-      sfx.playClick(540 + num * 60);
+      document.getElementById('dmmPanel').classList.toggle('hidden', num !== 3);
+      document.getElementById('partsDrawer').classList.toggle('hidden', num !== 6);
+
+      const inBench = game.camMode === 'bench';
+      electricDriver.visible = (num === 1 && inBench);
+      dmmProbe.visible = (num === 3 && inBench);
+      solderIron.visible = (num === 5 && inBench);
+      sfx.playClick(520 + num * 55);
     }
 
-    function updateFaultCounter() {
-      const remaining = pcbComponents.filter(c => c.fault !== 'ok' || c.removed).length;
-      const total = pcbComponents.filter(c => c.origFault !== 'ok').length;
-      document.getElementById('faultProgressBadge').textContent = `${total - remaining} / ${total} OK`;
+    function updateChecklistUI() {
+      const stages = ['screws_out', 'case_off', 'diagnose_fix', 'diagnose_fix', 'psu_test', 'reassemble'];
+      const curIdx = {
+        'screws_out': 0,
+        'case_off': 1,
+        'diagnose_fix': 3,
+        'psu_test': 4,
+        'reassemble': 5,
+        'ready': 6
+      }[game.repairStage] || 0;
+
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById('step' + i);
+        el.className = 'step-item ' + (i - 1 < curIdx ? 'step-done' : (i - 1 === curIdx ? 'step-curr' : ''));
+      }
+
+      document.getElementById('btnReassemble').classList.toggle('hidden', game.repairStage !== 'reassemble');
+      const delBtn = document.getElementById('btnDeliver');
+      if (game.repairStage === 'ready') {
+        delBtn.disabled = false;
+        delBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        delBtn.disabled = true;
+        delBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
     }
 
     function runPowerTest() {
       if (game.camMode !== 'bench' || !game.job) return;
+      if (game.repairStage === 'screws_out' || game.repairStage === 'case_off') {
+        showToast(I18N[game.lang].toastNeedScrewsFirst, 'err');
+        return;
+      }
       game.psuPowered = true;
       const remaining = pcbComponents.filter(c => c.fault !== 'ok' || c.removed);
       const dev = game.job.device;
@@ -1480,9 +1734,11 @@
         if (pcbStatusLed) {
           pcbStatusLed.material.color.setHex(0x10b981);
           pcbStatusLed.material.emissive.setHex(0x10b981);
-          pcbStatusLed.material.emissiveIntensity = 2.5;
+          pcbStatusLed.material.emissiveIntensity = 2.6;
         }
-        sfx.playSuccess();
+        game.repairStage = 'reassemble';
+        updateChecklistUI();
+        sfx.playCashRegister();
         showToast(dict.toastPsuPass, 'ok');
       } else {
         game.psuPassed = false;
@@ -1496,8 +1752,7 @@
           pcbStatusLed.material.emissiveIntensity = 2.0;
         }
         remaining.forEach(c => {
-          const wp = new THREE.Vector3();
-          c.padMesh.getWorldPosition(wp);
+          const wp = new THREE.Vector3(); c.padMesh.getWorldPosition(wp);
           spawnParticles3D(wp, 'spark', 10);
         });
         sfx.playBuzz();
@@ -1505,45 +1760,54 @@
       }
     }
 
-    function deliverDevice() {
-      if (!game.job) return;
-      const remaining = pcbComponents.filter(c => c.fault !== 'ok' || c.removed).length;
-      const dict = I18N[game.lang];
-      const perfect = remaining === 0;
-      const baseReward = game.job.device.reward;
-      const tip = perfect ? Math.round(25 * game.upgrades.tipBonus) : 0;
-      const payout = perfect ? (baseReward + tip) : Math.round(baseReward * 0.25);
-
-      game.cash += payout;
-      game.dayEarned += payout;
-      if (perfect) {
-        game.dayFixed++;
-        game.rep = Math.min(5.0, +(game.rep + 0.08).toFixed(2));
-        sfx.playSuccess();
-      } else {
-        game.rep = Math.max(1.0, +(game.rep - 0.35).toFixed(2));
-        sfx.playBuzz();
+    function reassembleDevice() {
+      if (game.repairStage !== 'reassemble') return;
+      sfx.playPrySnap();
+      if (casingMesh) {
+        casingMesh.visible = true;
+        casingMesh.position.set(0, 0.125, 0);
+        casingMesh.userData.interact.removed = false;
       }
+      deviceScrews.forEach((s, i) => {
+        setTimeout(() => {
+          s.removed = false;
+          s.mesh.position.copy(s.origPos);
+          sfx.playScrewWhir();
+        }, i * 110);
+      });
+      game.repairStage = 'ready';
+      updateChecklistUI();
+      showToast(I18N[game.lang].toastReassembled, 'ok');
+    }
+
+    function deliverDevice() {
+      if (!game.job || game.repairStage !== 'ready') return;
+      const dict = I18N[game.lang];
+      const basePay = game.job.agreedPrice;
+      const tip = Math.round(25000 * game.job.archetype.tipMult);
+      const total = basePay + tip;
+
+      game.cash += total;
+      game.dayRevenue += total;
+      game.rep = Math.min(5.0, +(game.rep + 0.06).toFixed(2));
+      sfx.playCashRegister();
 
       customerState.phase = 'reacting';
-      customerState.happy = perfect;
+      customerState.happy = true;
       customerState.timer = 1.6;
-      setCameraMode('shop');
+      setCameraMode('counter');
       updateHud();
 
-      const stars = perfect ? 5 : 2;
-      const review = perfect ? dict.reviewPerfect : dict.reviewBad;
       const isLast = game.custIndex + 1 >= game.custPerDay;
-
       showModal(
         `🧾 ${dict.deliveryTitle}`,
         `<div class="text-center py-2">
-          <div class="text-3xl text-amber-400 tracking-widest mb-1">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>
+          <div class="text-3xl text-amber-400 tracking-widest mb-1">★★★★★</div>
           <div class="text-sm font-bold text-white mb-2">${game.job.customerName} — ${game.job.device.name}</div>
-          <p class="italic text-slate-300 bg-slate-900/80 p-3 rounded-xl border border-slate-800 mb-3">"${review}"</p>
+          <p class="italic text-slate-300 bg-slate-900/80 p-3 rounded-xl border border-slate-800 mb-3">"Mantap banget Mas Teknisi! Rapi, cepat, dan menyala normal lagi!"</p>
           <div class="grid grid-cols-2 gap-2 font-mono-tech text-xs">
-            <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">Base: <span class="text-emerald-400 font-bold">$${perfect ? baseReward : payout}</span></div>
-            <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">Tip Bonus: <span class="text-amber-400 font-bold">+$${tip}</span></div>
+            <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">Harga Deal: <span class="text-emerald-400 font-bold">${fmtMoney(basePay)}</span></div>
+            <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">Tip Pelanggan: <span class="text-amber-400 font-bold">+${fmtMoney(tip)}</span></div>
           </div>
         </div>`,
         `<button id="btnModalAdvance" class="btn-emerald px-5 py-2 rounded-xl text-xs font-bold text-white">${isLast ? dict.btnEndDay : dict.btnNextCust}</button>`
@@ -1552,36 +1816,33 @@
       document.getElementById('btnModalAdvance').onclick = () => {
         closeModal();
         customerState.phase = 'leaving';
-        setTimeout(() => {
-          if (isLast) {
-            showDaySummary();
-          } else {
-            game.custIndex++;
-            startNextCustomer();
-          }
-        }, 700);
+        setTimeout(() => advanceCustomerOrDay(), 700);
       };
     }
 
     function showDaySummary() {
       const dict = I18N[game.lang];
+      const net = game.dayRevenue - game.dayPartCosts;
       showModal(
         `🌙 ${dict.daySummaryTitle} — ${dict.dayLabel} ${game.day}`,
-        `<div class="grid grid-cols-3 gap-2 text-center font-mono-tech mb-3">
-          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-            <div class="text-[10px] text-slate-400">FIXED</div>
-            <div class="text-lg font-bold text-cyan-300">${game.dayFixed}/${game.custPerDay}</div>
+        `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-mono-tech mb-3">
+          <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+            <div class="text-[10px] text-slate-400">DEAL</div>
+            <div class="text-base font-bold text-cyan-300">${game.dayDeals}</div>
           </div>
-          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-            <div class="text-[10px] text-slate-400">EARNED</div>
-            <div class="text-lg font-bold text-emerald-400">+$${game.dayEarned}</div>
+          <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+            <div class="text-[10px] text-slate-400">BATAL</div>
+            <div class="text-base font-bold text-rose-400">${game.dayWalkouts}</div>
           </div>
-          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-            <div class="text-[10px] text-slate-400">RATING</div>
-            <div class="text-lg font-bold text-amber-400">★ ${game.rep}</div>
+          <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+            <div class="text-[10px] text-slate-400">OMZET</div>
+            <div class="text-sm font-bold text-emerald-400">${fmtMoney(game.dayRevenue)}</div>
           </div>
-        </div>
-        <p class="text-xs text-slate-300">Gunakan tombol <strong>Upgrade</strong> untuk meningkatkan kecepatan solder, diskon spare part, dan pencahayaan ruko!</p>`,
+          <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+            <div class="text-[10px] text-slate-400">LABA BERSIH</div>
+            <div class="text-sm font-bold text-amber-300">${fmtMoney(net)}</div>
+          </div>
+        </div>`,
         `<button onclick="closeModal(); openUpgradeModal();" class="btn-amber px-4 py-2 rounded-xl text-xs font-bold text-slate-950">🛠️ ${dict.btnUpgrade}</button>
          <button id="btnStartNextDay" class="btn-emerald px-5 py-2 rounded-xl text-xs font-bold text-white">${dict.btnNextDay}</button>`
       );
@@ -1589,8 +1850,10 @@
         closeModal();
         game.day++;
         game.custIndex = 0;
-        game.dayEarned = 0;
-        game.dayFixed = 0;
+        game.dayRevenue = 0;
+        game.dayPartCosts = 0;
+        game.dayDeals = 0;
+        game.dayWalkouts = 0;
         startNextCustomer();
       };
     }
@@ -1598,31 +1861,28 @@
     function openUpgradeModal() {
       const dict = I18N[game.lang];
       const items = [
-        { key: 'solderSpeed', name: game.lang === 'id' ? '🔥 Kecepatan Solder Pro' : '🔥 Pro Soldering Speed', cost: 120 * game.upgrades.solderSpeed },
-        { key: 'tipBonus',    name: game.lang === 'id' ? '⭐ Bonus Tip Pelanggan' : '⭐ Customer Tip Bonus', cost: 140 * game.upgrades.tipBonus },
-        { key: 'partDiscount',name: game.lang === 'id' ? '🧰 Diskon Grosir Spare Part' : '🧰 Bulk Parts Discount', cost: 100 * game.upgrades.partDiscount },
-        { key: 'shopLights',  name: game.lang === 'id' ? '💡 Lampu LED Ruko HD' : '💡 Brighter LED Shop Lights', cost: 110 * game.upgrades.shopLights }
+        { key: 'solderSpeed', name: game.lang === 'id' ? '🔥 Solder & Hot Air Pro' : '🔥 Pro Soldering Station', cost: 220000 * game.upgrades.solderSpeed },
+        { key: 'shopRep',     name: game.lang === 'id' ? '🏪 Dekorasi Ruko (+% Deal Harga Sedang/Tinggi)' : '🏪 Ruko Decor (+% Price Acceptance)', cost: 280000 * game.upgrades.shopRep },
+        { key: 'partDiscount',name: game.lang === 'id' ? '🧰 Grosir Spare Part (-15% Modal)' : '🧰 Bulk Parts Discount (-15%)', cost: 200000 * game.upgrades.partDiscount }
       ];
-
       const bodyHTML = items.map(it => `
         <div class="flex items-center justify-between bg-slate-900/80 p-3 rounded-xl border border-slate-800">
           <div>
             <div class="font-bold text-white text-xs sm:text-sm">${it.name}</div>
             <div class="text-[11px] font-mono-tech text-cyan-300">Lv.${game.upgrades[it.key]}</div>
           </div>
-          <button data-upg="${it.key}" data-cost="${it.cost}" class="upg-buy-btn btn-emerald px-3 py-1.5 rounded-lg text-xs font-bold text-white">$${it.cost}</button>
+          <button data-upg="${it.key}" data-cost="${it.cost}" class="upg-buy-btn btn-emerald px-3 py-1.5 rounded-lg text-xs font-bold text-white">${fmtMoney(it.cost)}</button>
         </div>
       `).join('');
 
       showModal(`🛠️ ${dict.upgradeTitle}`, bodyHTML, `<button onclick="closeModal()" class="tool-btn px-4 py-1.5 rounded-xl text-xs font-bold">${dict.btnClose}</button>`);
-
       document.querySelectorAll('.upg-buy-btn').forEach(btn => {
         btn.onclick = () => {
           const k = btn.dataset.upg, cost = Number(btn.dataset.cost);
           if (game.cash < cost) { showToast(dict.toastNoCash, 'err'); sfx.playBuzz(); return; }
           game.cash -= cost;
           game.upgrades[k]++;
-          sfx.playSuccess();
+          sfx.playCashRegister();
           updateHud();
           openUpgradeModal();
         };
@@ -1630,35 +1890,43 @@
     }
 
     // ==========================================================================
-    // 9. RAYCASTING & INTERACTIVE 3D WORKBENCH CONTROLS
+    // 10. RAYCASTING & INTERACTIVE 3D WORKBENCH CONTROLS
     // ==========================================================================
     const raycaster = new THREE.Raycaster();
     const mouseNDC = new THREE.Vector2();
     let pointerClientX = 0, pointerClientY = 0;
 
     function updateRaycast() {
-      if (game.camMode !== 'bench' || !pcbGroup.visible) {
-        game.hoveredComp = null;
+      if (game.camMode !== 'bench' || !deviceRoot.visible) {
+        game.hoveredObj = null;
         document.getElementById('hoverTooltip').style.opacity = '0';
         return;
       }
 
       raycaster.setFromCamera(mouseNDC, camera);
       const targets = [];
-      pcbComponents.forEach(c => {
-        if (!c.removed && c.mesh) targets.push(c.mesh);
-        else targets.push(c.padMesh);
-      });
+
+      if (game.repairStage === 'screws_out') {
+        deviceScrews.forEach(s => { if (!s.removed) targets.push(s.mesh); });
+        if (casingMesh && !casingMesh.userData.interact.removed) targets.push(casingMesh);
+      } else if (game.repairStage === 'case_off') {
+        if (casingMesh && !casingMesh.userData.interact.removed) targets.push(casingMesh);
+      } else {
+        pcbComponents.forEach(c => {
+          if (!c.removed && c.mesh) targets.push(c.mesh);
+          else targets.push(c.padMesh);
+        });
+      }
 
       const hits = raycaster.intersectObjects(targets, true);
       let found = null;
       if (hits.length > 0) {
         let obj = hits[0].object;
-        while (obj && !obj.userData.compEntry) obj = obj.parent;
-        if (obj) found = obj.userData.compEntry;
+        while (obj && !obj.userData.interact) obj = obj.parent;
+        if (obj) found = obj.userData.interact;
       }
 
-      game.hoveredComp = found;
+      game.hoveredObj = found;
       const tt = document.getElementById('hoverTooltip');
       const dict = I18N[game.lang];
 
@@ -1666,121 +1934,173 @@
         tt.style.left = pointerClientX + 'px';
         tt.style.top = pointerClientY + 'px';
         tt.style.opacity = '1';
-        const pName = dict.partNames[found.type];
-        document.getElementById('ttTitle').textContent = `${found.id} — ${pName}`;
 
-        if (found.removed) {
-          document.getElementById('ttSub').textContent = game.activeTool === 5
-            ? (game.lang === 'id' ? `Klik untuk pasang ${dict.partNames[game.selectedPart]}` : `Click to install ${dict.partNames[game.selectedPart]}`)
-            : (game.lang === 'id' ? 'Pad kosong — Gunakan Spare Part (5)' : 'Empty pad — Use Spare Parts (5)');
-        } else if (game.activeTool === 1) {
-          document.getElementById('ttSub').textContent = dict.faultDesc[found.fault];
-        } else if (game.activeTool === 2) {
-          const isShort = found.fault === 'short';
-          const isOpen = found.fault === 'blown' || found.fault === 'cold_solder';
-          document.getElementById('dmmOhms').textContent = isShort ? '0.02 Ω (SHORT!)' : (isOpen ? 'OL (OPEN)' : '4.72 kΩ');
-          document.getElementById('dmmVolts').textContent = isShort ? '0.00 V' : `${(game.job.device.v * 0.65).toFixed(2)} V`;
-          document.getElementById('dmmDiag').textContent = dict.faultDesc[found.fault];
-          document.getElementById('ttSub').textContent = isShort ? 'BEEP! 0.02 Ω SHORT' : (isOpen ? 'OL (OPEN)' : 'OK');
-        } else if (game.activeTool === 3) {
-          document.getElementById('thermalTempReadout').textContent = `${found.temp.toFixed(1)}°C`;
-          document.getElementById('ttSub').textContent = `🌡️ ${found.temp.toFixed(1)}°C`;
-        } else if (game.activeTool === 4) {
-          document.getElementById('ttSub').textContent = found.fault === 'cold_solder'
-            ? (game.lang === 'id' ? 'Tahan klik untuk REFLOW' : 'Hold click to REFLOW')
-            : (game.lang === 'id' ? 'Tahan klik untuk DESOLDER' : 'Hold click to DESOLDER');
-        } else {
-          document.getElementById('ttSub').textContent = pName;
-        }
-
-        // Move 3D Probe or Soldering Iron to hovered component
         const wp = new THREE.Vector3();
-        found.padMesh.getWorldPosition(wp);
-        if (game.activeTool === 2) {
-          dmmProbe.position.lerp(new THREE.Vector3(wp.x + 0.02, wp.y + 0.04, wp.z + 0.02), 0.3);
-        } else if (game.activeTool === 4) {
-          solderIron.position.lerp(new THREE.Vector3(wp.x + 0.02, wp.y + 0.045, wp.z + 0.02), 0.3);
+        if (found.kind === 'screw') {
+          found.mesh.getWorldPosition(wp);
+          document.getElementById('ttTitle').textContent = game.lang === 'id' ? `Baut Casing #${found.idx + 1}` : `Casing Screw #${found.idx + 1}`;
+          document.getElementById('ttSub').textContent = game.activeTool === 1
+            ? (game.lang === 'id' ? 'Klik untuk buka dengan Obeng Listrik' : 'Click to unscrew')
+            : (game.lang === 'id' ? 'Pilih Obeng (1) untuk membuka baut' : 'Select Driver (1) to unscrew');
+          if (game.activeTool === 1) electricDriver.position.lerp(new THREE.Vector3(wp.x, wp.y + 0.05, wp.z), 0.35);
+        } else if (found.kind === 'casing') {
+          document.getElementById('ttTitle').textContent = `${game.job.device.name} Casing`;
+          document.getElementById('ttSub').textContent = game.repairStage === 'case_off'
+            ? (game.activeTool === 2 ? (game.lang === 'id' ? 'Klik untuk congkel & buka casing!' : 'Click to pry open casing!') : (game.lang === 'id' ? 'Pilih Spudger (2) untuk membuka casing' : 'Select Spudger (2) to pry'))
+            : (game.lang === 'id' ? 'Buka semua baut dulu (Obeng 1)' : 'Remove all screws first (Driver 1)');
+        } else if (found.kind === 'comp') {
+          found.padMesh.getWorldPosition(wp);
+          const pName = dict.partNames[found.type];
+          document.getElementById('ttTitle').textContent = `${found.id} — ${pName}`;
+          if (found.removed) {
+            document.getElementById('ttSub').textContent = game.activeTool === 6
+              ? (game.lang === 'id' ? `Klik untuk pasang ${dict.partNames[game.selectedPart]}` : `Click to install ${dict.partNames[game.selectedPart]}`)
+              : (game.lang === 'id' ? 'Pad kosong — Gunakan Spare Part (6)' : 'Empty pad — Use Parts (6)');
+          } else if (game.activeTool === 3) {
+            const isShort = found.fault === 'short';
+            const isOpen = found.fault === 'blown' || found.fault === 'cold_solder';
+            document.getElementById('dmmOhms').textContent = isShort ? '0.02 Ω (SHORT!)' : (isOpen ? 'OL (OPEN)' : '4.72 kΩ');
+            document.getElementById('dmmVolts').textContent = isShort ? '0.00 V' : `${(game.job.device.v * 0.65).toFixed(2)} V`;
+            document.getElementById('dmmDiag').textContent = dict.faultDesc[found.fault];
+            document.getElementById('ttSub').textContent = dict.faultDesc[found.fault];
+            dmmProbe.position.lerp(new THREE.Vector3(wp.x + 0.02, wp.y + 0.04, wp.z + 0.02), 0.35);
+          } else if (game.activeTool === 4) {
+            document.getElementById('thermalTempReadout').textContent = `${found.temp.toFixed(1)}°C`;
+            document.getElementById('ttSub').textContent = `🌡️ ${found.temp.toFixed(1)}°C`;
+          } else if (game.activeTool === 5) {
+            document.getElementById('ttSub').textContent = found.fault === 'cold_solder'
+              ? (game.lang === 'id' ? 'Tahan klik untuk REFLOW' : 'Hold click to REFLOW')
+              : (game.lang === 'id' ? 'Tahan klik untuk DESOLDER' : 'Hold click to DESOLDER');
+            solderIron.position.lerp(new THREE.Vector3(wp.x + 0.02, wp.y + 0.045, wp.z + 0.02), 0.35);
+          } else {
+            document.getElementById('ttSub').textContent = pName;
+          }
         }
       } else {
         tt.style.opacity = '0';
-        if (game.activeTool === 3) document.getElementById('thermalTempReadout').textContent = '26.8°C';
+        if (game.activeTool === 4) document.getElementById('thermalTempReadout').textContent = '26.5°C';
       }
     }
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
 
     canvas.addEventListener('pointermove', (e) => {
       pointerClientX = e.clientX;
       pointerClientY = e.clientY;
       mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      if (game.isDraggingCam) {
+        const dx = e.clientX - game.lastDragX;
+        const dy = e.clientY - game.lastDragY;
+        game.lastDragX = e.clientX; game.lastDragY = e.clientY;
+        game.orbitYaw = Math.max(-0.85, Math.min(0.85, game.orbitYaw - dx * 0.004));
+        game.orbitPitch = Math.max(-0.35, Math.min(0.35, game.orbitPitch + dy * 0.003));
+      }
     });
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 2) {
+        game.isDraggingCam = true;
+        game.lastDragX = e.clientX; game.lastDragY = e.clientY;
+        return;
+      }
       if (e.button !== 0 || game.camMode !== 'bench') return;
-      const comp = game.hoveredComp;
-      if (!comp) return;
+      const obj = game.hoveredObj;
+      if (!obj) return;
       const dict = I18N[game.lang];
 
-      if (game.activeTool === 1) {
-        sfx.playClick(720);
-        showToast(`${comp.id}: ${dict.faultDesc[comp.fault]}`);
-      } else if (game.activeTool === 2) {
-        if (comp.fault === 'short') sfx.playBeep(2600, 0.25);
-        else sfx.playBeep(1200, 0.08);
-      } else if (game.activeTool === 4 && !comp.removed) {
-        game.soldering = { active: true, comp, progress: 0 };
-        document.getElementById('solderRingWrap').style.display = 'block';
-        document.getElementById('solderRingWrap').style.left = pointerClientX + 'px';
-        document.getElementById('solderRingWrap').style.top = pointerClientY + 'px';
-      } else if (game.activeTool === 5 && comp.removed) {
-        if (game.selectedPart !== comp.type) {
-          sfx.playBuzz();
-          showToast(dict.toastWrongPart, 'err');
-          return;
+      // STAGE 1: Unscrewing with Electric Driver (Tool 1)
+      if (obj.kind === 'screw' && !obj.removed) {
+        if (game.activeTool !== 1) { showToast(dict.toastNeedScrewsFirst, 'err'); return; }
+        obj.removed = true;
+        // Move screw to magnetic tray on left of ESD mat
+        obj.mesh.position.set(-0.56, 0.012, -0.18 + obj.idx * 0.06);
+        sfx.playScrewWhir();
+        const leftCount = deviceScrews.filter(s => !s.removed).length;
+        if (leftCount === 0) {
+          game.repairStage = 'case_off';
+          updateChecklistUI();
+          showToast(dict.toastAllScrewsOut, 'ok');
+          setTool(2);
+        } else {
+          showToast(dict.toastScrewOut);
         }
-        const rawCost = PART_COSTS[comp.type] || 10;
-        const cost = Math.max(1, Math.round(rawCost * (1 - (game.upgrades.partDiscount - 1) * 0.15)));
-        if (game.cash < cost) {
-          sfx.playBuzz();
-          showToast(dict.toastNoCash, 'err');
-          return;
-        }
-        game.cash -= cost;
-        comp.removed = false;
-        comp.fault = 'ok';
-        comp.temp = 28;
-        comp.mesh = createComponent3D(comp.type, 'ok');
-        comp.mesh.position.set(comp.x, 0.01, comp.z);
-        comp.mesh.userData.compEntry = comp;
-        pcbGroup.add(comp.mesh);
+        return;
+      }
 
-        const wp = new THREE.Vector3();
-        comp.padMesh.getWorldPosition(wp);
-        spawnParticles3D(wp, 'spark', 10);
-        sfx.playClick(880);
-        showToast(dict.toastInstalled, 'ok');
-        updateHud();
-        updateFaultCounter();
+      // STAGE 2: Prying Casing with Spudger (Tool 2)
+      if (obj.kind === 'casing' && !obj.removed) {
+        if (game.repairStage !== 'case_off') { showToast(dict.toastNeedScrewsFirst, 'err'); return; }
+        if (game.activeTool !== 2) { setTool(2); }
+        obj.removed = true;
+        casingMesh.visible = false;
+        game.repairStage = 'diagnose_fix';
+        updateChecklistUI();
+        sfx.playPrySnap();
+        showToast(dict.toastCaseOpened, 'ok');
+        setTool(3);
+        return;
+      }
+
+      // STAGE 3 & 4: PCB Components
+      if (obj.kind === 'comp') {
+        if (game.activeTool === 3) {
+          if (obj.fault === 'short') sfx.playBeep(2600, 0.22);
+          else sfx.playBeep(1200, 0.08);
+        } else if (game.activeTool === 5 && !obj.removed) {
+          game.soldering = { active: true, comp: obj, progress: 0 };
+          document.getElementById('actionRingWrap').style.display = 'block';
+          document.getElementById('actionRingWrap').style.left = pointerClientX + 'px';
+          document.getElementById('actionRingWrap').style.top = pointerClientY + 'px';
+        } else if (game.activeTool === 6 && obj.removed) {
+          if (game.selectedPart !== obj.type) { sfx.playBuzz(); showToast(dict.toastWrongPart, 'err'); return; }
+          const rawCost = PART_COSTS_IDR[obj.type] || 20000;
+          const cost = Math.max(5000, Math.round(rawCost * (1 - (game.upgrades.partDiscount - 1) * 0.15)));
+          if (game.cash < cost) { sfx.playBuzz(); showToast(dict.toastNoCash, 'err'); return; }
+          game.cash -= cost;
+          game.dayPartCosts += cost;
+          obj.removed = false;
+          obj.fault = 'ok';
+          obj.temp = 27;
+          obj.mesh = createComponent3D(obj.type, 'ok');
+          obj.mesh.position.set(obj.x, 0.038, obj.z);
+          obj.mesh.userData.interact = obj;
+          deviceRoot.add(obj.mesh);
+
+          const wp = new THREE.Vector3(); obj.padMesh.getWorldPosition(wp);
+          spawnParticles3D(wp, 'spark', 10);
+          sfx.playClick(880);
+          showToast(dict.toastInstalled, 'ok');
+          updateHud();
+
+          if (pcbComponents.every(c => c.fault === 'ok' && !c.removed)) {
+            game.repairStage = 'psu_test';
+            updateChecklistUI();
+          }
+        }
       }
     });
 
     window.addEventListener('pointerup', () => {
+      game.isDraggingCam = false;
       if (game.soldering.active) {
         game.soldering.active = false;
-        document.getElementById('solderRingWrap').style.display = 'none';
+        document.getElementById('actionRingWrap').style.display = 'none';
       }
     });
 
     // ==========================================================================
-    // 10. UI HELPERS & EVENT LISTENERS
+    // 11. UI HELPERS & EVENT LISTENERS
     // ==========================================================================
     let toastTimer = null;
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
-      box.style.borderColor = type === 'err' ? 'rgba(244,63,94,0.8)' : (type === 'ok' ? 'rgba(52,211,153,0.8)' : 'rgba(56,189,248,0.5)');
+      box.style.borderColor = type === 'err' ? 'rgba(244,63,94,0.85)' : (type === 'ok' ? 'rgba(52,211,153,0.85)' : 'rgba(56,189,248,0.55)');
       box.style.opacity = '1';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { box.style.opacity = '0'; }, 2600);
+      toastTimer = setTimeout(() => { box.style.opacity = '0'; }, 2700);
     }
 
     function showModal(title, bodyHTML, footerHTML) {
@@ -1798,7 +2118,7 @@
     function updateHud() {
       const dict = I18N[game.lang];
       document.getElementById('hudDayInfo').textContent = `${dict.dayLabel} ${game.day} • ${dict.custLabel} ${game.custIndex + 1}/${game.custPerDay}`;
-      document.getElementById('hudCash').textContent = `$${game.cash}`;
+      document.getElementById('hudCash').textContent = fmtMoney(game.cash);
       document.getElementById('hudRep').textContent = game.rep.toFixed(1);
     }
 
@@ -1807,7 +2127,10 @@
       document.querySelectorAll('[data-i18n]').forEach(el => {
         if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
       });
-      document.getElementById('benchHintText').textContent = dict.hintStart;
+      dict.steps.forEach((txt, i) => {
+        const el = document.getElementById('step' + (i + 1));
+        if (el) el.textContent = txt;
+      });
       ['langID', 'startLangID'].forEach(id => {
         document.getElementById(id).className = game.lang === 'id' ? 'px-2.5 py-1.5 bg-cyan-600 text-white transition' : 'px-2.5 py-1.5 text-slate-400 hover:text-white transition';
       });
@@ -1817,23 +2140,36 @@
       updateHud();
     }
 
-    // Bind Controls
+    // Bind UI Controls
     document.getElementById('btnPlayGame').onclick = () => {
-      sfx.init();
-      sfx.playClick(760);
+      sfx.init(); sfx.playClick(760);
       game.started = true;
       document.getElementById('startScreen').classList.add('hidden');
       document.getElementById('topHud').classList.remove('hidden');
       startNextCustomer();
     };
 
-    document.getElementById('btnStartRepair').onclick = acceptRepair;
-    document.getElementById('btnCamShop').onclick = () => setCameraMode('shop');
+    document.getElementById('btnTierLow').onclick = () => offerPrice('low');
+    document.getElementById('btnTierMed').onclick = () => offerPrice('med');
+    document.getElementById('btnTierHigh').onclick = () => offerPrice('high');
+    document.getElementById('btnProceedBench').onclick = beginWorkbenchRepair;
+
+    document.getElementById('btnCamWide').onclick = () => setCameraMode('wide');
+    document.getElementById('btnCamCounter').onclick = () => setCameraMode('counter');
     document.getElementById('btnCamBench').onclick = () => { if (game.job && game.job.accepted) setCameraMode('bench'); };
+
     document.getElementById('btnTestPSU').onclick = runPowerTest;
+    document.getElementById('btnReassemble').onclick = reassembleDevice;
     document.getElementById('btnDeliver').onclick = deliverDevice;
     document.getElementById('btnShopUpgrades').onclick = openUpgradeModal;
     document.getElementById('modalCloseX').onclick = closeModal;
+
+    document.getElementById('btnQuality').onclick = (e) => {
+      game.quality = game.quality === 'ULTRA' ? 'HD' : 'ULTRA';
+      e.currentTarget.textContent = game.quality;
+      renderer.setPixelRatio(game.quality === 'ULTRA' ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+      sfx.playClick(640);
+    };
 
     document.getElementById('btnMute').onclick = (e) => {
       sfx.muted = !sfx.muted;
@@ -1860,7 +2196,7 @@
 
     window.addEventListener('keydown', (e) => {
       if (!game.started) return;
-      if (['1','2','3','4','5'].includes(e.key) && game.camMode === 'bench') setTool(Number(e.key));
+      if (['1','2','3','4','5','6'].includes(e.key) && game.camMode === 'bench') setTool(Number(e.key));
       if (e.code === 'Space' && game.camMode === 'bench') { e.preventDefault(); runPowerTest(); }
     });
 
@@ -1871,7 +2207,7 @@
     });
 
     // ==========================================================================
-    // 11. MAIN 3D ANIMATION LOOP
+    // 12. MAIN 3D ANIMATION LOOP
     // ==========================================================================
     const clock = new THREE.Clock();
     let sizzleCooldown = 0;
@@ -1884,8 +2220,18 @@
       // 1. Environment Animations
       ceilingFan.rotation.y += dt * 3.8;
       updateScopeTexture(t);
+      if (pcbCoolingFan && game.psuPowered && game.psuPassed) {
+        pcbCoolingFan.rotation.y += dt * 16;
+      }
 
-      // 2. Technician Idle & Repair Animation
+      // Passing street cars outside ruko
+      streetCars.forEach(c => {
+        c.mesh.position.x += c.speed * dt;
+        if (c.mesh.position.x > 18) c.mesh.position.x = -18;
+        if (c.mesh.position.x < -18) c.mesh.position.x = 18;
+      });
+
+      // 2. Technician Animation
       const td = technician.userData;
       td.torso.position.y = 1.07 + Math.sin(t * 2.4) * 0.012;
       if (game.camMode === 'bench') {
@@ -1894,7 +2240,7 @@
         td.armR.rotation.x = -0.95 + Math.cos(t * 5) * 0.06;
       } else {
         td.headGroup.rotation.x = Math.sin(t * 1.1) * 0.05;
-        td.headGroup.rotation.y = Math.sin(t * 0.8) * 0.12;
+        td.headGroup.rotation.y = Math.sin(t * 0.8) * 0.14;
         td.armL.rotation.x = Math.sin(t * 1.6) * 0.08;
         td.armR.rotation.x = -Math.sin(t * 1.6) * 0.08;
       }
@@ -1903,75 +2249,73 @@
       if (customerMesh) {
         const cd = customerMesh.userData;
         if (customerState.phase === 'entering') {
-          customerMesh.position.z -= dt * 1.85;
-          cd.legL.rotation.x = Math.sin(t * 9) * 0.45;
-          cd.legR.rotation.x = -Math.sin(t * 9) * 0.45;
+          customerMesh.position.z -= dt * 2.1;
+          cd.legL.rotation.x = Math.sin(t * 9.5) * 0.45;
+          cd.legR.rotation.x = -Math.sin(t * 9.5) * 0.45;
           if (customerMesh.position.z <= customerState.targetZ) {
             customerMesh.position.z = customerState.targetZ;
             cd.legL.rotation.x = cd.legR.rotation.x = 0;
             customerState.phase = 'waiting';
           }
         } else if (customerState.phase === 'waiting') {
-          cd.armR.rotation.x = -0.5 + Math.sin(t * 3.5) * 0.18;
-          cd.headGroup.rotation.y = Math.sin(t * 1.7) * 0.14;
+          cd.armR.rotation.x = -0.5 + Math.sin(t * 3.2) * 0.16;
+          cd.headGroup.rotation.y = Math.sin(t * 1.5) * 0.14;
         } else if (customerState.phase === 'reacting') {
           customerState.timer -= dt;
           if (customerState.happy) {
-            customerMesh.position.y = Math.abs(Math.sin(t * 10)) * 0.15;
-            cd.armL.rotation.x = -2.2; cd.armR.rotation.x = -2.2;
+            customerMesh.position.y = Math.abs(Math.sin(t * 10)) * 0.14;
+            cd.armL.rotation.x = -2.1; cd.armR.rotation.x = -2.1;
           } else {
-            cd.headGroup.rotation.y = Math.sin(t * 14) * 0.3;
+            cd.headGroup.rotation.y = Math.sin(t * 15) * 0.34;
           }
           if (customerState.timer <= 0) customerMesh.position.y = 0;
         } else if (customerState.phase === 'leaving') {
           customerMesh.rotation.y = 0;
-          customerMesh.position.z += dt * 2.1;
+          customerMesh.position.z += dt * 2.3;
           cd.legL.rotation.x = Math.sin(t * 10) * 0.45;
           cd.legR.rotation.x = -Math.sin(t * 10) * 0.45;
         }
       }
 
-      // 4. Soldering Hold-to-Progress Logic
+      // 4. Soldering Hold-to-Progress
       if (game.soldering.active && game.soldering.comp) {
         const comp = game.soldering.comp;
-        const speed = 0.72 + (game.upgrades.solderSpeed - 1) * 0.25;
+        const speed = 0.75 + (game.upgrades.solderSpeed - 1) * 0.25;
         game.soldering.progress = Math.min(1, game.soldering.progress + dt * speed);
-
         const pct = Math.round(game.soldering.progress * 100);
-        document.getElementById('solderRingArc').setAttribute('stroke-dashoffset', (175.9 * (1 - game.soldering.progress)).toFixed(1));
-        document.getElementById('solderRingText').textContent = `${pct}%`;
+        document.getElementById('actionRingArc').setAttribute('stroke-dashoffset', (182.2 * (1 - game.soldering.progress)).toFixed(1));
+        document.getElementById('actionRingText').textContent = `${pct}%`;
 
         sizzleCooldown -= dt;
         if (sizzleCooldown <= 0) {
-          sizzleCooldown = 0.14;
+          sizzleCooldown = 0.13;
           sfx.playSizzle();
-          const wp = new THREE.Vector3();
-          comp.padMesh.getWorldPosition(wp);
+          const wp = new THREE.Vector3(); comp.padMesh.getWorldPosition(wp);
           spawnParticles3D(wp, 'smoke', 2);
         }
 
         if (game.soldering.progress >= 1) {
           game.soldering.active = false;
-          document.getElementById('solderRingWrap').style.display = 'none';
+          document.getElementById('actionRingWrap').style.display = 'none';
           const dict = I18N[game.lang];
-          const wp = new THREE.Vector3();
-          comp.padMesh.getWorldPosition(wp);
+          const wp = new THREE.Vector3(); comp.padMesh.getWorldPosition(wp);
           spawnParticles3D(wp, 'spark', 12);
 
           if (comp.fault === 'cold_solder') {
-            comp.fault = 'ok';
-            comp.temp = 28;
-            sfx.playSuccess();
+            comp.fault = 'ok'; comp.temp = 27;
+            sfx.playCashRegister();
             showToast(dict.toastReflowed, 'ok');
           } else {
-            pcbGroup.remove(comp.mesh);
-            comp.mesh = null;
-            comp.removed = true;
+            deviceRoot.remove(comp.mesh);
+            comp.mesh = null; comp.removed = true;
             sfx.playClick(420);
             showToast(dict.toastRemoved);
           }
           updateThermalVisuals();
-          updateFaultCounter();
+          if (pcbComponents.every(c => c.fault === 'ok' && !c.removed)) {
+            game.repairStage = 'psu_test';
+            updateChecklistUI();
+          }
         }
       }
 
@@ -1979,27 +2323,35 @@
       for (let i = particles3D.length - 1; i >= 0; i--) {
         const p = particles3D[i];
         p.life -= dt;
-        if (p.life <= 0) {
-          scene.remove(p.mesh);
-          particles3D.splice(i, 1);
-          continue;
-        }
-        p.mesh.position.x += p.vx * dt;
-        p.mesh.position.y += p.vy * dt;
-        p.mesh.position.z += p.vz * dt;
+        if (p.life <= 0) { scene.remove(p.mesh); particles3D.splice(i, 1); continue; }
+        p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
         if (p.isSpark) p.vy -= 1.8 * dt;
         else p.mesh.scale.addScalar(dt * 1.4);
         p.mesh.material.opacity = (p.life / p.maxLife) * (p.isSpark ? 1 : 0.45);
       }
 
-      // 6. Smooth Camera Interpolation
+      // 6. Smooth Wide-Angle Camera & Orbit Interpolation
+      if (Math.abs(camera.fov - desiredFov) > 0.05) {
+        camera.fov += (desiredFov - camera.fov) * Math.min(1, dt * 5);
+        camera.updateProjectionMatrix();
+      }
       if (game.camMode === 'intro') {
-        camera.position.set(Math.sin(t * 0.22) * 2.8, 2.25, 2.8 + Math.cos(t * 0.22) * 0.6);
-        camTarget.set(0, 1.25, -0.55);
+        camera.position.set(Math.sin(t * 0.2) * 3.5, 2.45, 3.8 + Math.cos(t * 0.2) * 0.7);
+        camTarget.set(0, 1.35, -0.7);
         camera.lookAt(camTarget);
       } else {
-        camera.position.lerp(desiredCamPos, Math.min(1, dt * 5.5));
-        camTarget.lerp(desiredCamLook, Math.min(1, dt * 5.5));
+        const offsetPos = desiredCamPos.clone();
+        if (game.orbitYaw !== 0 || game.orbitPitch !== 0) {
+          const rel = offsetPos.clone().sub(desiredCamLook);
+          const cosY = Math.cos(game.orbitYaw), sinY = Math.sin(game.orbitYaw);
+          const nx = rel.x * cosY - rel.z * sinY;
+          const nz = rel.x * sinY + rel.z * cosY;
+          rel.x = nx; rel.z = nz;
+          rel.y = Math.max(0.45, rel.y + game.orbitPitch);
+          offsetPos.copy(desiredCamLook).add(rel);
+        }
+        camera.position.lerp(offsetPos, Math.min(1, dt * 6));
+        camTarget.lerp(desiredCamLook, Math.min(1, dt * 6));
         camera.lookAt(camTarget);
       }
 
@@ -2007,7 +2359,6 @@
       renderer.render(scene, camera);
     }
 
-    // Boot
     window.onload = function () {
       applyLanguage();
       animate();
